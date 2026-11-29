@@ -349,9 +349,63 @@ function renderDocuments() {
         <div class="aa-actions"><button class="aa-btn primary" type="submit" ${workspaceData.clients.length ? "" : "disabled"}>Upload privately</button></div>
       </form>
       <p class="aa-note">Files are stored in the private client-documents bucket. The application accepts PDF, image, spreadsheet and Word document formats up to 10 MB. Never upload passwords or authentication tokens.</p>
+   
     </div>
+
+    <div class="aa-panel">
+      <h4>Bulk Client Document Import</h4>
+      <p class="aa-note">
+        Upload multiple documents or select an entire client folder.
+        Documents will be stored in private client storage.
+      </p>
+
+      <form id="aa-bulk-document-form">
+        <div class="aa-form-grid">
+          <div class="aa-field full">
+            <label for="aa-bulk-document-client">Select client *</label>
+            <select id="aa-bulk-document-client" required>
+              <option value="">Select a client</option>${options}
+            </select>
+          </div>
+
+          <div class="aa-field full">
+            <label for="aa-bulk-document-files">
+              Select multiple files or an entire client folder *
+            </label>
+            <input
+              id="aa-bulk-document-files"
+              type="file"
+              multiple
+              webkitdirectory
+              directory
+              required
+              accept=".pdf,.jpg,.jpeg,.png,.xlsx,.xls,.doc,.docx"
+            >
+          </div>
+        </div>
+
+        <div id="aa-bulk-document-status" class="aa-note">
+          Maximum 10 MB per file. Supported formats: PDF, images,
+          Excel and Word documents.
+        </div>
+
+        <div class="aa-actions">
+          <button
+            class="aa-btn primary"
+            type="submit"
+            ${workspaceData.clients.length ? "" : "disabled"}
+          >
+            Import documents privately
+          </button>
+        </div>
+      </form>
+    </div>
+
     <div class="aa-panel">
       <h4>Document register (${workspaceData.documents.length})</h4>
+      ${documentTable(workspaceData.documents)}
+    </div>
+
       ${documentTable(workspaceData.documents)}
     </div>
   `;
@@ -431,6 +485,7 @@ function attachEnquiryEvents() {
   });
 }
 
+ 
 function attachSectionEvents() {
   const clientForm = document.getElementById("aa-client-form");
   if (clientForm) {
