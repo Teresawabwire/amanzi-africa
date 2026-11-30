@@ -302,4 +302,80 @@ $$;
 
 GRANT EXECUTE ON FUNCTION public.retry_admin_notification(uuid) TO authenticated;
 
+
+-- Link a client portal account only after Supabase confirms the email address.
+-- Existing account-to-client links are never overwritten.
+CREATE OR REPLACE FUNCTION public.link_verified_user_to_client()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $
+DECLARE
+  v_client_id uuid;
+BEGIN
+  IF NEW.email IS NULL OR NEW.email_confirmed_at IS NULL THEN
+    RETURN NEW;
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1
+    FROM public.profiles AS p
+    WHERE p.id = NEW.id
+      AND p.role = 'client'
+  ) THEN
+    RETURN NEW;
+  END IF;
+
+  -- Do not assign one auth account to a second client record.
+  IF EXISTS (
+    SELECT 1
+    FROM public.clients AS existing_link
+    WHERE existing_link.user_id = NEW.id
+  ) THEN
+    RETURN NEW;
+  END IF;
+
+  SELECT c.id
+  INTO v_client_id
+  FROM public.clients AS c
+  WHERE lower(btrim(c.email)) = lower(btrim(NEW.email))
+    AND c.user_id IS NULL
+  LIMIT 1;
+
+  IF v_client_id IS NOT NULL THEN
+    UPDATE public.clients
+    SET user_id = NEW.id
+    WHERE id = v_client_id
+      AND user_id IS NULL;
+  END IF;
+
+  RETURN NEW;
+END;
+$;
+
+DROP TRIGGER IF EXISTS on_auth_user_verified_client_link ON auth.users;
+CREATE TRIGGER on_auth_user_verified_client_link
+AFTER INSERT OR UPDATE OF email, email_confirmed_at ON auth.users
+FOR EACH ROW
+EXECUTE FUNCTION public.link_verified_user_to_client();
+
+-- Safely link already-verified client accounts where there is exactly one
+-- matching client record and the account is not already assigned elsewhere.
+UPDATE public.clients AS c
+SET user_id = u.id
+FROM auth.users AS u
+JOIN public.profiles AS p
+  ON p.id = u.id
+ AND p.role = 'client'
+WHERE u.email_confirmed_at IS NOT NULL
+  AND u.email IS NOT NULL
+  AND lower(btrim(c.email)) = lower(btrim(u.email))
+  AND c.user_id IS NULL
+  AND NOT EXISTS (
+    SELECT 1
+    FROM public.clients AS already_linked
+    WHERE already_linked.user_id = u.id
+  );
+
 COMMIT;
