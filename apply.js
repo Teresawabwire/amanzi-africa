@@ -113,9 +113,8 @@ if (form) {
       );
     } catch (error) {
       console.error("Amanzi Africa enquiry submission failed:", error);
-      const detail = error && error.message ? " (" + error.message + ")" : "";
       showEnquiryMessage(
-        "We could not submit your enquiry just now. Please check your connection and try again, or email amanziafrica@outlook.com for assistance." + detail,
+        "We could not submit your enquiry just now. Please check your connection and try again, or email amanziafrica@outlook.com for assistance.",
         "error"
       );
     } finally {
