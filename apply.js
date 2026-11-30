@@ -52,7 +52,7 @@ form.addEventListener("submit", async (event) => {
     form.reset();
     organisationField.hidden = false;
     document.getElementById("country").value = "Kenya";
-    showEnquiryMessage("Thank you. Your enquiry has been received by Amanzi Africa. We will review the information and contact you using the details provided.", "success");
+    showEnquiryMessage("Thank you. Your enquiry has been received. Amanzi Africa has recorded it for follow-up and linked it to your client history where applicable. We will contact you using the details provided.", "success");
   } catch (error) {
     console.error("Amanzi Africa enquiry submission failed:", error);
     showEnquiryMessage("We could not submit your enquiry just now. Please try again, or email amanziafrica@outlook.com for assistance.", "error");
