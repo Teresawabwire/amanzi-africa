@@ -580,22 +580,26 @@ function attachDocumentRegisterEvents() {
   const filter = document.getElementById("aa-document-filter-client");
   const register = document.getElementById("aa-document-register");
   if (!register) return;
+  const bindPageButtons = () => {
+    register.querySelectorAll("[data-document-page]").forEach((button) => {
+      button.addEventListener("click", () => {
+        documentPage = Number(button.dataset.documentPage);
+        register.innerHTML = documentTable(getFilteredDocuments(), documentPage);
+        bindPageButtons();
+        attachDocumentActionEvents();
+      });
+    });
+  };
   const refresh = () => {
     documentPage = 0;
     register.innerHTML = documentTable(getFilteredDocuments(), documentPage);
-    attachDocumentRegisterEvents();
+    bindPageButtons();
     attachDocumentActionEvents();
   };
   search?.addEventListener("input", refresh);
   filter?.addEventListener("change", refresh);
-  register.querySelectorAll("[data-document-page]").forEach((button) => {
-    button.addEventListener("click", () => {
-      documentPage = Number(button.dataset.documentPage);
-      register.innerHTML = documentTable(getFilteredDocuments(), documentPage);
-      attachDocumentRegisterEvents();
-      attachDocumentActionEvents();
-    });
-  });
+  bindPageButtons();
+  attachDocumentActionEvents();
 }
 
 function attachClientDeleteEvents() {
@@ -661,8 +665,44 @@ function attachDocumentActionEvents() {
       renderSection("documents");
     });
   });
-  document.querySelectorAll("[data-view], [data-download]").forEach((button) => {
-    // Existing view/download handlers are attached by attachSectionEvents.
+  document.querySelectorAll("[data-view]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const record = workspaceData.documents.find((item) => item.id === button.dataset.view);
+      if (!record) return;
+      button.disabled = true;
+      button.textContent = "Preparing…";
+      const { data, error } = await client.storage.from(DOCUMENT_BUCKET).createSignedUrl(record.storage_path, 60);
+      button.disabled = false;
+      button.textContent = "View";
+      if (error || !data?.signedUrl) {
+        showMessage(`Unable to open this document securely: ${error?.message || "No secure link was returned."}`, "error");
+        return;
+      }
+      window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+    });
+  });
+  document.querySelectorAll("[data-download]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const record = workspaceData.documents.find((item) => item.id === button.dataset.download);
+      if (!record) return;
+      button.disabled = true;
+      button.textContent = "Preparing…";
+      const { data, error } = await client.storage.from(DOCUMENT_BUCKET).download(record.storage_path);
+      button.disabled = false;
+      button.textContent = "Download";
+      if (error) {
+        showMessage(`Unable to retrieve this document: ${error.message}`, "error");
+        return;
+      }
+      const url = URL.createObjectURL(data);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = record.document_name || "client-document";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    });
   });
 }
 
@@ -885,48 +925,7 @@ function attachSectionEvents() {
     });
   }
 
-  document.querySelectorAll("[data-view]").forEach((button) => {
-    button.addEventListener("click", async () => {
-      const record = workspaceData.documents.find((item) => item.id === button.dataset.view);
-      if (!record) return;
-      button.disabled = true;
-      button.textContent = "Preparing…";
-      const { data, error } = await client.storage
-        .from(DOCUMENT_BUCKET)
-        .createSignedUrl(record.storage_path, 60);
-      button.disabled = false;
-      button.textContent = "View";
-      if (error || !data?.signedUrl) {
-        showMessage(`Unable to open this document securely: ${error?.message || "No secure link was returned."}`, "error");
-        return;
-      }
-      window.open(data.signedUrl, "_blank", "noopener,noreferrer");
-    });
-  });
 
-  document.querySelectorAll("[data-download]").forEach((button) => {
-    button.addEventListener("click", async () => {
-      const record = workspaceData.documents.find((item) => item.id === button.dataset.download);
-      if (!record) return;
-      button.disabled = true;
-      button.textContent = "Preparing…";
-      const { data, error } = await client.storage.from(DOCUMENT_BUCKET).download(record.storage_path);
-      button.disabled = false;
-      button.textContent = "Download";
-      if (error) {
-        showMessage(`Unable to retrieve this document: ${error.message}`, "error");
-        return;
-      }
-      const url = URL.createObjectURL(data);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = record.document_name || "client-document";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
-    });
-  });
 }
 
 form.addEventListener("submit", async (event) => {
