@@ -422,10 +422,7 @@ BEGIN
   LIMIT 1;
 
   IF v_client_id IS NOT NULL THEN
-    UPDATE public.clients
-    SET user_id = NEW.id
-    WHERE id = v_client_id
-      AND user_id IS NULL;
+    PERFORM public.link_existing_verified_client_account(v_client_id);
   END IF;
 
   RETURN NEW;
