@@ -291,13 +291,18 @@ function renderEnquiries() {
           <td>${escapeHTML(item.service_interest)}</td>
           <td><a href="mailto:${escapeHTML(item.email)}">${escapeHTML(item.email)}</a><br>${escapeHTML(item.phone)}</td>
           <td>${escapeHTML(item.message || "—")}</td>
-          <td><select data-enquiry-status="${escapeHTML(item.id)}" aria-label="Update enquiry status">
-            <option value="new" ${item.status === "new" ? "selected" : ""}>New</option>
-            <option value="contacted" ${item.status === "contacted" ? "selected" : ""}>Contacted</option>
-            <option value="qualified" ${item.status === "qualified" ? "selected" : ""}>Qualified</option>
-            <option value="converted" ${item.status === "converted" ? "selected" : ""}>Converted</option>
-            <option value="closed" ${item.status === "closed" ? "selected" : ""}>Closed</option>
-          </select></td>
+          <td>
+            <select data-enquiry-status="${escapeHTML(item.id)}" aria-label="Update enquiry status">
+              <option value="new" ${item.status === "new" ? "selected" : ""}>New</option>
+              <option value="contacted" ${item.status === "contacted" ? "selected" : ""}>Contacted</option>
+              <option value="qualified" ${item.status === "qualified" ? "selected" : ""}>Qualified</option>
+              <option value="converted" ${item.status === "converted" ? "selected" : ""}>Converted</option>
+              <option value="closed" ${item.status === "closed" ? "selected" : ""}>Closed</option>
+            </select>
+            ${item.status === "converted" ? '<span class="aa-status">Client conversion recorded</span>' :
+              item.status === "closed" ? '<span class="aa-note">Closed enquiry</span>' :
+              `<div class="aa-actions"><button type="button" class="aa-btn primary" data-convert-enquiry="${escapeHTML(item.id)}">Convert to client</button></div>`}
+          </td>
         </tr>`).join("")}</tbody>
     </table></div></div>
   `;
@@ -515,6 +520,75 @@ function attachEnquiryEvents() {
       const record = workspaceData.enquiries.find(item => item.id === enquiryId);
       if (record) record.status = nextStatus;
       showMessage("Enquiry follow-up status updated.", "success");
+      renderSection("enquiries");
+    });
+  });
+
+  document.querySelectorAll("[data-convert-enquiry]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const enquiryId = button.dataset.convertEnquiry;
+      const enquiry = workspaceData.enquiries.find(item => item.id === enquiryId);
+      if (!enquiry || enquiry.status === "converted" || enquiry.status === "closed") return;
+
+      const displayName = enquiry.organisation_name || enquiry.full_name;
+      if (!window.confirm(`Create an Amanzi client record for ${displayName}? This will not create a login or send an invitation.`)) return;
+
+      button.disabled = true;
+      button.textContent = "Converting…";
+
+      if (enquiry.email) {
+        const { data: matches, error: lookupError } = await client
+          .from("clients")
+          .select("id,client_name,organisation_name,email")
+          .ilike("email", enquiry.email)
+          .limit(1);
+        if (lookupError) {
+          button.disabled = false;
+          button.textContent = "Convert to client";
+          showMessage(`Could not check for an existing client: ${lookupError.message}`, "error");
+          return;
+        }
+        if (matches && matches.length) {
+          button.disabled = false;
+          button.textContent = "Convert to client";
+          showMessage(`A client record already exists for this email (${matches[0].client_name}). Check the Clients register before proceeding.`, "error");
+          return;
+        }
+      }
+
+      const { data: created, error: createError } = await client
+        .from("clients")
+        .insert({
+          client_name: enquiry.full_name,
+          organisation_name: enquiry.organisation_name || null,
+          email: enquiry.email || null,
+          phone: enquiry.phone || null,
+          country: enquiry.country || "Kenya",
+          client_status: "onboarding"
+        })
+        .select("id")
+        .single();
+
+      if (createError) {
+        button.disabled = false;
+        button.textContent = "Convert to client";
+        showMessage(`Client record could not be created: ${createError.message}`, "error");
+        return;
+      }
+
+      const { error: statusError } = await client
+        .from("public_enquiries")
+        .update({ status: "converted" })
+        .eq("id", enquiryId);
+
+      if (statusError) {
+        showMessage(`Client record created, but enquiry status could not be updated. Client ID: ${created.id}. Please update the enquiry status manually. ${statusError.message}`, "error");
+      } else {
+        showMessage("Enquiry converted into an onboarding client record. No login invitation has been sent.", "success");
+      }
+
+      await loadWorkspaceData();
+      renderSection("enquiries");
     });
   });
 }
