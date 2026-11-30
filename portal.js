@@ -112,7 +112,8 @@ let workspaceData = {
   payments: [],
   documents: [],
   services: [],
-  enquiries: []
+  enquiries: [],
+  notifications: []
 };
 
 let activeSection = "overview";
@@ -139,6 +140,7 @@ function workspaceShell(email) {
         <button type="button" data-section="documents">Documents</button>
         <button type="button" data-section="payments">Payments</button>
         <button type="button" data-section="services">Services</button>
+        <button type="button" data-section="notifications">Notifications</button>
       </nav>
       <div id="aa-content"><div class="aa-empty">Loading your workspace…</div></div>
     </div>
@@ -185,10 +187,11 @@ async function loadWorkspaceData() {
     client.from("payment_schedule").select("id,engagement_id,installment_number,amount,due_date,payment_status,paid_at"),
     client.from("client_documents").select("id,client_id,engagement_id,document_name,storage_path,document_type,uploaded_at").order("uploaded_at", { ascending: false }),
     client.from("services").select("id,service_name,description,standard_fee,currency,active").order("service_name"),
-    client.from("public_enquiries").select("id,full_name,client_type,organisation_name,email,phone,country,service_interest,message,status,created_at").order("created_at", { ascending: false })
+    client.from("public_enquiries").select("id,client_id,full_name,client_type,organisation_name,email,phone,country,service_interest,message,status,created_at").order("created_at", { ascending: false }),
+    client.from("admin_notifications").select("id,event_type,client_id,enquiry_id,recipient_email,subject,status,attempts,last_error,created_at,sent_at").order("created_at", { ascending: false }).limit(100)
   ]);
 
-  const names = ["clients", "engagements", "payments", "documents", "services", "enquiries"];
+  const names = ["clients", "engagements", "payments", "documents", "services", "enquiries", "notifications"];
   for (let index = 0; index < results.length; index += 1) {
     const { data, error } = results[index];
     if (error) {
@@ -216,7 +219,8 @@ function renderSection(section) {
     engagements: renderEngagements,
     documents: renderDocuments,
     payments: renderPayments,
-    services: renderServices
+    services: renderServices,
+    notifications: renderNotifications
   };
   content.innerHTML = (renderers[section] || renderOverview)();
   if (section === "enquiries") attachEnquiryEvents();
@@ -280,7 +284,7 @@ function renderEnquiries() {
   }
   return `
     <h4 class="aa-section-title">Prospective client enquiries (${enquiries.length})</h4>
-    <p class="aa-note">These are initial enquiries, not yet approved or converted client records. Review each enquiry and update its follow-up status below.</p>
+    <p class="aa-note">Every new enquiry now creates or matches a prospective client record automatically. Repeat enquiries remain attached to the same client history. Review each enquiry and update its follow-up status below.</p>
     <div class="aa-panel"><div class="aa-table-wrap"><table class="aa-table">
       <thead><tr><th>Received</th><th>Contact</th><th>Type / organisation</th><th>Interest</th><th>Contact details</th><th>Message</th><th>Follow-up status</th></tr></thead>
       <tbody>${enquiries.map(item => `
@@ -299,9 +303,8 @@ function renderEnquiries() {
               <option value="converted" ${item.status === "converted" ? "selected" : ""}>Converted</option>
               <option value="closed" ${item.status === "closed" ? "selected" : ""}>Closed</option>
             </select>
-            ${item.status === "converted" ? '<span class="aa-status">Client conversion recorded</span>' :
-              item.status === "closed" ? '<span class="aa-note">Closed enquiry</span>' :
-              `<div class="aa-actions"><button type="button" class="aa-btn primary" data-convert-enquiry="${escapeHTML(item.id)}">Convert to client</button></div>`}
+            <div class="aa-note">${item.client_id ? '<span class="aa-status">Client record linked</span>' : '<span class="aa-status">Awaiting client link</span>'}</div>
+            ${item.status === "closed" ? '<div class="aa-note">Closed enquiry</div>' : ""}
           </td>
         </tr>`).join("")}</tbody>
     </table></div></div>
@@ -502,6 +505,34 @@ function renderServices() {
         <td><span class="aa-status">${item.active ? "Active" : "Inactive"}</span></td></tr>`).join("")}</tbody>
     </table></div></div>
   `;
+}
+
+function renderNotifications() {
+  const notifications = workspaceData.notifications || [];
+  const pending = notifications.filter(item => item.status === "pending").length;
+  const failed = notifications.filter(item => item.status === "failed").length;
+  const rows = notifications.map(item => {
+    const error = item.last_error ? '<br><span class="aa-note">Error: ' + escapeHTML(item.last_error) + '</span>' : '';
+    const action = item.status === "failed"
+      ? '<button type="button" class="aa-btn primary" data-retry-notification="' + escapeHTML(item.id) + '">Retry</button>'
+      : '—';
+    return '<tr><td>' + dateTimeLabel(item.created_at) + '</td>' +
+      '<td>' + escapeHTML(item.event_type.replaceAll("_", " ")) + '</td>' +
+      '<td>' + escapeHTML(item.subject) + '<br><span class="aa-note">To: ' + escapeHTML(item.recipient_email) + '</span>' + error + '</td>' +
+      '<td><span class="aa-status">' + escapeHTML(item.status) + '</span></td>' +
+      '<td>' + escapeHTML(item.attempts) + '</td><td>' + action + '</td></tr>';
+  }).join("");
+  return '<h4 class="aa-section-title">Administrator notifications</h4>' +
+    '<div class="aa-grid">' +
+      '<div class="aa-stat"><span>Pending</span><strong>' + pending + '</strong></div>' +
+      '<div class="aa-stat"><span>Failed</span><strong>' + failed + '</strong></div>' +
+      '<div class="aa-stat"><span>Recent events shown</span><strong>' + notifications.length + '</strong></div>' +
+    '</div>' +
+    '<p class="aa-note">This log records new enquiries, client record creation, material edits and portal-account linking. Email delivery requires a verified sender domain and the configured notification service.</p>' +
+    '<div class="aa-panel"><div class="aa-table-wrap"><table class="aa-table">' +
+      '<thead><tr><th>Date</th><th>Event</th><th>Notification</th><th>Status</th><th>Attempts</th><th>Action</th></tr></thead>' +
+      '<tbody>' + (rows || '<tr><td colspan="6"><div class="aa-empty">No notification events recorded yet.</div></td></tr>') + '</tbody>' +
+    '</table></div></div>';
 }
 
 function attachEnquiryEvents() {
@@ -816,6 +847,25 @@ function attachDocumentActionEvents() {
 }
 
 function attachSectionEvents() {
+  document.querySelectorAll("[data-retry-notification]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      button.textContent = "Retrying…";
+      const { error } = await client.rpc("retry_admin_notification", {
+        p_notification_id: button.dataset.retryNotification
+      });
+      if (error) {
+        button.disabled = false;
+        button.textContent = "Retry";
+        showMessage("Notification retry could not be queued: " + error.message, "error");
+        return;
+      }
+      showMessage("Notification retry queued. Delivery status will update when the email service processes it.", "success");
+      await loadWorkspaceData();
+      renderSection("notifications");
+    });
+  });
+
   const clientForm = document.getElementById("aa-client-form");
   if (clientForm) {
     clientForm.addEventListener("submit", async (event) => {
