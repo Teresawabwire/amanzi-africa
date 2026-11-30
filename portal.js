@@ -105,6 +105,8 @@ let workspaceData = {
 };
 
 let activeSection = "overview";
+let documentPage = 0;
+const DOCUMENT_PAGE_SIZE = 20;
 
 function workspaceShell(email) {
   dashboardPanel.hidden = false;
@@ -238,11 +240,11 @@ function renderOverview() {
   `;
 }
 
-function clientTable(clients) {
-  if (!clients.length) return '<div class="aa-empty">No client records have been added yet.</div>';
+function clientTable(clients, showDelete = false) {
+  if (!clients.length) return '<div class="aa-empty">No client records have been added.</div>';
   return `
     <div class="aa-table-wrap"><table class="aa-table">
-      <thead><tr><th>Client</th><th>Organisation</th><th>Email</th><th>Status</th><th>Created</th></tr></thead>
+      <thead><tr><th>Client</th><th>Organisation</th><th>Email</th><th>Status</th><th>Created</th>${showDelete ? "<th>Action</th>" : ""}</tr></thead>
       <tbody>${clients.map((item) => `
         <tr>
           <td><strong>${escapeHTML(item.client_name)}</strong></td>
@@ -250,6 +252,7 @@ function clientTable(clients) {
           <td>${escapeHTML(item.email || "—")}</td>
           <td><span class="aa-status">${escapeHTML(item.client_status || "—")}</span></td>
           <td>${dateLabel(item.created_at)}</td>
+          ${showDelete ? `<td><button type="button" class="aa-btn" data-delete-client="${escapeHTML(item.id)}">Delete</button></td>` : ""}
         </tr>`).join("")}</tbody>
     </table></div>
   `;
@@ -307,7 +310,8 @@ function renderClients() {
     <div class="aa-panel">
       <h4>Client register (${workspaceData.clients.length})</h4>
       <div class="aa-field"><label for="aa-client-search">Search clients</label><input id="aa-client-search" type="search" placeholder="Search name, organisation or email"></div>
-      <div id="aa-client-table" style="margin-top:12px">${clientTable(workspaceData.clients)}</div>
+      <div id="aa-client-table" style="margin-top:12px">${clientTable(workspaceData.clients, true)}</div>
+      <p class="aa-note">For safety, a client can only be permanently deleted when there are no linked documents, engagements, or client login. Remove documents first. Clients with a history should be marked inactive instead.</p>
     </div>
   `;
 }
@@ -405,25 +409,41 @@ function renderDocuments() {
 
     <div class="aa-panel">
       <h4>Document register (${workspaceData.documents.length})</h4>
-      ${documentTable(workspaceData.documents)}
+      <div class="aa-form-grid">
+        <div class="aa-field"><label for="aa-document-search">Search documents</label><input id="aa-document-search" type="search" placeholder="Search file name or client"></div>
+        <div class="aa-field"><label for="aa-document-filter-client">Filter by client</label><select id="aa-document-filter-client"><option value="">All clients</option>${options}</select></div>
+      </div>
+      <div id="aa-document-register" style="margin-top:12px">${documentTable(workspaceData.documents, 0)}</div>
     </div>
   `;
 }
 
-function documentTable(documents) {
-  if (!documents.length) return '<div class="aa-empty">No document records have been added.</div>';
+function documentTable(documents, page = 0) {
+  if (!documents.length) return '<div class="aa-empty">No matching document records.</div>';
   const clientNames = new Map(workspaceData.clients.map((item) => [item.id, item.client_name]));
-  return `<div class="aa-table-wrap"><table class="aa-table">
-    <thead><tr><th>Client</th><th>Document</th><th>Category</th><th>Uploaded</th><th>Action</th></tr></thead>
-    <tbody>${documents.map((item) => `
-      <tr><td>${escapeHTML(clientNames.get(item.client_id) || "Unmatched client")}</td>
-      <td>${escapeHTML(item.document_name)}</td><td>${escapeHTML(item.document_type || "—")}</td>
-      <td>${dateTimeLabel(item.uploaded_at)}</td>
-      <td><div class="aa-actions" style="margin:0">
-        <button type="button" class="aa-btn" data-view="${escapeHTML(item.id)}">View</button>
-        <button type="button" class="aa-btn" data-download="${escapeHTML(item.id)}">Download</button>
-      </div></td></tr>`).join("")}</tbody>
-  </table></div>`;
+  const pageCount = Math.max(1, Math.ceil(documents.length / DOCUMENT_PAGE_SIZE));
+  const safePage = Math.min(Math.max(0, page), pageCount - 1);
+  const start = safePage * DOCUMENT_PAGE_SIZE;
+  const visible = documents.slice(start, start + DOCUMENT_PAGE_SIZE);
+  return `
+    <p class="aa-note">Showing ${start + 1}–${Math.min(start + visible.length, documents.length)} of ${documents.length} documents. Page ${safePage + 1} of ${pageCount}.</p>
+    <div class="aa-table-wrap"><table class="aa-table">
+      <thead><tr><th>Client</th><th>Document</th><th>Category</th><th>Uploaded</th><th>Actions</th></tr></thead>
+      <tbody>${visible.map((item) => `
+        <tr><td>${escapeHTML(clientNames.get(item.client_id) || "Unmatched client")}</td>
+        <td>${escapeHTML(item.document_name)}</td><td>${escapeHTML(item.document_type || "—")}</td>
+        <td>${dateTimeLabel(item.uploaded_at)}</td>
+        <td><div class="aa-actions" style="margin:0">
+          <button type="button" class="aa-btn" data-view="${escapeHTML(item.id)}">View</button>
+          <button type="button" class="aa-btn" data-download="${escapeHTML(item.id)}">Download</button>
+          <button type="button" class="aa-btn" data-delete-document="${escapeHTML(item.id)}">Delete</button>
+        </div></td></tr>`).join("")}</tbody>
+    </table></div>
+    <div class="aa-actions">
+      <button type="button" class="aa-btn" data-document-page="${safePage - 1}" ${safePage === 0 ? "disabled" : ""}>Previous</button>
+      <button type="button" class="aa-btn" data-document-page="${safePage + 1}" ${safePage >= pageCount - 1 ? "disabled" : ""}>Next</button>
+    </div>
+  `;
 }
 
 function renderPayments() {
@@ -543,6 +563,109 @@ async function uploadClientDocument(clientId, file, documentType = "other", rela
   return { success: true };
 }
 
+function getFilteredDocuments() {
+  const searchTerm = (document.getElementById("aa-document-search")?.value || "").trim().toLowerCase();
+  const clientId = document.getElementById("aa-document-filter-client")?.value || "";
+  const clientNames = new Map(workspaceData.clients.map((item) => [item.id, item.client_name]));
+  return workspaceData.documents.filter((item) => {
+    if (clientId && item.client_id !== clientId) return false;
+    const searchable = [item.document_name, item.document_type, clientNames.get(item.client_id)]
+      .join(" ").toLowerCase();
+    return !searchTerm || searchable.includes(searchTerm);
+  });
+}
+
+function attachDocumentRegisterEvents() {
+  const search = document.getElementById("aa-document-search");
+  const filter = document.getElementById("aa-document-filter-client");
+  const register = document.getElementById("aa-document-register");
+  if (!register) return;
+  const refresh = () => {
+    documentPage = 0;
+    register.innerHTML = documentTable(getFilteredDocuments(), documentPage);
+    attachDocumentRegisterEvents();
+    attachDocumentActionEvents();
+  };
+  search?.addEventListener("input", refresh);
+  filter?.addEventListener("change", refresh);
+  register.querySelectorAll("[data-document-page]").forEach((button) => {
+    button.addEventListener("click", () => {
+      documentPage = Number(button.dataset.documentPage);
+      register.innerHTML = documentTable(getFilteredDocuments(), documentPage);
+      attachDocumentRegisterEvents();
+      attachDocumentActionEvents();
+    });
+  });
+}
+
+function attachClientDeleteEvents() {
+  document.querySelectorAll("[data-delete-client]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const clientId = button.dataset.deleteClient;
+      const record = workspaceData.clients.find((item) => item.id === clientId);
+      if (!record) return;
+      if (record.user_id) {
+        showMessage("This client is linked to a login account. It cannot be deleted here; mark it inactive instead.", "error");
+        return;
+      }
+      if (workspaceData.documents.some((item) => item.client_id === clientId)) {
+        showMessage("This client still has documents. Delete or retain those records first, then try again.", "error");
+        return;
+      }
+      if (workspaceData.engagements.some((item) => item.client_id === clientId)) {
+        showMessage("This client has engagement history and cannot be permanently deleted. Change its status to inactive instead.", "error");
+        return;
+      }
+      const confirmation = window.prompt(`To permanently delete the empty client record for "${record.client_name}", type DELETE:`);
+      if (confirmation !== "DELETE") return;
+      button.disabled = true;
+      const { error } = await client.from("clients").delete().eq("id", clientId);
+      if (error) {
+        button.disabled = false;
+        showMessage(`Client could not be deleted: ${error.message}`, "error");
+        return;
+      }
+      showMessage("Empty client record deleted.", "success");
+      await loadWorkspaceData();
+      renderSection("clients");
+    });
+  });
+}
+
+function attachDocumentActionEvents() {
+  document.querySelectorAll("[data-delete-document]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const documentId = button.dataset.deleteDocument;
+      const record = workspaceData.documents.find((item) => item.id === documentId);
+      if (!record) return;
+      const confirmed = window.confirm(`Permanently delete "${record.document_name}" from private storage and the document register?`);
+      if (!confirmed) return;
+      button.disabled = true;
+      button.textContent = "Deleting…";
+      const { error: storageError } = await client.storage.from(DOCUMENT_BUCKET).remove([record.storage_path]);
+      if (storageError) {
+        button.disabled = false;
+        button.textContent = "Delete";
+        showMessage(`The stored file could not be deleted: ${storageError.message}. The register has not been changed.`, "error");
+        return;
+      }
+      const { error: recordError } = await client.from("client_documents").delete().eq("id", documentId);
+      if (recordError) {
+        button.disabled = false;
+        button.textContent = "Delete";
+        showMessage(`The file was removed from storage, but its database record could not be deleted: ${recordError.message}. Please contact support before retrying.`, "error");
+        return;
+      }
+      showMessage("Document permanently deleted from private storage and the register.", "success");
+      await loadWorkspaceData();
+      renderSection("documents");
+    });
+  });
+  document.querySelectorAll("[data-view], [data-download]").forEach((button) => {
+    // Existing view/download handlers are attached by attachSectionEvents.
+  });
+}
+
 function attachSectionEvents() {
   const clientForm = document.getElementById("aa-client-form");
   if (clientForm) {
@@ -582,9 +705,13 @@ function attachSectionEvents() {
         [item.client_name, item.organisation_name, item.email, item.phone]
           .some((value) => String(value || "").toLowerCase().includes(term))
       );
-      document.getElementById("aa-client-table").innerHTML = clientTable(filtered);
+      document.getElementById("aa-client-table").innerHTML = clientTable(filtered, true);
+      attachClientDeleteEvents();
     });
   }
+
+  attachClientDeleteEvents();
+  attachDocumentRegisterEvents();
 
   const documentForm = document.getElementById("aa-document-form");
   if (documentForm) {
