@@ -167,6 +167,79 @@ AFTER INSERT OR UPDATE ON public.clients
 FOR EACH ROW
 EXECUTE FUNCTION public.log_client_record_change();
 
+-- Link a pre-existing, verified client account when an admin creates or updates
+-- a client record. Existing user_id assignments are never overwritten.
+CREATE OR REPLACE FUNCTION public.link_existing_verified_client_account(p_client_id uuid)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $
+DECLARE
+  v_email text;
+  v_user_id uuid;
+BEGIN
+  SELECT lower(btrim(c.email))
+  INTO v_email
+  FROM public.clients AS c
+  WHERE c.id = p_client_id
+    AND c.user_id IS NULL;
+
+  IF v_email IS NULL OR v_email = '' THEN
+    RETURN;
+  END IF;
+
+  SELECT u.id
+  INTO v_user_id
+  FROM auth.users AS u
+  JOIN public.profiles AS p
+    ON p.id = u.id
+   AND p.role = 'client'
+  WHERE u.email_confirmed_at IS NOT NULL
+    AND lower(btrim(u.email)) = v_email
+    AND NOT EXISTS (
+      SELECT 1
+      FROM public.clients AS already_linked
+      WHERE already_linked.user_id = u.id
+    )
+  LIMIT 1;
+
+  IF v_user_id IS NOT NULL THEN
+    BEGIN
+      UPDATE public.clients
+      SET user_id = v_user_id
+      WHERE id = p_client_id
+        AND user_id IS NULL;
+    EXCEPTION WHEN unique_violation THEN
+      -- A concurrent assignment won the unique user_id constraint; preserve it.
+      RETURN;
+    END;
+  END IF;
+END;
+$;
+
+CREATE OR REPLACE FUNCTION public.try_link_existing_verified_client_account()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $
+BEGIN
+  IF current_setting('amanzi.skip_client_notification', true) = 'on' THEN
+    RETURN NEW;
+  END IF;
+
+  PERFORM public.link_existing_verified_client_account(NEW.id);
+  RETURN NEW;
+END;
+$;
+
+DROP TRIGGER IF EXISTS clients_link_existing_verified_account ON public.clients;
+CREATE TRIGGER clients_link_existing_verified_account
+AFTER INSERT OR UPDATE OF email ON public.clients
+FOR EACH ROW
+EXECUTE FUNCTION public.try_link_existing_verified_client_account();
+
 -- Every public enquiry immediately creates a prospective client or enriches the
 -- existing client with the same normalised email. The enquiry remains in its own
 -- history table and stores the resulting client_id.
@@ -232,6 +305,9 @@ BEGIN
   END IF;
 
   PERFORM set_config('amanzi.skip_client_notification', 'off', true);
+
+  -- If this email already belongs to a verified client account, link it safely.
+  PERFORM public.link_existing_verified_client_account(v_client_id);
 
   UPDATE public.public_enquiries
   SET client_id = v_client_id
