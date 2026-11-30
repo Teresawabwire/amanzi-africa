@@ -405,9 +405,6 @@ function renderDocuments() {
       <h4>Document register (${workspaceData.documents.length})</h4>
       ${documentTable(workspaceData.documents)}
     </div>
-
-      ${documentTable(workspaceData.documents)}
-    </div>
   `;
 }
 
@@ -486,6 +483,52 @@ function attachEnquiryEvents() {
 }
 
  
+function validateDocumentFile(file) {
+  const allowedExtensions = new Set(["pdf", "jpg", "jpeg", "png", "xlsx", "xls", "doc", "docx"]);
+  const extension = String(file.name || "").split(".").pop().toLowerCase();
+
+  if (!allowedExtensions.has(extension)) {
+    return "This file type is not in the approved upload list.";
+  }
+  if (file.size > 10 * 1024 * 1024) {
+    return "The file exceeds the 10 MB per-file storage limit.";
+  }
+  return null;
+}
+
+async function uploadClientDocument(clientId, file, documentType = "other") {
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+  const storagePath = `${clientId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${safeName}`;
+
+  const { error: uploadError } = await client.storage
+    .from(DOCUMENT_BUCKET)
+    .upload(storagePath, file, { upsert: false, contentType: file.type || undefined });
+
+  if (uploadError) {
+    return { success: false, error: uploadError.message };
+  }
+
+  const { error: recordError } = await client.from("client_documents").insert({
+    client_id: clientId,
+    document_name: file.name,
+    storage_path: storagePath,
+    document_type: documentType
+  });
+
+  if (recordError) {
+    const { error: cleanupError } = await client.storage
+      .from(DOCUMENT_BUCKET)
+      .remove([storagePath]);
+
+    return {
+      success: false,
+      error: `Document record could not be saved: ${recordError.message}${cleanupError ? `. Storage cleanup also needs attention: ${cleanupError.message}` : ". The uploaded file was removed."}`
+    };
+  }
+
+  return { success: true };
+}
+
 function attachSectionEvents() {
   const clientForm = document.getElementById("aa-client-form");
   if (clientForm) {
@@ -592,6 +635,88 @@ function attachSectionEvents() {
       showMessage("Document uploaded and recorded in private storage.", "success");
       await loadWorkspaceData();
       renderSection("documents");
+    });
+  }
+
+  const bulkDocumentForm = document.getElementById("aa-bulk-document-form");
+  if (bulkDocumentForm) {
+    bulkDocumentForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const button = bulkDocumentForm.querySelector('button[type="submit"]');
+      const clientId = document.getElementById("aa-bulk-document-client").value;
+      const fileInput = document.getElementById("aa-bulk-document-files");
+      const status = document.getElementById("aa-bulk-document-status");
+      const files = Array.from(fileInput.files || []);
+
+      if (!clientId || !files.length) {
+        showMessage("Select a client and at least one file before importing.", "error");
+        return;
+      }
+
+      const invalidFiles = files
+        .map((file) => ({ name: file.name, error: validateDocumentFile(file) }))
+        .filter((item) => item.error);
+
+      if (invalidFiles.length) {
+        const details = invalidFiles.slice(0, 5)
+          .map((item) => `${item.name}: ${item.error}`)
+          .join(" | ");
+        const remaining = invalidFiles.length > 5
+          ? ` | and ${invalidFiles.length - 5} more invalid file(s)`
+          : "";
+        showMessage(`Import stopped. Correct the following files first: ${details}${remaining}`, "error");
+        return;
+      }
+
+      button.disabled = true;
+      const originalLabel = button.textContent;
+      let uploaded = 0;
+      const failures = [];
+
+      try {
+        for (let index = 0; index < files.length; index += 1) {
+          const file = files[index];
+          button.textContent = `Importing ${index + 1} of ${files.length}…`;
+          if (status) {
+            status.textContent = `Importing ${index + 1} of ${files.length}: ${file.name}`;
+          }
+
+          try {
+            const result = await uploadClientDocument(clientId, file, "other");
+            if (result.success) {
+              uploaded += 1;
+            } else {
+              failures.push(`${file.name}: ${result.error}`);
+            }
+          } catch (error) {
+            failures.push(`${file.name}: ${error.message || "Unexpected upload error"}`);
+          }
+        }
+      } finally {
+        button.disabled = false;
+        button.textContent = originalLabel;
+      }
+
+      fileInput.value = "";
+      if (status) {
+        status.textContent = `Import finished: ${uploaded} of ${files.length} file(s) saved successfully.`;
+      }
+
+      if (uploaded > 0) {
+        await loadWorkspaceData();
+        renderSection("documents");
+      }
+
+      if (failures.length) {
+        const details = failures.slice(0, 5).join(" | ");
+        const remaining = failures.length > 5
+          ? ` | and ${failures.length - 5} more failure(s)`
+          : "";
+        showMessage(`Imported ${uploaded} of ${files.length} files. Some files failed: ${details}${remaining}`, "error");
+      } else {
+        showMessage(`Successfully imported all ${uploaded} document(s) to the selected client record.`, "success");
+      }
     });
   }
 
