@@ -252,7 +252,10 @@ function clientTable(clients, showDelete = false) {
           <td>${escapeHTML(item.email || "—")}</td>
           <td><span class="aa-status">${escapeHTML(item.client_status || "—")}</span></td>
           <td>${dateLabel(item.created_at)}</td>
-          ${showDelete ? `<td><button type="button" class="aa-btn" data-delete-client="${escapeHTML(item.id)}">Delete</button></td>` : ""}
+          ${showDelete ? `<td><div class="aa-actions" style="margin:0">
+            <button type="button" class="aa-btn" data-client-status="${escapeHTML(item.id)}" data-next-status="${item.client_status === "inactive" ? "active" : "inactive"}">${item.client_status === "inactive" ? "Reactivate" : "Deactivate"}</button>
+            <button type="button" class="aa-btn" data-delete-client="${escapeHTML(item.id)}">Delete</button>
+          </div></td>` : ""}
         </tr>`).join("")}</tbody>
     </table></div>
   `;
@@ -603,6 +606,26 @@ function attachDocumentRegisterEvents() {
 }
 
 function attachClientDeleteEvents() {
+  document.querySelectorAll("[data-client-status]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const clientId = button.dataset.clientStatus;
+      const record = workspaceData.clients.find((item) => item.id === clientId);
+      if (!record) return;
+      const nextStatus = button.dataset.nextStatus;
+      const verb = nextStatus === "inactive" ? "deactivate" : "reactivate";
+      if (!window.confirm(`Are you sure you want to ${verb} ${record.client_name}?`)) return;
+      button.disabled = true;
+      const { error } = await client.from("clients").update({ client_status: nextStatus }).eq("id", clientId);
+      if (error) {
+        button.disabled = false;
+        showMessage(`Client status could not be changed: ${error.message}`, "error");
+        return;
+      }
+      showMessage(`Client marked ${nextStatus}.`, "success");
+      await loadWorkspaceData();
+      renderSection("clients");
+    });
+  });
   document.querySelectorAll("[data-delete-client]").forEach((button) => {
     button.addEventListener("click", async () => {
       const clientId = button.dataset.deleteClient;
