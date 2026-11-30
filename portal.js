@@ -379,14 +379,16 @@ function renderDocuments() {
               webkitdirectory
               directory
               required
-              accept=".pdf,.jpg,.jpeg,.png,.xlsx,.xls,.doc,.docx"
             >
           </div>
         </div>
 
-        <div id="aa-bulk-document-status" class="aa-note">
-          Maximum 10 MB per file. Supported formats: PDF, images,
-          Excel and Word documents.
+        <div id="aa-bulk-document-status" class="aa-note" aria-live="polite">
+          Choose the client folder in the Windows folder picker, then click
+          “Select Folder” (or “Select”). The picker may show folders but hide
+          files while folder selection is active; that is normal. The portal
+          will list the files after the folder is selected. Maximum 10 MB per
+          file. Supported formats: PDF, images, Excel and Word documents.
         </div>
 
         <div class="aa-actions">
@@ -496,9 +498,21 @@ function validateDocumentFile(file) {
   return null;
 }
 
-async function uploadClientDocument(clientId, file, documentType = "other") {
-  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-  const storagePath = `${clientId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${safeName}`;
+async function uploadClientDocument(clientId, file, documentType = "other", relativePath = "") {
+  const safeSegment = (value) => String(value || "")
+    .replace(/[^a-zA-Z0-9._ -]/g, "_")
+    .replace(/^\.+|\.+$/g, "")
+    .trim() || "file";
+
+  // Preserve the selected folder's subfolder structure without allowing
+  // path traversal or unsafe characters into the private storage path.
+  const relativeSegments = String(relativePath || file.name)
+    .split(/[\\/]/)
+    .filter(Boolean)
+    .map(safeSegment);
+  const safeRelativePath = relativeSegments.join("/");
+  const uniquePrefix = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const storagePath = `${clientId}/bulk-${uniquePrefix}/${safeRelativePath}`;
 
   const { error: uploadError } = await client.storage
     .from(DOCUMENT_BUCKET)
@@ -510,7 +524,7 @@ async function uploadClientDocument(clientId, file, documentType = "other") {
 
   const { error: recordError } = await client.from("client_documents").insert({
     client_id: clientId,
-    document_name: file.name,
+    document_name: relativeSegments.join(" / "),
     storage_path: storagePath,
     document_type: documentType
   });
@@ -640,6 +654,25 @@ function attachSectionEvents() {
 
   const bulkDocumentForm = document.getElementById("aa-bulk-document-form");
   if (bulkDocumentForm) {
+    const bulkFileInput = document.getElementById("aa-bulk-document-files");
+    const bulkStatus = document.getElementById("aa-bulk-document-status");
+
+    // Folder-selection dialogs often hide files until the user confirms
+    // the folder. Once selected, the browser exposes the actual file list.
+    bulkFileInput?.addEventListener("change", () => {
+      const selectedFiles = Array.from(bulkFileInput.files || []);
+      if (!bulkStatus) return;
+      if (!selectedFiles.length) {
+        bulkStatus.textContent = "No files selected yet. Choose a folder and confirm it using the folder picker's Select Folder button.";
+        return;
+      }
+      const preview = selectedFiles.slice(0, 4).map((file) =>
+        file.webkitRelativePath || file.name
+      ).join(" • ");
+      const more = selectedFiles.length > 4 ? ` • and ${selectedFiles.length - 4} more` : "";
+      bulkStatus.textContent = `${selectedFiles.length} file(s) detected. ${preview}${more}. Maximum 10 MB per file.`;
+    });
+
     bulkDocumentForm.addEventListener("submit", async (event) => {
       event.preventDefault();
 
@@ -683,7 +716,12 @@ function attachSectionEvents() {
           }
 
           try {
-            const result = await uploadClientDocument(clientId, file, "other");
+            const result = await uploadClientDocument(
+              clientId,
+              file,
+              "other",
+              file.webkitRelativePath || file.name
+            );
             if (result.success) {
               uploaded += 1;
             } else {
