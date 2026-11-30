@@ -1,17 +1,21 @@
-# Amanzi Africa client automation and email notifications
+# Amanzi Africa client automation and notifications
 
-This deployment is staged on branch `upgrade/client-automation-seo`. It does not change the live `main` branch.
+This deployment is staged on branch `upgrade/client-automation-seo`. The live `main` branch is unchanged.
 
-## What the migration does
+## What the SQL migration does
 
-- Adds a normalised unique index for non-empty client email addresses. The migration stops with a clear error if duplicate client emails already exist.
-- Adds `public_enquiries.client_id` so every enquiry can remain linked to its client history.
+- Stops safely if duplicate client email addresses exist; the unique email safeguard is not silently bypassed.
+- Adds a normalised unique index for non-empty client email addresses.
+- Adds `public_enquiries.client_id` so each enquiry remains attached to a client history.
 - Creates a private `admin_notifications` queue.
-- Creates or matches a prospective client automatically whenever a public enquiry is inserted.
-- Keeps repeated enquiries for the same email under one client record.
-- Logs client creation, material updates and portal-account linking events.
-- Backfills enquiry-to-client links where an existing client email matches.
-- Adds an administrator-only retry function for failed email notifications.
+- Creates or matches a prospective client automatically whenever a public enquiry is submitted.
+- Keeps repeat enquiries for the same email under one client record and retains each enquiry separately.
+- Logs client record creation, meaningful edits/enhancements and portal-account linking.
+- Links an account only after Supabase confirms the email address; existing account-to-client links are never overwritten.
+- Backfills historic enquiry links and safely links existing verified accounts only where no other client record is already assigned.
+- Adds an administrator-only retry function for failed notification emails.
+
+The existing `handle_new_user()` profile-creation function is not replaced.
 
 ## Apply the SQL migration
 
@@ -21,51 +25,58 @@ This deployment is staged on branch `upgrade/client-automation-seo`. It does not
 4. Run it once.
 5. If it stops because duplicate client email addresses exist, do not remove the protection. Review the duplicate rows first and resolve them deliberately.
 
-The existing `handle_new_user()` function and its auth trigger are not replaced by this migration.
+After it runs, submit one test enquiry and verify:
+- One client record is created or matched.
+- The enquiry has a `client_id`.
+- One `new_enquiry` notification is present.
+- The enquiry remains visible in the Enquiries tab.
 
-## Email delivery prerequisites
+## Email delivery: reuse the existing Edge Function
 
-The database queue works independently of email delivery. To send email automatically, configure:
+Amanzi already has the `notify-enquiry` Edge Function and its `verify_jwt = false` configuration. This branch extends that same function rather than creating a second email service.
 
-- A Resend account and API key.
-- A sender domain verified with Resend.
-- A sender address on that verified domain (set as `EMAIL_FROM`).
-- The administrator recipient remains `amanziafrica@outlook.com`.
-
-A GitHub Pages address is a website host, not a verified email-sending domain. Do not use a guessed sender address. Until a sender domain is verified, notification rows remain safely recorded in the database queue.
-
-## Deploy the Edge Function
-
-Deploy `supabase/functions/send-admin-notification/index.ts` as the Supabase Edge Function named `send-admin-notification`.
-
-Set these function secrets in Supabase:
-
-- `SUPABASE_URL`
-- `SUPABASE_SERVICE_ROLE_KEY`
+The function uses the existing secret names:
+- `AMANZI_WEBHOOK_SECRET`
 - `RESEND_API_KEY`
-- `EMAIL_FROM`
-- `NOTIFICATION_WEBHOOK_SECRET`
+- `AMANZI_FROM_EMAIL`
+- `AMANZI_NOTIFICATION_EMAIL` (optional; defaults to `amanziafrica@outlook.com`)
 
-Use a long random value for `NOTIFICATION_WEBHOOK_SECRET`. Do not put any of these secrets in GitHub or browser JavaScript.
+It also uses Supabase's built-in `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` runtime secrets to securely update the notification queue. These secrets must never be copied into browser JavaScript or GitHub files.
 
-## Configure the database webhook
+The sender address in `AMANZI_FROM_EMAIL` must belong to a domain verified with Resend. The administrator recipient can remain `amanziafrica@outlook.com`. A GitHub Pages address is a website host, not an email-sending domain.
 
-In Supabase, open **Database → Webhooks** and create a webhook:
+## Configure Database Webhooks
 
+Keep the existing webhook on `public.public_enquiries`:
+- Event: INSERT
+- Function: `notify-enquiry`
+- Header: `x-amanzi-webhook-secret: <the same AMANZI_WEBHOOK_SECRET>`
+
+The updated function sends the customer acknowledgement for this event. The administrator email is sent by the notification queue to avoid duplicate admin messages.
+
+Add a second Database Webhook:
 - Table: `public.admin_notifications`
-- Events: **INSERT** and **UPDATE**
-- Type: HTTP request / Supabase Edge Function
-- Function: `send-admin-notification`
+- Events: INSERT and UPDATE
+- Function: `notify-enquiry`
 - Method: POST
-- Add header: `x-amanzi-webhook-secret: <the same NOTIFICATION_WEBHOOK_SECRET>`
+- Header: `x-amanzi-webhook-secret: <the same AMANZI_WEBHOOK_SECRET>`
 
-The function processes only rows whose status is `pending`. Its claim step prevents duplicate sends if a webhook is delivered more than once. Failed sends are marked `failed` with the provider error retained.
+The function processes only notification rows with status `pending`. It claims a row before sending to prevent duplicate delivery, marks successful sends as `sent`, and stores provider errors as `failed`. The administrator can retry failed messages from the portal after the webhook is active.
 
-## Important rollout order
+## Rollout order
 
-1. Review and apply the SQL migration.
-2. Verify a test enquiry creates exactly one client record and one `new_enquiry` notification.
-3. Deploy the Edge Function and configure the webhook after the sender domain is verified.
-4. Test a client insert and client update from the administrator portal.
-5. Only then merge the feature branch into `main`.
+1. Merge/release the code branch only after reviewing the changes.
+2. Apply the SQL migration in Supabase.
+3. Deploy the updated existing `notify-enquiry` Edge Function.
+4. Add the `admin_notifications` Database Webhook.
+5. Verify the Resend sender identity and secrets.
+6. Submit a test enquiry and test a client record edit.
+7. Confirm both the notification log and administrator email before treating the workflow as live.
 
+## SEO, AIO and AEO
+
+- Public home and enquiry pages have canonical URLs, metadata and social-sharing previews.
+- The home page includes organisation/service structured data and visible question-and-answer content.
+- `robots.txt` and `sitemap.xml` identify the public pages.
+- `llms.txt` is included as an experimental plain-language reference for AI crawlers. It is not a guaranteed ranking signal.
+- The portal sign-in page is marked `noindex,nofollow`; client records and private documents are not included in the public sitemap.
