@@ -65,13 +65,16 @@ The function processes only notification rows with status `pending`. It claims a
 
 ## Rollout order
 
-1. Merge/release the code branch only after reviewing the changes.
+The SQL migration must be applied before the updated portal JavaScript is published, because the portal reads the new notification table.
+
+1. Review the feature branch.
 2. Apply the SQL migration in Supabase.
 3. Deploy the updated existing `notify-enquiry` Edge Function.
-4. Add the `admin_notifications` Database Webhook.
+4. Add the `admin_notifications` Database Webhook and confirm the existing `public_enquiries` webhook still points to `notify-enquiry`.
 5. Verify the Resend sender identity and secrets.
-6. Submit a test enquiry and test a client record edit.
-7. Confirm both the notification log and administrator email before treating the workflow as live.
+6. Merge the reviewed feature branch into `main` so GitHub Pages publishes the matching portal and website changes.
+7. Submit a test enquiry and test a client record edit.
+8. Confirm the client link, notification log, and administrator email before treating the workflow as live.
 
 ## SEO, AIO and AEO
 
