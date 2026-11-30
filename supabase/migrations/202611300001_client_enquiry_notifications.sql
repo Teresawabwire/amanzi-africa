@@ -174,7 +174,7 @@ RETURNS void
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
-AS $
+AS $func$
 DECLARE
   v_email text;
   v_user_id uuid;
@@ -216,14 +216,14 @@ BEGIN
     END;
   END IF;
 END;
-$;
+$func$;
 
 CREATE OR REPLACE FUNCTION public.try_link_existing_verified_client_account()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
-AS $
+AS $func$
 BEGIN
   IF current_setting('amanzi.skip_client_notification', true) = 'on' THEN
     RETURN NEW;
@@ -232,7 +232,7 @@ BEGIN
   PERFORM public.link_existing_verified_client_account(NEW.id);
   RETURN NEW;
 END;
-$;
+$func$;
 
 DROP TRIGGER IF EXISTS clients_link_existing_verified_account ON public.clients;
 CREATE TRIGGER clients_link_existing_verified_account
@@ -388,7 +388,7 @@ RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
-AS $
+AS $func$
 DECLARE
   v_client_id uuid;
 BEGIN
@@ -430,7 +430,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$;
+$func$;
 
 DROP TRIGGER IF EXISTS on_auth_user_verified_client_link ON auth.users;
 CREATE TRIGGER on_auth_user_verified_client_link
