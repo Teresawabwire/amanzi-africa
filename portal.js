@@ -555,73 +555,7 @@ function attachEnquiryEvents() {
     });
   });
 
-  document.querySelectorAll("[data-convert-enquiry]").forEach((button) => {
-    button.addEventListener("click", async () => {
-      const enquiryId = button.dataset.convertEnquiry;
-      const enquiry = workspaceData.enquiries.find(item => item.id === enquiryId);
-      if (!enquiry || enquiry.status === "converted" || enquiry.status === "closed") return;
 
-      const displayName = enquiry.organisation_name || enquiry.full_name;
-      if (!window.confirm(`Create an Amanzi client record for ${displayName}? This will not create a login or send an invitation.`)) return;
-
-      button.disabled = true;
-      button.textContent = "Converting…";
-
-      if (enquiry.email) {
-        const { data: matches, error: lookupError } = await client
-          .from("clients")
-          .select("id,client_name,organisation_name,email")
-          .ilike("email", enquiry.email)
-          .limit(1);
-        if (lookupError) {
-          button.disabled = false;
-          button.textContent = "Convert to client";
-          showMessage(`Could not check for an existing client: ${lookupError.message}`, "error");
-          return;
-        }
-        if (matches && matches.length) {
-          button.disabled = false;
-          button.textContent = "Convert to client";
-          showMessage(`A client record already exists for this email (${matches[0].client_name}). Check the Clients register before proceeding.`, "error");
-          return;
-        }
-      }
-
-      const { data: created, error: createError } = await client
-        .from("clients")
-        .insert({
-          client_name: enquiry.full_name,
-          organisation_name: enquiry.organisation_name || null,
-          email: enquiry.email || null,
-          phone: enquiry.phone || null,
-          country: enquiry.country || "Kenya",
-          client_status: "onboarding"
-        })
-        .select("id")
-        .single();
-
-      if (createError) {
-        button.disabled = false;
-        button.textContent = "Convert to client";
-        showMessage(`Client record could not be created: ${createError.message}`, "error");
-        return;
-      }
-
-      const { error: statusError } = await client
-        .from("public_enquiries")
-        .update({ status: "converted" })
-        .eq("id", enquiryId);
-
-      if (statusError) {
-        showMessage(`Client record created, but enquiry status could not be updated. Client ID: ${created.id}. Please update the enquiry status manually. ${statusError.message}`, "error");
-      } else {
-        showMessage("Enquiry converted into an onboarding client record. No login invitation has been sent.", "success");
-      }
-
-      await loadWorkspaceData();
-      renderSection("enquiries");
-    });
-  });
 }
 
  
