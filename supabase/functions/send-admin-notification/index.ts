@@ -11,13 +11,14 @@ const supabase = createClient(supabaseUrl, serviceRoleKey, {
 });
 
 function escapeHtml(value: unknown): string {
-  return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+  const replacements: Record<string, string> = {
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
     '"': "&quot;",
     "'": "&#39;"
-  })[character] ?? character);
+  };
+  return String(value ?? "").replace(/[&<>"']/g, (character) => replacements[character] ?? character);
 }
 
 function readableEvent(eventType: string): string {
