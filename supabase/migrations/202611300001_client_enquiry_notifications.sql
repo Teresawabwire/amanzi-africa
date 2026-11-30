@@ -73,6 +73,8 @@ CREATE INDEX IF NOT EXISTS admin_notifications_status_created_idx
   ON public.admin_notifications(status, created_at DESC);
 
 ALTER TABLE public.admin_notifications ENABLE ROW LEVEL SECURITY;
+GRANT SELECT ON public.admin_notifications TO authenticated;
+GRANT ALL ON public.admin_notifications TO service_role;
 
 DO $$
 BEGIN
