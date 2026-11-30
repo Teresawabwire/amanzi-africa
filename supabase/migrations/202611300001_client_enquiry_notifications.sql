@@ -276,7 +276,7 @@ BEGIN
       COALESCE(NULLIF(btrim(NEW.country), ''), 'Kenya'),
       'prospective'
     )
-    ON CONFLICT (lower(btrim(email)))
+    ON CONFLICT ((lower(btrim(email))))
       WHERE email IS NOT NULL AND btrim(email) <> ''
     DO UPDATE SET
       client_name = CASE
