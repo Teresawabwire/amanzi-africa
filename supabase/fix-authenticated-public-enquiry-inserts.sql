@@ -1,11 +1,10 @@
--- Amanzi Africa: safely allow authenticated visitors to submit enquiries.
+-- Amanzi Africa: allow authenticated visitors to submit enquiries.
 -- Run in the Supabase SQL Editor for project ycerajvpuvhesmoigmms.
--- Does not drop or replace the existing anonymous insert policy.
+-- Additive only: no DROP, DELETE, TRUNCATE, ALTER, or replacement of existing policies.
 -- Does not grant authenticated users read, update, or delete access.
 
 grant insert on table public.public_enquiries to authenticated;
 
-drop policy if exists "Authenticated visitors can submit enquiries" on public.public_enquiries;
 create policy "Authenticated visitors can submit enquiries"
 on public.public_enquiries
 for insert
