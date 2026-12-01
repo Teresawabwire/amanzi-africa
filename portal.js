@@ -64,7 +64,7 @@ function injectWorkspaceStyles() {
   const style = document.createElement("style");
   style.id = "amanzi-workspace-styles";
   style.textContent = `
-    .portal-main.aa-admin-mode{display:block;width:min(96vw,1560px);max-width:1560px;min-height:0;margin:0 auto;padding:34px clamp(18px,3vw,48px) 64px;box-sizing:border-box}
+    .portal-main.aa-admin-mode{display:block;width:min(98vw,1720px);max-width:1720px;min-height:0;margin:0 auto;padding:34px clamp(18px,3vw,48px) 64px;box-sizing:border-box}
     .portal-main.aa-admin-mode>.portal-intro{display:none}
     .portal-main.aa-admin-mode>.portal-card{width:100%;max-width:none;margin:0;padding:clamp(18px,2.2vw,34px);box-sizing:border-box;border-top:4px solid #b8860b;box-shadow:0 18px 48px #00382012}
     .portal-main.aa-admin-mode .portal-card-mark,.portal-main.aa-admin-mode .portal-card>.section-kicker,.portal-main.aa-admin-mode .portal-card>h2,.portal-main.aa-admin-mode .portal-card>.portal-muted,.portal-main.aa-admin-mode .portal-card>.portal-help{display:none}
@@ -90,7 +90,7 @@ function injectWorkspaceStyles() {
     .aa-field.full{grid-column:1/-1}
     .aa-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:13px}
     .aa-table-wrap{width:100%;overflow-x:auto;border:1px solid #e7eee9;border-radius:3px}
-    .aa-table{width:100%;border-collapse:collapse;font-size:12px;min-width:700px}
+    .aa-table{width:100%;border-collapse:collapse;font-size:12px;min-width:780px}
     .aa-table th,.aa-table td{text-align:left;padding:12px 10px;border-bottom:1px solid #e7eee9;vertical-align:middle}
     .aa-table th{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:#66766b;background:#f4f8f5;white-space:nowrap}
     .aa-table td:last-child{min-width:245px}
@@ -112,7 +112,8 @@ let workspaceData = {
   payments: [],
   documents: [],
   services: [],
-  enquiries: []
+  enquiries: [],
+  notifications: []
 };
 
 let activeSection = "overview";
@@ -185,10 +186,11 @@ async function loadWorkspaceData() {
     client.from("payment_schedule").select("id,engagement_id,installment_number,amount,due_date,payment_status,paid_at"),
     client.from("client_documents").select("id,client_id,engagement_id,document_name,storage_path,document_type,uploaded_at").order("uploaded_at", { ascending: false }),
     client.from("services").select("id,service_name,description,standard_fee,currency,active").order("service_name"),
-    client.from("public_enquiries").select("id,full_name,client_type,organisation_name,email,phone,country,service_interest,message,status,created_at").order("created_at", { ascending: false })
+    client.from("public_enquiries").select("id,client_id,full_name,client_type,organisation_name,email,phone,country,service_interest,message,status,created_at").order("created_at", { ascending: false }),
+    client.from("admin_notifications").select("id,event_type,title,message,enquiry_id,client_id,is_read,created_at").order("created_at", { ascending: false }).limit(30)
   ]);
 
-  const names = ["clients", "engagements", "payments", "documents", "services", "enquiries"];
+  const names = ["clients", "engagements", "payments", "documents", "services", "enquiries", "notifications"];
   for (let index = 0; index < results.length; index += 1) {
     const { data, error } = results[index];
     if (error) {
@@ -240,6 +242,10 @@ function renderOverview() {
       <div class="aa-stat"><span>Unpaid instalments</span><strong>${workspaceData.payments.filter(p => p.payment_status !== "paid").length}</strong></div>
     </div>
     <div class="aa-panel">
+      <h4>Recent notifications</h4>
+      ${workspaceData.notifications.length ? `<div class="aa-table-wrap"><table class="aa-table"><thead><tr><th>Received</th><th>Notification</th><th>Details</th><th>Status</th><th>Action</th></tr></thead><tbody>${workspaceData.notifications.slice(0, 8).map(item => `<tr><td>${dateTimeLabel(item.created_at)}</td><td><strong>${escapeHTML(item.title)}</strong></td><td>${escapeHTML(item.message)}</td><td><span class="aa-status">${item.is_read ? "Read" : "Unread"}</span></td><td>${item.is_read ? "—" : `<button type="button" class="aa-btn" data-read-notification="${escapeHTML(item.id)}">Mark read</button>`}</td></tr>`).join("")}</tbody></table></div>` : `<p class="aa-note">No notifications have been recorded yet.</p>`}
+    </div>
+    <div class="aa-panel">
       <h4>Outstanding scheduled payments</h4>
       <div class="aa-section-title">${money(outstanding)}</div>
       <p class="aa-note">Calculated from instalments whose payment status is not marked as paid. This is a scheduled balance, not a bank reconciliation.</p>
@@ -280,9 +286,9 @@ function renderEnquiries() {
   }
   return `
     <h4 class="aa-section-title">Prospective client enquiries (${enquiries.length})</h4>
-    <p class="aa-note">These are initial enquiries, not yet approved or converted client records. Review each enquiry and update its follow-up status below.</p>
+    <p class="aa-note">Every enquiry is automatically linked to a prospective client record when submitted. Review the linked record and update follow-up status here.</p>
     <div class="aa-panel"><div class="aa-table-wrap"><table class="aa-table">
-      <thead><tr><th>Received</th><th>Contact</th><th>Type / organisation</th><th>Interest</th><th>Contact details</th><th>Message</th><th>Follow-up status</th></tr></thead>
+      <thead><tr><th>Received</th><th>Contact</th><th>Type / organisation</th><th>Interest</th><th>Contact details</th><th>Message</th><th>Client record</th><th>Follow-up status</th></tr></thead>
       <tbody>${enquiries.map(item => `
         <tr>
           <td>${dateTimeLabel(item.created_at)}</td>
@@ -291,6 +297,7 @@ function renderEnquiries() {
           <td>${escapeHTML(item.service_interest)}</td>
           <td><a href="mailto:${escapeHTML(item.email)}">${escapeHTML(item.email)}</a><br>${escapeHTML(item.phone)}</td>
           <td>${escapeHTML(item.message || "—")}</td>
+          <td>${item.client_id ? `<span class="aa-status">Linked to client</span>` : `<span class="aa-note">Not linked yet</span>`}</td>
           <td>
             <select data-enquiry-status="${escapeHTML(item.id)}" aria-label="Update enquiry status">
               <option value="new" ${item.status === "new" ? "selected" : ""}>New</option>
@@ -299,9 +306,9 @@ function renderEnquiries() {
               <option value="converted" ${item.status === "converted" ? "selected" : ""}>Converted</option>
               <option value="closed" ${item.status === "closed" ? "selected" : ""}>Closed</option>
             </select>
-            ${item.status === "converted" ? '<span class="aa-status">Client conversion recorded</span>' :
+            ${item.status === "converted" ? '<span class="aa-status">Onboarding status recorded</span>' :
               item.status === "closed" ? '<span class="aa-note">Closed enquiry</span>' :
-              `<div class="aa-actions"><button type="button" class="aa-btn primary" data-convert-enquiry="${escapeHTML(item.id)}">Convert to client</button></div>`}
+              `<div class="aa-actions"><button type="button" class="aa-btn primary" data-convert-enquiry="${escapeHTML(item.id)}">${item.client_id ? "Move client to onboarding" : "Link client record"}</button></div>`}
           </td>
         </tr>`).join("")}</tbody>
     </table></div></div>
@@ -531,67 +538,71 @@ function attachEnquiryEvents() {
       if (!enquiry || enquiry.status === "converted" || enquiry.status === "closed") return;
 
       const displayName = enquiry.organisation_name || enquiry.full_name;
-      if (!window.confirm(`Create an Amanzi client record for ${displayName}? This will not create a login or send an invitation.`)) return;
+      if (!window.confirm(`Move ${displayName} to onboarding? The existing prospective client record will be reused; no duplicate record or login invitation will be created.`)) return;
 
       button.disabled = true;
-      button.textContent = "Converting…";
+      button.textContent = "Updating…";
+      let clientId = enquiry.client_id || null;
 
-      if (enquiry.email) {
+      if (!clientId && enquiry.email) {
         const { data: matches, error: lookupError } = await client
           .from("clients")
-          .select("id,client_name,organisation_name,email")
-          .ilike("email", enquiry.email)
+          .select("id")
+          .ilike("email", enquiry.email.trim())
           .limit(1);
         if (lookupError) {
           button.disabled = false;
-          button.textContent = "Convert to client";
-          showMessage(`Could not check for an existing client: ${lookupError.message}`, "error");
+          button.textContent = "Link client record";
+          showMessage(`Could not find the existing client record: ${lookupError.message}`, "error");
           return;
         }
-        if (matches && matches.length) {
+        clientId = matches?.[0]?.id || null;
+      }
+
+      if (!clientId) {
+        const { data: created, error: createError } = await client
+          .from("clients")
+          .insert({
+            client_name: enquiry.full_name,
+            organisation_name: enquiry.organisation_name || null,
+            email: enquiry.email?.trim().toLowerCase() || null,
+            phone: enquiry.phone || null,
+            country: enquiry.country || "Kenya",
+            client_status: "onboarding"
+          })
+          .select("id")
+          .single();
+        if (createError) {
           button.disabled = false;
-          button.textContent = "Convert to client";
-          showMessage(`A client record already exists for this email (${matches[0].client_name}). Check the Clients register before proceeding.`, "error");
+          button.textContent = "Link client record";
+          showMessage(`Client record could not be linked or created: ${createError.message}`, "error");
+          return;
+        }
+        clientId = created.id;
+      } else {
+        const { error: clientError } = await client.from("clients")
+          .update({ client_status: "onboarding" }).eq("id", clientId);
+        if (clientError) {
+          button.disabled = false;
+          button.textContent = "Move client to onboarding";
+          showMessage(`The existing client record was found, but its status could not be updated: ${clientError.message}`, "error");
           return;
         }
       }
 
-      const { data: created, error: createError } = await client
-        .from("clients")
-        .insert({
-          client_name: enquiry.full_name,
-          organisation_name: enquiry.organisation_name || null,
-          email: enquiry.email || null,
-          phone: enquiry.phone || null,
-          country: enquiry.country || "Kenya",
-          client_status: "onboarding"
-        })
-        .select("id")
-        .single();
-
-      if (createError) {
-        button.disabled = false;
-        button.textContent = "Convert to client";
-        showMessage(`Client record could not be created: ${createError.message}`, "error");
-        return;
-      }
-
-      const { error: statusError } = await client
-        .from("public_enquiries")
-        .update({ status: "converted" })
-        .eq("id", enquiryId);
-
-      if (statusError) {
-        showMessage(`Client record created, but enquiry status could not be updated. Client ID: ${created.id}. Please update the enquiry status manually. ${statusError.message}`, "error");
+      const { error: enquiryError } = await client.from("public_enquiries")
+        .update({ client_id: clientId, status: "converted" }).eq("id", enquiryId);
+      if (enquiryError) {
+        showMessage(`Client record is available, but the enquiry could not be updated: ${enquiryError.message}`, "error");
       } else {
-        showMessage("Enquiry converted into an onboarding client record. No login invitation has been sent.", "success");
+        showMessage("Existing client record moved to onboarding. No duplicate was created and no login invitation was sent.", "success");
       }
-
       await loadWorkspaceData();
       renderSection("enquiries");
     });
   });
-}
+
+
 
  
 function validateDocumentFile(file) {
@@ -816,6 +827,23 @@ function attachDocumentActionEvents() {
 }
 
 function attachSectionEvents() {
+  document.querySelectorAll("[data-read-notification]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const notificationId = button.dataset.readNotification;
+      button.disabled = true;
+      const { error } = await client.from("admin_notifications")
+        .update({ is_read: true }).eq("id", notificationId);
+      if (error) {
+        button.disabled = false;
+        showMessage(`Could not update notification: ${error.message}`, "error");
+        return;
+      }
+      const record = workspaceData.notifications.find(item => item.id === notificationId);
+      if (record) record.is_read = true;
+      renderSection(activeSection);
+    });
+  });
+
   const clientForm = document.getElementById("aa-client-form");
   if (clientForm) {
     clientForm.addEventListener("submit", async (event) => {
