@@ -601,10 +601,8 @@ function attachEnquiryEvents() {
       renderSection("enquiries");
     });
   });
+}
 
-
-
- 
 function validateDocumentFile(file) {
   const allowedExtensions = new Set(["pdf", "jpg", "jpeg", "png", "xlsx", "xls", "doc", "docx"]);
   const extension = String(file.name || "").split(".").pop().toLowerCase();
