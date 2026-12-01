@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /portal.html
+Sitemap: https://teresawabwire.github.io/amanzi-africa/sitemap.xml
