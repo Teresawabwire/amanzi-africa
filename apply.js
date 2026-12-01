@@ -50,6 +50,16 @@ async function getSupabaseClient() {
   return db;
 }
 
+// Preselect the service when a visitor follows a product-specific enquiry link.
+const requestedService = new URLSearchParams(window.location.search).get("service");
+const serviceSelect = document.getElementById("service_interest");
+if (requestedService && serviceSelect) {
+  const matchingOption = Array.from(serviceSelect.options).find(
+    (option) => option.value === requestedService || option.textContent.trim() === requestedService
+  );
+  if (matchingOption) serviceSelect.value = matchingOption.value;
+}
+
 if (typeSelect && organisationField) {
   typeSelect.addEventListener("change", () => {
     const individual = typeSelect.value === "individual";
