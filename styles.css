@@ -34,3 +34,5 @@
 .service-fee{font-weight:700;color:var(--forest)!important;margin:16px 0!important}
 .service-card-feature{grid-column:1/-1}
 @media(max-width:800px){.service-card-feature{grid-column:auto}.service-card summary{padding:22px}.service-detail{padding:0 22px 22px}}
+
+.service-card summary .service-title{display:block;font:700 21px/1.4 var(--serif);color:var(--forest);margin:8px 0}
