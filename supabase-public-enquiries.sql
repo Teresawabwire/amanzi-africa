@@ -21,14 +21,14 @@ create table if not exists public.public_enquiries (
 alter table public.public_enquiries enable row level security;
 
 revoke all on table public.public_enquiries from anon, authenticated;
-grant insert on table public.public_enquiries to anon;
+grant insert on table public.public_enquiries to anon, authenticated;
 grant select, update on table public.public_enquiries to authenticated;
 
 drop policy if exists "Public can submit enquiries" on public.public_enquiries;
 create policy "Public can submit enquiries"
 on public.public_enquiries
 for insert
-to anon
+to anon, authenticated
 with check (
   consent = true
   and char_length(trim(full_name)) between 2 and 180
