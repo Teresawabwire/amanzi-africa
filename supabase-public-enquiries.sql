@@ -36,6 +36,19 @@ with check (
   and char_length(trim(phone)) between 7 and 50
 );
 
+
+drop policy if exists "Authenticated visitors can submit enquiries" on public.public_enquiries;
+create policy "Authenticated visitors can submit enquiries"
+on public.public_enquiries
+for insert
+to authenticated
+with check (
+  consent = true
+  and char_length(trim(full_name)) between 2 and 180
+  and char_length(trim(email)) between 5 and 254
+  and char_length(trim(phone)) between 7 and 50
+);
+
 drop policy if exists "Admins can view enquiries" on public.public_enquiries;
 create policy "Admins can view enquiries"
 on public.public_enquiries
