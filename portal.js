@@ -94,9 +94,9 @@ function injectWorkspaceStyles() {
     .aa-table{width:100%;border-collapse:collapse;font-size:12px;min-width:780px}
     .aa-table th,.aa-table td{text-align:left;padding:12px 10px;border-bottom:1px solid #e7eee9;vertical-align:middle}
     .aa-table th{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:#66766b;background:#f4f8f5;white-space:nowrap}
-    .aa-table td:last-child{min-width:245px}
-    .aa-table td:last-child .aa-actions{flex-wrap:nowrap;white-space:nowrap}
-    .aa-table td:last-child .aa-btn{padding:8px 11px;font-size:11px;white-space:nowrap}
+    .aa-table td:last-child{min-width:270px}
+    .aa-table td:last-child .aa-actions{flex-wrap:wrap;white-space:normal}
+    .aa-table td:last-child .aa-btn{padding:8px 11px;font-size:11px;white-space:nowrap;flex:0 0 auto}
     .aa-empty{padding:22px;text-align:center;color:#758278;font-size:12px;background:#f7faf7}
     .aa-note{font-size:11px;color:#69776d;line-height:1.6}
     .aa-status{display:inline-block;padding:4px 8px;background:#edf4ef;color:#28583b;font-size:10px;border-radius:2px}
@@ -642,6 +642,22 @@ function renderDocuments() {
         </div>
       </form>
       <p class="aa-note">Folder names are only used as provisional client labels when no exact existing match is found. Contact names, email addresses and other KYC details are not guessed. You can complete those details in Clients after import. Maximum 10 MB per file; supported formats: PDF, JPG, PNG, Excel and Word.</p>
+    </div>
+
+    <div class="aa-panel aa-drive-import">
+      <h4>Import client folders from Google Drive</h4>
+      <p class="aa-note">Connect your Google account, select the parent folder containing client folders, and review the matches before importing. Only files in the folder you select are processed. Google access is read-only; documents are copied into Amanzi's private client storage.</p>
+      <div class="aa-form-grid">
+        <div class="aa-field full">
+          <label for="aa-drive-api-key">Google API key (restricted to Amanzi website)</label>
+          <input id="aa-drive-api-key" type="password" autocomplete="off" placeholder="Paste the regenerated, website-restricted API key">
+        </div>
+      </div>
+      <div class="aa-actions">
+        <button type="button" class="aa-btn primary" id="aa-drive-select-folder">Connect Google Drive and select parent folder</button>
+        <button type="button" class="aa-btn" id="aa-drive-clear-key">Clear saved API key</button>
+      </div>
+      <div id="aa-drive-import-status" class="aa-note" role="status" aria-live="polite">Google Drive import will be ready after the one-time API key replacement and restriction step.</div>
     </div>
 
     <div class="aa-panel">
@@ -1457,7 +1473,7 @@ function attachSectionEvents() {
     });
   }
 
-
+  if (typeof attachGoogleDriveImport === "function") attachGoogleDriveImport();
 
 }
 
