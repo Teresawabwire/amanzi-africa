@@ -15,3 +15,8 @@
 
 .portal-reset-link{border:0;background:transparent;color:var(--leaf);font:600 12px var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 0 0;justify-self:start}
 .portal-reset-link:hover{color:var(--gold)}
+
+.aa-password-panel{margin:12px 0 18px}
+.aa-password-panel summary{cursor:pointer;color:var(--forest);font:700 13px var(--serif);padding:2px 0}
+.aa-password-panel[open] summary{margin-bottom:14px}
+.aa-password-panel form{margin-top:12px}
