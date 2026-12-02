@@ -629,6 +629,22 @@ function renderDocuments() {
     </div>
 
     <div class="aa-panel">
+      <h4>Import existing client folders</h4>
+      <p class="aa-note">Select the parent folder containing your client folders. Amanzi will group files by folder name, match exact names against existing client and organisation records, and show a review before importing. Unmatched folders can be registered as prospective clients using the folder name as a temporary label. All files remain in private client storage.</p>
+      <form id="aa-folder-client-import-form">
+        <div class="aa-field full">
+          <label for="aa-folder-client-import-files">Select the parent folder containing client folders *</label>
+          <input id="aa-folder-client-import-files" type="file" multiple webkitdirectory directory required>
+        </div>
+        <div id="aa-folder-client-import-preview" class="aa-note" aria-live="polite">No folders selected yet.</div>
+        <div class="aa-actions">
+          <button class="aa-btn primary" type="submit" ${workspaceData.clients.length >= 0 ? "" : "disabled"}>Review and import client folders</button>
+        </div>
+      </form>
+      <p class="aa-note">Folder names are only used as provisional client labels when no exact existing match is found. Contact names, email addresses and other KYC details are not guessed. You can complete those details in Clients after import. Maximum 10 MB per file; supported formats: PDF, JPG, PNG, Excel and Word.</p>
+    </div>
+
+    <div class="aa-panel">
       <h4>Document register (${workspaceData.documents.length})</h4>
       <div class="aa-form-grid">
         <div class="aa-field"><label for="aa-document-search">Search documents</label><input id="aa-document-search" type="search" placeholder="Search file name or client"></div>
@@ -1289,6 +1305,158 @@ function attachSectionEvents() {
       }
     });
   }
+
+
+  // Import a parent directory containing multiple client folders. Each folder is
+  // matched by exact normalized client/contact or organisation name. Ambiguous
+  // matches are never guessed; unmatched folders create prospective placeholders
+  // only after the administrator confirms the import.
+  const folderImportForm = document.getElementById("aa-folder-client-import-form");
+  if (folderImportForm) {
+    const folderInput = document.getElementById("aa-folder-client-import-files");
+    const folderPreview = document.getElementById("aa-folder-client-import-preview");
+
+    const normalizeFolderName = (value) => String(value || "")
+      .normalize("NFKD")
+      .replace(/[\\u0300-\\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "");
+
+    const getFolderGroups = (files) => {
+      const groups = new Map();
+      files.forEach((file) => {
+        const segments = String(file.webkitRelativePath || file.name).split(/[\\\\/]/).filter(Boolean);
+        const folderName = segments.length >= 3 ? segments[1] : (segments[0] || "Unsorted files");
+        if (!groups.has(folderName)) groups.set(folderName, []);
+        groups.get(folderName).push({ file, relativePath: segments.length >= 3 ? segments.slice(2).join("/") : file.name });
+      });
+      return groups;
+    };
+
+    const findFolderMatch = (folderName) => {
+      const key = normalizeFolderName(folderName);
+      if (!key) return [];
+      return workspaceData.clients.filter((record) =>
+        [record.client_name, record.organisation_name]
+          .some((value) => normalizeFolderName(value) === key)
+      );
+    };
+
+    folderInput?.addEventListener("change", () => {
+      const files = Array.from(folderInput.files || []);
+      if (!files.length) {
+        folderPreview.textContent = "No folders selected yet.";
+        return;
+      }
+      const groups = getFolderGroups(files);
+      const rows = Array.from(groups.entries()).map(([name, items]) => {
+        const matches = findFolderMatch(name);
+        const status = matches.length === 1
+          ? "Matches existing record: " + (matches[0].organisation_name || matches[0].client_name)
+          : matches.length > 1
+            ? "Needs manual matching — more than one possible record"
+            : "New prospective record will be created using this folder name";
+        return "<li><strong>" + escapeHTML(name) + "</strong> — " + items.length + " file(s). " + escapeHTML(status) + "</li>";
+      });
+      folderPreview.innerHTML = "<strong>" + groups.size + " client folder(s), " + files.length + " file(s) detected.</strong><ul>" + rows.join("") + "</ul>";
+    });
+
+    folderImportForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = folderImportForm.querySelector('button[type="submit"]');
+      const files = Array.from(folderInput?.files || []);
+      if (!files.length) {
+        showMessage("Select the parent folder containing your client folders first.", "error");
+        return;
+      }
+
+      const invalidFiles = files.map((file) => ({ name: file.webkitRelativePath || file.name, error: validateDocumentFile(file) })).filter(item => item.error);
+      if (invalidFiles.length) {
+        showMessage("Import stopped. " + invalidFiles.slice(0, 5).map(item => item.name + ": " + item.error).join(" | "), "error");
+        return;
+      }
+
+      const groups = getFolderGroups(files);
+      const plans = Array.from(groups.entries()).map(([name, items]) => ({ name, items, matches: findFolderMatch(name) }));
+      const ambiguous = plans.filter(plan => plan.matches.length > 1);
+      if (ambiguous.length) {
+        showMessage("No files were imported. These folder names match more than one existing client record: " + ambiguous.map(plan => plan.name).join(", ") + ". Resolve those names in Clients before retrying.", "error");
+        return;
+      }
+
+      const newCount = plans.filter(plan => plan.matches.length === 0).length;
+      const existingCount = plans.length - newCount;
+      const confirmed = window.confirm(
+        "Review import: " + plans.length + " client folder(s), " + files.length + " document(s). " +
+        existingCount + " folder(s) will use an exact existing client match. " +
+        newCount + " new prospective client record(s) will be created using folder names as temporary client labels. " +
+        "No contact names, emails or KYC details will be invented. Continue?"
+      );
+      if (!confirmed) return;
+
+      button.disabled = true;
+      const originalLabel = button.textContent;
+      let createdClients = 0;
+      let reusedClients = 0;
+      let uploaded = 0;
+      const failures = [];
+
+      try {
+        for (let groupIndex = 0; groupIndex < plans.length; groupIndex += 1) {
+          const plan = plans[groupIndex];
+          let clientRecord = plan.matches[0] || null;
+
+          if (clientRecord) {
+            reusedClients += 1;
+          } else {
+            button.textContent = "Registering " + (groupIndex + 1) + " of " + plans.length + "…";
+            const { data, error } = await client.from("clients").insert({
+              client_name: plan.name,
+              country: "Kenya",
+              client_status: "prospective"
+            }).select("id,client_name,organisation_name,email,user_id").single();
+
+            if (error || !data) {
+              failures.push(plan.name + ": client record could not be created — " + (error?.message || "No record returned"));
+              continue;
+            }
+            clientRecord = data;
+            workspaceData.clients.unshift(data);
+            createdClients += 1;
+          }
+
+          for (let fileIndex = 0; fileIndex < plan.items.length; fileIndex += 1) {
+            const item = plan.items[fileIndex];
+            button.textContent = "Uploading " + plan.name + " (" + (fileIndex + 1) + "/" + plan.items.length + ")…";
+            const result = await uploadClientDocument(clientRecord.id, item.file, "other", item.relativePath);
+            if (result.success) uploaded += 1;
+            else failures.push(plan.name + " / " + item.file.name + ": " + result.error);
+          }
+        }
+      } catch (error) {
+        failures.push(error.message || "Unexpected folder import error");
+      } finally {
+        button.disabled = false;
+        button.textContent = originalLabel;
+      }
+
+      folderInput.value = "";
+      folderPreview.textContent = "Import complete. " + createdClients + " new prospective client record(s), " +
+        reusedClients + " existing client record(s) matched, and " + uploaded + " document(s) stored privately.";
+      await loadWorkspaceData();
+      renderSection("documents");
+
+      if (failures.length) {
+        showMessage("Folder import partially completed. " + createdClients + " new clients; " + reusedClients +
+          " existing clients matched; " + uploaded + " documents uploaded. Issues: " +
+          failures.slice(0, 6).join(" | ") + (failures.length > 6 ? " | plus " + (failures.length - 6) + " more." : ""), "error");
+      } else {
+        showMessage("Folder import completed: " + createdClients + " new prospective clients created, " +
+          reusedClients + " existing client records reused, and " + uploaded + " documents uploaded to private storage.", "success");
+      }
+    });
+  }
+
 
 
 }
