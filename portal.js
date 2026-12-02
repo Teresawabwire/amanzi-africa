@@ -156,6 +156,166 @@ function workspaceShell(email) {
   });
 }
 
+
+async function clientWorkspaceShell(user, clientRecord) {
+  dashboardPanel.hidden = false;
+  loginPanel.hidden = true;
+  document.querySelector(".portal-main")?.classList.add("aa-admin-mode");
+  injectWorkspaceStyles();
+  dashboardPanel.innerHTML = `
+    <div class="portal-welcome">Signed in as <strong>${escapeHTML(user.email || clientRecord.email || "Client")}</strong></div>
+    <div class="aa-workspace">
+      <div class="aa-topbar">
+        <div><h3>Amanzi Africa | Client Portal</h3><p class="aa-note">${escapeHTML(clientRecord.organisation_name || clientRecord.client_name || "Your business")}</p></div>
+        <button id="aa-client-sign-out" class="aa-btn" type="button">Sign out</button>
+      </div>
+      <div id="aa-client-content"><div class="aa-empty">Loading your secure client information…</div></div>
+    </div>
+  `;
+  dashboardPanel.querySelector("#aa-client-sign-out").addEventListener("click", async () => {
+    await client.auth.signOut();
+    showLogin();
+    showMessage("You have been signed out.", "info");
+  });
+  await loadClientWorkspace(clientRecord);
+}
+
+async function loadClientWorkspace(clientRecord) {
+  const content = document.getElementById("aa-client-content");
+  if (!content) return;
+  content.innerHTML = '<div class="aa-empty">Loading your secure client information…</div>';
+
+  const [engagementResult, documentResult] = await Promise.all([
+    client.from("engagements")
+      .select("id,client_id,agreement_reference,agreement_status,total_service_fee,currency,created_at")
+      .eq("client_id", clientRecord.id),
+    client.from("client_documents")
+      .select("id,client_id,engagement_id,document_name,storage_path,document_type,uploaded_at")
+      .eq("client_id", clientRecord.id)
+      .order("uploaded_at", { ascending: false })
+  ]);
+
+  if (engagementResult.error || documentResult.error) {
+    showMessage("We could not load part of your portal information. Please contact Amanzi Africa.", "error");
+    content.innerHTML = '<div class="aa-empty">Your information could not be loaded. Please try again later or contact portal support.</div>';
+    return;
+  }
+
+  const engagements = engagementResult.data || [];
+  const documents = documentResult.data || [];
+  let payments = [];
+  if (engagements.length) {
+    const paymentResult = await client.from("payment_schedule")
+      .select("id,engagement_id,installment_number,amount,due_date,payment_status,paid_at")
+      .in("engagement_id", engagements.map(item => item.id));
+    if (paymentResult.error) {
+      showMessage("Your payment schedule could not be loaded. Please contact Amanzi Africa.", "error");
+    } else {
+      payments = paymentResult.data || [];
+    }
+  }
+
+  const outstanding = payments
+    .filter(item => String(item.payment_status || "").toLowerCase() !== "paid")
+    .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+
+  content.innerHTML = `
+    <h4 class="aa-section-title">Your business overview</h4>
+    <div class="aa-grid">
+      <div class="aa-stat"><span>Client status</span><strong style="font-size:18px">${escapeHTML(clientRecord.client_status || "—")}</strong></div>
+      <div class="aa-stat"><span>Engagements</span><strong>${engagements.length}</strong></div>
+      <div class="aa-stat"><span>Documents</span><strong>${documents.length}</strong></div>
+      <div class="aa-stat"><span>Scheduled balance*</span><strong style="font-size:18px">${money(outstanding)}</strong></div>
+    </div>
+    <section class="aa-panel">
+      <h4>Your engagements</h4>
+      ${engagements.length ? `<div class="aa-table-wrap"><table class="aa-table"><thead><tr><th>Agreement reference</th><th>Status</th><th>Service fee</th><th>Created</th></tr></thead><tbody>${engagements.map(item => `<tr><td>${escapeHTML(item.agreement_reference || "—")}</td><td><span class="aa-status">${escapeHTML(item.agreement_status || "—")}</span></td><td>${money(item.total_service_fee, item.currency || "KES")}</td><td>${dateLabel(item.created_at)}</td></tr>`).join("")}</tbody></table></div>` : '<div class="aa-empty">No engagements have been added to your account yet.</div>'}
+    </section>
+    <section class="aa-panel">
+      <h4>Your payment schedule</h4>
+      ${payments.length ? `<div class="aa-table-wrap"><table class="aa-table"><thead><tr><th>Instalment</th><th>Amount</th><th>Due date</th><th>Status</th><th>Paid date</th></tr></thead><tbody>${payments.map(item => { const engagement = engagements.find(row => row.id === item.engagement_id); return `<tr><td>${escapeHTML(item.installment_number ?? "—")}</td><td>${money(item.amount, engagement?.currency || "KES")}</td><td>${dateLabel(item.due_date)}</td><td><span class="aa-status">${escapeHTML(item.payment_status || "pending")}</span></td><td>${dateLabel(item.paid_at)}</td></tr>`; }).join("")}</tbody></table></div>` : '<div class="aa-empty">No payment instalments have been scheduled yet.</div>'}
+      <p class="aa-note">*This is the balance of scheduled instalments not marked as paid. For payment confirmation or reconciliation, contact Amanzi Africa.</p>
+    </section>
+    <section class="aa-panel">
+      <h4>Submit documents securely</h4>
+      <p class="aa-note">Upload requested company, director, financial or transaction documents. Files are private and linked to your client record. Maximum 10 MB per file.</p>
+      <form id="aa-client-document-form">
+        <div class="aa-form-grid">
+          <div class="aa-field"><label for="aa-client-document-type">Document category</label><select id="aa-client-document-type"><option value="company_kyc">Company KYC</option><option value="individual_kyc">Individual KYC</option><option value="financial">Financial information</option><option value="transaction">Transaction / contract</option><option value="other">Other</option></select></div>
+          <div class="aa-field"><label for="aa-client-document-file">Choose file *</label><input id="aa-client-document-file" type="file" required accept=".pdf,.jpg,.jpeg,.png,.xlsx,.xls,.doc,.docx"></div>
+        </div>
+        <div class="aa-actions"><button class="aa-btn primary" type="submit">Upload privately</button></div>
+      </form>
+    </section>
+    <section class="aa-panel">
+      <h4>Your private documents</h4>
+      ${documents.length ? `<div class="aa-table-wrap"><table class="aa-table"><thead><tr><th>Document</th><th>Category</th><th>Uploaded</th><th>Action</th></tr></thead><tbody>${documents.map(item => `<tr><td>${escapeHTML(item.document_name)}</td><td>${escapeHTML(item.document_type || "—")}</td><td>${dateTimeLabel(item.uploaded_at)}</td><td><div class="aa-actions" style="margin:0"><button type="button" class="aa-btn" data-client-view="${escapeHTML(item.id)}">View</button><button type="button" class="aa-btn" data-client-download="${escapeHTML(item.id)}">Download</button></div></td></tr>`).join("")}</tbody></table></div>` : '<div class="aa-empty">No documents have been shared with you yet.</div>'}
+    </section>
+    <p class="aa-note">For changes to your engagement, payment records or account details, contact <a href="mailto:amanziafrica@outlook.com">Amanzi Africa support</a>.</p>
+  `;
+
+  const uploadForm = content.querySelector("#aa-client-document-form");
+  uploadForm?.addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = uploadForm.querySelector('button[type="submit"]');
+    const file = content.querySelector("#aa-client-document-file").files[0];
+    const documentType = content.querySelector("#aa-client-document-type").value;
+    if (!file) return;
+    const validationError = validateDocumentFile(file);
+    if (validationError) { showMessage(validationError, "error"); return; }
+    button.disabled = true;
+    button.textContent = "Uploading…";
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const storagePath = `${clientRecord.id}/client-${Date.now()}-${safeName}`;
+    const { error: uploadError } = await client.storage.from(DOCUMENT_BUCKET)
+      .upload(storagePath, file, { upsert: false, contentType: file.type || undefined });
+    if (uploadError) {
+      button.disabled = false; button.textContent = "Upload privately";
+      showMessage(`Upload failed: ${uploadError.message}`, "error");
+      return;
+    }
+    const { error: recordError } = await client.from("client_documents").insert({
+      client_id: clientRecord.id,
+      document_name: file.name,
+      storage_path: storagePath,
+      document_type: documentType
+    });
+    if (recordError) {
+      await client.storage.from(DOCUMENT_BUCKET).remove([storagePath]);
+      button.disabled = false; button.textContent = "Upload privately";
+      showMessage(`The file could not be registered: ${recordError.message}`, "error");
+      return;
+    }
+    showMessage("Your document was uploaded securely.", "success");
+    await loadClientWorkspace(clientRecord);
+  });
+
+  content.querySelectorAll("[data-client-view], [data-client-download]").forEach(button => {
+    button.addEventListener("click", async () => {
+      const record = documents.find(item => item.id === (button.dataset.clientView || button.dataset.clientDownload));
+      if (!record) return;
+      const viewing = Boolean(button.dataset.clientView);
+      button.disabled = true;
+      button.textContent = "Preparing…";
+      if (viewing) {
+        const { data, error } = await client.storage.from(DOCUMENT_BUCKET).createSignedUrl(record.storage_path, 60);
+        button.disabled = false; button.textContent = "View";
+        if (error || !data?.signedUrl) { showMessage("Unable to open this document securely.", "error"); return; }
+        window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+      } else {
+        const { data, error } = await client.storage.from(DOCUMENT_BUCKET).download(record.storage_path);
+        button.disabled = false; button.textContent = "Download";
+        if (error) { showMessage("Unable to download this document.", "error"); return; }
+        const url = URL.createObjectURL(data);
+        const link = document.createElement("a");
+        link.href = url; link.download = record.document_name || "client-document";
+        document.body.appendChild(link); link.click(); link.remove();
+        URL.revokeObjectURL(url);
+      }
+    });
+  });
+}
+
 async function verifyAdministrator(user) {
   const { data, error } = await client
     .from("profiles")
@@ -163,16 +323,35 @@ async function verifyAdministrator(user) {
     .eq("id", user.id)
     .single();
 
-  if (error || !data || data.role !== "admin") {
+  if (error || !data) {
     await client.auth.signOut();
     showLogin();
-    showMessage("This account does not have administrator access. Please contact Amanzi Africa.", "error");
+    showMessage("Your account profile could not be verified. Please contact Amanzi Africa support.", "error");
     return false;
   }
 
-  workspaceShell(user.email);
-  showMessage("Administrator sign-in verified. Your secure portal connection is active.", "success");
-  await loadWorkspaceData();
+  if (data.role === "admin") {
+    workspaceShell(user.email);
+    showMessage("Administrator sign-in verified. Your secure portal connection is active.", "success");
+    await loadWorkspaceData();
+    return true;
+  }
+
+  const { data: clientRecord, error: clientError } = await client
+    .from("clients")
+    .select("id,user_id,client_name,organisation_name,email,client_status")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (clientError || !clientRecord) {
+    await client.auth.signOut();
+    showLogin();
+    showMessage("This account is not yet linked to an Amanzi Africa client record. Please contact Amanzi Africa to activate your access.", "error");
+    return false;
+  }
+
+  await clientWorkspaceShell(user, clientRecord);
+  showMessage("Client access verified. Your private portal is ready.", "success");
   return true;
 }
 
