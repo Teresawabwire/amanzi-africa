@@ -8,6 +8,14 @@ const form = document.getElementById("enquiry-form");
 const messageBox = document.getElementById("enquiry-message");
 const typeSelect = document.getElementById("client_type");
 const organisationField = document.getElementById("organisation-field");
+// Preselect the service when a visitor arrives from a service card.
+const requestedService = new URLSearchParams(window.location.search).get("service");
+const serviceSelect = document.getElementById("service_interest");
+if (requestedService && serviceSelect) {
+  const matchingOption = Array.from(serviceSelect.options).find(option => option.value === requestedService || option.textContent.trim() === requestedService);
+  if (matchingOption) serviceSelect.value = matchingOption.value || matchingOption.textContent.trim();
+}
+
 let db = null;
 let sdkPromise = null;
 
