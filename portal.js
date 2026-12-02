@@ -235,7 +235,7 @@ async function loadClientWorkspace(clientRecord) {
 
   const [engagementResult, documentResult] = await Promise.all([
     client.from("engagements")
-      .select("id,client_id,agreement_reference,agreement_status,total_service_fee,currency,created_at")
+      .select("id,client_id,agreement_reference,agreement_status,total_service_fee,currency,signed_at,created_at")
       .eq("client_id", clientRecord.id),
     client.from("client_documents")
       .select("id,client_id,engagement_id,document_name,storage_path,document_type,uploaded_at")
@@ -267,7 +267,29 @@ async function loadClientWorkspace(clientRecord) {
     .filter(item => String(item.payment_status || "").toLowerCase() !== "paid")
     .reduce((sum, item) => sum + Number(item.amount || 0), 0);
 
+  const onboardingStages = [
+    { label: "Company KYC", complete: documents.some(item => item.document_type === "company_kyc") },
+    { label: "Director KYC", complete: documents.some(item => item.document_type === "individual_kyc") },
+    { label: "Financial information", complete: documents.some(item => item.document_type === "financial") },
+    { label: "Transaction documents", complete: documents.some(item => item.document_type === "transaction") },
+    { label: "Signed engagement", complete: engagements.some(item => item.signed_at || ["signed", "active"].includes(String(item.agreement_status || "").toLowerCase())) }
+  ];
+  const completedStages = onboardingStages.filter(item => item.complete).length;
+  const onboardingProgress = Math.round((completedStages / onboardingStages.length) * 100);
+
   content.innerHTML = `
+    <section class="aa-panel aa-onboarding-progress">
+      <h4>Onboarding progress</h4>
+      <div class="aa-progress-layout">
+        <div class="aa-progress-ring" style="--progress:${onboardingProgress}%">
+          <strong>${onboardingProgress}%</strong>
+        </div>
+        <div class="aa-progress-list">
+          <p class="aa-note">${completedStages} of ${onboardingStages.length} onboarding milestones recorded. Your Amanzi advisor may request additional information where required.</p>
+          <ul>${onboardingStages.map(stage => `<li><span>${escapeHTML(stage.label)}</span>${stage.complete ? '<span class="aa-status">Submitted</span>' : '<span class="aa-note">Outstanding</span>'}</li>`).join("")}</ul>
+        </div>
+      </div>
+    </section>
     <h4 class="aa-section-title">Your business overview</h4>
     <div class="aa-grid">
       <div class="aa-stat"><span>Client status</span><strong style="font-size:18px">${escapeHTML(clientRecord.client_status || "—")}</strong></div>
