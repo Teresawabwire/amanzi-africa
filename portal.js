@@ -467,6 +467,7 @@ function clientTable(clients, showDelete = false) {
           ${showDelete ? `<td><div class="aa-actions" style="margin:0">
             <button type="button" class="aa-btn" data-client-status="${escapeHTML(item.id)}" data-next-status="${item.client_status === "inactive" ? "active" : "inactive"}">${item.client_status === "inactive" ? "Reactivate" : "Deactivate"}</button>
             <button type="button" class="aa-btn" data-delete-client="${escapeHTML(item.id)}">Delete</button>
+            ${item.user_id ? '<span class="aa-status">Portal linked</span>' : item.email ? `<button type="button" class="aa-btn gold" data-client-invite="${escapeHTML(item.id)}">Invite login</button>` : '<span class="aa-note">Add email to invite</span>'}
           </div></td>` : ""}
         </tr>`).join("")}</tbody>
     </table></div>
@@ -526,7 +527,7 @@ function renderClients() {
         </div>
         <div class="aa-actions"><button class="aa-btn primary" type="submit">Save client record</button></div>
       </form>
-      <p class="aa-note">This creates the client business record only. It does not create a login or send an invitation. Client account activation will be handled through a separate secure process.</p>
+      <p class="aa-note">Save the client record first, then use “Invite login” in the register to send secure portal access. The account is linked automatically after email verification. Existing verified client accounts can also be linked safely.</p>
     </div>
     <div class="aa-panel">
       <h4>Client register (${workspaceData.clients.length})</h4>
@@ -927,6 +928,40 @@ function attachDocumentRegisterEvents() {
 }
 
 function attachClientDeleteEvents() {
+  document.querySelectorAll("[data-client-invite]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const clientId = button.dataset.clientInvite;
+      const record = workspaceData.clients.find((item) => item.id === clientId);
+      if (!record || record.user_id || !record.email) return;
+      if (!window.confirm(`Send a secure Amanzi Africa client-portal invitation to ${record.email}?`)) return;
+
+      button.disabled = true;
+      const originalLabel = button.textContent;
+      button.textContent = "Sending…";
+      const { data, error } = await client.functions.invoke("invite-client", {
+        body: { client_id: clientId }
+      });
+
+      if (error) {
+        let failure = data?.error || error.message || "The invitation could not be sent.";
+        if (error.context && typeof error.context.json === "function") {
+          try {
+            const responseBody = await error.context.json();
+            failure = responseBody?.error || failure;
+          } catch (_) {}
+        }
+        button.disabled = false;
+        button.textContent = originalLabel;
+        showMessage(failure, "error");
+        return;
+      }
+
+      showMessage(data?.message || "Client portal access updated.", "success");
+      await loadWorkspaceData();
+      renderSection("clients");
+    });
+  });
+
   document.querySelectorAll("[data-client-status]").forEach((button) => {
     button.addEventListener("click", async () => {
       const clientId = button.dataset.clientStatus;
