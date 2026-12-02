@@ -5,6 +5,7 @@
 const SUPABASE_URL = "https://ycerajvpuvhesmoigmms.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_oF7uTBv1aeHvupZJCb_WIg_r0LRzGEr";
 const DOCUMENT_BUCKET = "client-documents";
+const PORTAL_MODE = document.body.dataset.portalMode || "admin";
 
 const { createClient } = supabase;
 const client = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -330,11 +331,25 @@ async function verifyAdministrator(user) {
     return false;
   }
 
-  if (data.role === "admin") {
+  if (data.role === "admin" && PORTAL_MODE === "admin") {
     workspaceShell(user.email);
     showMessage("Administrator sign-in verified. Your secure portal connection is active.", "success");
     await loadWorkspaceData();
     return true;
+  }
+
+  if (PORTAL_MODE === "admin") {
+    await client.auth.signOut();
+    showLogin();
+    showMessage("This is the administrator sign-in. Please use the Client Login link for client account access.", "error");
+    return false;
+  }
+
+  if (data.role === "admin" && PORTAL_MODE === "client") {
+    await client.auth.signOut();
+    showLogin();
+    showMessage("Administrator accounts cannot access the client portal. Please use the administrator sign-in page.", "error");
+    return false;
   }
 
   const { data: clientRecord, error: clientError } = await client
