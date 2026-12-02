@@ -1038,10 +1038,46 @@ function attachSectionEvents() {
         client_status: values.client_status || "prospective"
       };
 
+      // Check for an existing client using the same normalized email before inserting.
+      // This preserves existing client IDs and any portal account already linked to them.
+      if (payload.email) {
+        const normalizedEmail = payload.email.toLowerCase();
+        const { data: emailRecords, error: lookupError } = await client
+          .from("clients")
+          .select("id,client_name,email,user_id")
+          .not("email", "is", null);
+
+        if (lookupError) {
+          button.disabled = false;
+          showMessage(`We could not verify whether this client already exists: ${lookupError.message}. No record was created.`, "error");
+          return;
+        }
+
+        const existingClient = (emailRecords || []).find((record) =>
+          String(record.email || "").trim().toLowerCase() === normalizedEmail
+        );
+
+        if (existingClient) {
+          button.disabled = false;
+          const loginNote = existingClient.user_id
+            ? " Its existing portal login link has been preserved."
+            : " Its existing client record has been preserved.";
+          showMessage(`A client with this email already exists (${existingClient.client_name}). No duplicate was created.${loginNote} Use the existing record in the Clients list.`, "info");
+          await loadWorkspaceData();
+          activeSection = "clients";
+          renderSection("clients");
+          return;
+        }
+      }
+
       const { error } = await client.from("clients").insert(payload);
       button.disabled = false;
       if (error) {
-        showMessage(`Client could not be saved: ${error.message}`, "error");
+        if (error.code === "23505" && payload.email) {
+          showMessage("A client with this email already exists. No duplicate was created; refresh the Clients list and use the existing record.", "info");
+        } else {
+          showMessage(`Client could not be saved: ${error.message}`, "error");
+        }
         return;
       }
       showMessage("Client record saved successfully.", "success");
