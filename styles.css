@@ -33,3 +33,11 @@
 .service-cta{display:inline-flex;align-items:center;gap:15px;background:var(--forest);color:#fff;text-decoration:none;padding:11px 17px;border-radius:3px;font-size:11px;font-weight:700;letter-spacing:.6px}
 .service-cta:hover{background:var(--gold)}
 @media(prefers-reduced-motion:reduce){.service-card,.service-expand summary span{transition:none}}
+
+.service-fee{display:inline-block;margin:4px 0 12px;padding:6px 10px;background:#f4f8f5;border-left:2px solid var(--gold);color:var(--forest);font-size:12px;font-weight:700}
+.service-fee-note{font-size:11px;line-height:1.7;color:var(--muted);margin:14px 0 24px}
+.consultation-link{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:26px 0 10px;padding:22px 24px;border:1px solid #e3d6a7;background:#fbfaf5}
+.consultation-link strong,.consultation-link span{display:block}
+.consultation-link strong{font:700 15px var(--serif);color:var(--forest)}
+.consultation-link span{font-size:12px;color:var(--muted);margin-top:5px}
+@media(max-width:600px){.consultation-link{align-items:flex-start;flex-direction:column;padding:18px}}
