@@ -12,3 +12,24 @@
 .ecosystem{background:#f7faf7}.ecosystem .section-heading{margin-bottom:32px}.ecosystem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}.ecosystem-grid figure{margin:0;background:#fff;border:1px solid var(--line)}.ecosystem-grid img{display:block;width:100%;height:230px;object-fit:cover}.ecosystem-grid figcaption{padding:15px}.ecosystem-grid figcaption strong,.ecosystem-grid figcaption span{display:block}.ecosystem-grid figcaption strong{font:700 14px var(--serif);color:var(--forest)}.ecosystem-grid figcaption span{font-size:11px;color:var(--muted);line-height:1.6;margin-top:5px}
 @media(max-width:800px){.ecosystem-grid{grid-template-columns:repeat(2,1fr)}.ecosystem-grid img{height:190px}}
 @media(max-width:460px){.ecosystem-grid{grid-template-columns:1fr 1fr;gap:9px}.ecosystem-grid img{height:145px}.ecosystem-grid figcaption{padding:10px}.ecosystem-grid figcaption strong{font-size:12px}.ecosystem-grid figcaption span{font-size:10px}}
+
+
+/* Service cards: compact, interactive and financing-led */
+.service-card{border-radius:4px;box-shadow:0 8px 24px #00382008;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.service-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px #00382012;border-color:#b9cdbf}
+.service-card-top{display:flex;align-items:center;justify-content:space-between}
+.service-mark{width:38px;height:38px;display:grid;place-items:center;border:1px solid #e3d6a7;border-radius:50%;color:var(--gold);font:700 17px var(--serif)}
+.service-expand{margin-top:17px;border-top:1px solid var(--line)}
+.service-expand summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:13px 0 2px;color:var(--forest);font-size:12px;font-weight:700}
+.service-expand summary::-webkit-details-marker{display:none}
+.service-expand summary span{color:var(--gold);font-size:18px;transition:transform .2s ease}
+.service-expand[open] summary span{transform:rotate(45deg)}
+.service-expanded{padding-top:12px}
+.service-expanded>p{font-size:13px;color:#526158}
+.service-expanded ul{padding-left:18px;margin:14px 0 18px;font-size:12px;color:#526158}
+.service-pathway{padding:15px 16px;background:#f3f7f3;border-left:3px solid var(--gold);margin:16px 0}
+.service-pathway strong{display:block;color:var(--forest);font:700 13px var(--serif)}
+.service-pathway p{margin:6px 0 0;color:#526158;font-size:12px;line-height:1.7}
+.service-cta{display:inline-flex;align-items:center;gap:15px;background:var(--forest);color:#fff;text-decoration:none;padding:11px 17px;border-radius:3px;font-size:11px;font-weight:700;letter-spacing:.6px}
+.service-cta:hover{background:var(--gold)}
+@media(prefers-reduced-motion:reduce){.service-card,.service-expand summary span{transition:none}}
