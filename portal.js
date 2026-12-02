@@ -638,7 +638,7 @@ function renderDocuments() {
         </div>
         <div id="aa-folder-client-import-preview" class="aa-note" aria-live="polite">No folders selected yet.</div>
         <div class="aa-actions">
-          <button class="aa-btn primary" type="submit" ${workspaceData.clients.length >= 0 ? "" : "disabled"}>Review and import client folders</button>
+          <button class="aa-btn primary" type="submit">Review and import client folders</button>
         </div>
       </form>
       <p class="aa-note">Folder names are only used as provisional client labels when no exact existing match is found. Contact names, email addresses and other KYC details are not guessed. You can complete those details in Clients after import. Maximum 10 MB per file; supported formats: PDF, JPG, PNG, Excel and Word.</p>
@@ -1318,7 +1318,7 @@ function attachSectionEvents() {
 
     const normalizeFolderName = (value) => String(value || "")
       .normalize("NFKD")
-      .replace(/[\\u0300-\\u036f]/g, "")
+      .replace(/[\u0300-\u036f]/g, "")
       .toLowerCase()
       .replace(/[^a-z0-9]/g, "");
 
