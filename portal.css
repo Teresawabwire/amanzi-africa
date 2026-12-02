@@ -12,3 +12,6 @@
   .portal-page .navigation a{font-size:9px}
   .portal-page .navigation .nav-cta{padding:7px 8px}
 }
+
+.portal-reset-link{border:0;background:transparent;color:var(--leaf);font:600 12px var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 0 0;justify-self:start}
+.portal-reset-link:hover{color:var(--gold)}
