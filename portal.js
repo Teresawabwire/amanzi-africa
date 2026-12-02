@@ -422,7 +422,7 @@ async function loadWorkspaceData() {
   if (content) content.innerHTML = '<div class="aa-empty">Loading dashboard information…</div>';
 
   const results = await Promise.all([
-    client.from("clients").select("id,user_id,client_name,organisation_name,email,phone,country,registration_number,client_status,created_at").order("created_at", { ascending: false }),
+    client.from("clients").select("id,user_id,client_name,organisation_name,email,phone,country,registration_number,client_status,portal_invited_at,created_at").order("created_at", { ascending: false }),
     client.from("engagements").select("id,client_id,agreement_reference,agreement_status,total_service_fee,currency,created_at"),
     client.from("payment_schedule").select("id,engagement_id,installment_number,amount,due_date,payment_status,paid_at"),
     client.from("client_documents").select("id,client_id,engagement_id,document_name,storage_path,document_type,uploaded_at").order("uploaded_at", { ascending: false }),
@@ -514,7 +514,7 @@ function clientTable(clients, showDelete = false) {
           ${showDelete ? `<td><div class="aa-actions" style="margin:0">
             <button type="button" class="aa-btn" data-client-status="${escapeHTML(item.id)}" data-next-status="${item.client_status === "inactive" ? "active" : "inactive"}">${item.client_status === "inactive" ? "Reactivate" : "Deactivate"}</button>
             <button type="button" class="aa-btn" data-delete-client="${escapeHTML(item.id)}">Delete</button>
-            ${item.user_id ? '<span class="aa-status">Portal linked</span>' : item.email ? `<button type="button" class="aa-btn gold" data-client-invite="${escapeHTML(item.id)}">Invite login</button>` : '<span class="aa-note">Add email to invite</span>'}
+            ${item.user_id ? '<span class="aa-status">Portal linked</span>' : item.portal_invited_at ? '<span class="aa-status">Invitation sent</span>' : item.email ? `<button type="button" class="aa-btn gold" data-client-invite="${escapeHTML(item.id)}">Invite login</button>` : '<span class="aa-note">Add email to invite</span>'}
           </div></td>` : ""}
         </tr>`).join("")}</tbody>
     </table></div>
