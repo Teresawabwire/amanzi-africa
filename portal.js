@@ -29,6 +29,34 @@ function showLogin() {
   document.querySelector(".portal-main")?.classList.remove("aa-admin-mode");
 }
 
+function attachPasswordUpdateForm(formId) {
+  const passwordForm = document.getElementById(formId);
+  if (!passwordForm) return;
+  passwordForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const password = passwordForm.querySelector('[name="new_password"]')?.value || "";
+    const confirmation = passwordForm.querySelector('[name="confirm_password"]')?.value || "";
+    if (password.length < 8) {
+      showMessage("Use a password with at least 8 characters.", "error");
+      return;
+    }
+    if (password !== confirmation) {
+      showMessage("The two passwords do not match.", "error");
+      return;
+    }
+    const button = passwordForm.querySelector('button[type="submit"]');
+    if (button) { button.disabled = true; button.textContent = "Updating…"; }
+    const { error } = await client.auth.updateUser({ password });
+    if (button) { button.disabled = false; button.textContent = "Update password"; }
+    if (error) {
+      showMessage("Your password could not be updated: " + error.message, "error");
+      return;
+    }
+    passwordForm.reset();
+    showMessage("Your password has been updated successfully.", "success");
+  });
+}
+
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, (character) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -142,6 +170,14 @@ function workspaceShell(email) {
         <button type="button" data-section="payments">Payments</button>
         <button type="button" data-section="services">Services</button>
       </nav>
+      <details class="aa-panel aa-password-panel">
+        <summary>Change your administrator password</summary>
+        <form id="aa-admin-password-form" class="aa-form-grid">
+          <div class="aa-field"><label for="aa-admin-new-password">New password</label><input id="aa-admin-new-password" name="new_password" type="password" minlength="8" autocomplete="new-password" required></div>
+          <div class="aa-field"><label for="aa-admin-confirm-password">Confirm new password</label><input id="aa-admin-confirm-password" name="confirm_password" type="password" minlength="8" autocomplete="new-password" required></div>
+          <div class="aa-actions"><button class="aa-btn primary" type="submit">Update password</button></div>
+        </form>
+      </details>
       <div id="aa-content"><div class="aa-empty">Loading your workspace…</div></div>
     </div>
   `;
@@ -155,6 +191,7 @@ function workspaceShell(email) {
   dashboardPanel.querySelectorAll("[data-section]").forEach((button) => {
     button.addEventListener("click", () => renderSection(button.dataset.section));
   });
+  attachPasswordUpdateForm("aa-admin-password-form");
 }
 
 
@@ -170,6 +207,15 @@ async function clientWorkspaceShell(user, clientRecord) {
         <div><h3>Amanzi Africa | Client Portal</h3><p class="aa-note">${escapeHTML(clientRecord.organisation_name || clientRecord.client_name || "Your business")}</p></div>
         <button id="aa-client-sign-out" class="aa-btn" type="button">Sign out</button>
       </div>
+      <details class="aa-panel aa-password-panel">
+        <summary>Set or change your client-portal password</summary>
+        <p class="aa-note">For first-time access, choose a password you will use for future sign-ins. You can change it again here.</p>
+        <form id="aa-client-password-form" class="aa-form-grid">
+          <div class="aa-field"><label for="aa-client-new-password">New password</label><input id="aa-client-new-password" name="new_password" type="password" minlength="8" autocomplete="new-password" required></div>
+          <div class="aa-field"><label for="aa-client-confirm-password">Confirm new password</label><input id="aa-client-confirm-password" name="confirm_password" type="password" minlength="8" autocomplete="new-password" required></div>
+          <div class="aa-actions"><button class="aa-btn primary" type="submit">Update password</button></div>
+        </form>
+      </details>
       <div id="aa-client-content"><div class="aa-empty">Loading your secure client information…</div></div>
     </div>
   `;
@@ -178,6 +224,7 @@ async function clientWorkspaceShell(user, clientRecord) {
     showLogin();
     showMessage("You have been signed out.", "info");
   });
+  attachPasswordUpdateForm("aa-client-password-form");
   await loadClientWorkspace(clientRecord);
 }
 
@@ -1511,6 +1558,28 @@ function attachSectionEvents() {
   if (typeof attachGoogleDriveImport === "function") attachGoogleDriveImport();
 
 }
+
+const forgotPasswordButton = document.getElementById("forgot-password");
+forgotPasswordButton?.addEventListener("click", async () => {
+  const email = emailInput.value.trim();
+  if (!email) {
+    showMessage("Enter your account email address first, then select Forgot your password.", "error");
+    emailInput.focus();
+    return;
+  }
+  forgotPasswordButton.disabled = true;
+  const originalText = forgotPasswordButton.textContent;
+  forgotPasswordButton.textContent = "Sending recovery email…";
+  const redirectTo = window.location.origin + window.location.pathname;
+  const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo });
+  forgotPasswordButton.disabled = false;
+  forgotPasswordButton.textContent = originalText;
+  if (error) {
+    showMessage("We could not send the recovery email: " + error.message, "error");
+    return;
+  }
+  showMessage("If an account exists for this email, a password-recovery link will be sent. Check your inbox and spam folder.", "success");
+});
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
