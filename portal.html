@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Secure Amanzi Africa client portal sign-in.">
+  <meta name="description" content="Secure Amanzi Africa administrator sign-in.">
   <meta name="theme-color" content="#003820">
-  <title>Client Portal | Amanzi Africa</title>
+  <title>Administrator Sign In | Amanzi Africa</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="portal.css">
 </head>
-<body class="portal-page">
+<body class="portal-page" data-portal-mode="admin">
   <div class="topline"></div>
   <header class="site-header">
     <a class="brand" href="index.html" aria-label="Amanzi Africa home"><img src="assets/amanzi-logo.png" alt="Amanzi Africa leaf logo"></a>
@@ -24,9 +24,9 @@
 
   <main class="portal-main">
     <section class="portal-intro">
-      <div class="section-kicker">AMANZI AFRICA • CLIENT SERVICES</div>
-      <h1>Your business journey,<br><em>clearly supported.</em></h1>
-      <p>Secure portal access for Amanzi Africa clients and administrators. Clients can review their engagements, payment schedules and private documents, and submit requested documents securely.</p>
+      <div class="section-kicker">AMANZI AFRICA • ADMINISTRATION</div>
+      <h1>Administrator access,<br><em>securely managed.</em></h1>
+      <p>Restricted access for authorised Amanzi Africa administrators to manage enquiries, clients, engagements, documents and payments.</p>
       <div class="portal-points">
         <span>Confidential engagement management</span>
         <span>Clear service and payment records</span>
@@ -37,8 +37,8 @@
     <section class="portal-card" aria-labelledby="portal-title">
       <div class="portal-card-mark">AA</div>
       <div class="section-kicker">SECURE ACCOUNT ACCESS</div>
-      <h2 id="portal-title">Sign in to your portal</h2>
-      <p class="portal-muted">Sign in with the account details provided by Amanzi Africa. Your access will open the appropriate secure workspace.</p>
+      <h2 id="portal-title">Administrator sign in</h2>
+      <p class="portal-muted">Use your authorised Amanzi Africa administrator account.</p>
 
       <div id="login-panel">
         <form id="login-form">
@@ -62,7 +62,7 @@
       </div>
 
       <div id="portal-message" class="portal-message" role="status" aria-live="polite" hidden></div>
-      <p class="portal-help">Need access or assistance? <a href="mailto:amanziafrica@outlook.com">Contact Amanzi Africa</a>.</p>
+      <p class="portal-help">Need administrator access or assistance? <a href="mailto:amanziafrica@outlook.com">Contact Amanzi Africa</a>.</p>
     </section>
   </main>
 
