@@ -51,21 +51,22 @@ async function ensureAmanziDrivePicker() {
 
 function getAmanziDriveAccessToken() {
   return new Promise((resolve, reject) => {
-    if (!amanziDriveTokenClient) {
-      amanziDriveTokenClient = window.google.accounts.oauth2.initTokenClient({
-        client_id: AMANZI_GOOGLE_OAUTH_CLIENT_ID,
-        scope: AMANZI_GOOGLE_DRIVE_SCOPE,
-        callback: (response) => {
-          if (response?.error || !response?.access_token) {
-            reject(new Error(response?.error_description || response?.error || "Google Drive authorisation was not completed."));
-            return;
-          }
-          amanziDriveAccessToken = response.access_token;
-          resolve(response.access_token);
-        },
-        error_callback: (error) => reject(new Error(error?.message || "Google sign-in was cancelled or blocked."))
-      });
-    }
+    // Create a fresh token client for each request so its callback is bound to
+    // the current Promise. Reusing the first client leaves later requests
+    // waiting on an already-settled Promise after the first connection.
+    amanziDriveTokenClient = window.google.accounts.oauth2.initTokenClient({
+      client_id: AMANZI_GOOGLE_OAUTH_CLIENT_ID,
+      scope: AMANZI_GOOGLE_DRIVE_SCOPE,
+      callback: (response) => {
+        if (response?.error || !response?.access_token) {
+          reject(new Error(response?.error_description || response?.error || "Google Drive authorisation was not completed."));
+          return;
+        }
+        amanziDriveAccessToken = response.access_token;
+        resolve(response.access_token);
+      },
+      error_callback: (error) => reject(new Error(error?.message || "Google sign-in was cancelled or blocked."))
+    });
     amanziDriveTokenClient.requestAccessToken({ prompt: amanziDriveAccessToken ? "" : "consent" });
   });
 }
