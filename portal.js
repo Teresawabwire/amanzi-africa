@@ -445,7 +445,7 @@ async function loadWorkspaceData() {
 
   const results = await Promise.all([
     client.from("clients").select("id,user_id,client_name,organisation_name,email,phone,country,registration_number,client_status,portal_invited_at,created_at").order("created_at", { ascending: false }),
-    client.from("engagements").select("id,client_id,agreement_reference,agreement_status,total_service_fee,currency,created_at"),
+    client.from("engagements").select("id,client_id,agreement_reference,agreement_status,total_service_fee,currency,signed_at,created_at"),
     client.from("payment_schedule").select("id,engagement_id,installment_number,amount,due_date,payment_status,paid_at"),
     client.from("client_documents").select("id,client_id,engagement_id,document_name,storage_path,document_type,uploaded_at").order("uploaded_at", { ascending: false }),
     client.from("services").select("id,service_name,description,standard_fee,currency,active").order("service_name"),
