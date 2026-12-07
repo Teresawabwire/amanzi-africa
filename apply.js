@@ -8,6 +8,14 @@ const form = document.getElementById("enquiry-form");
 const messageBox = document.getElementById("enquiry-message");
 const typeSelect = document.getElementById("client_type");
 const organisationField = document.getElementById("organisation-field");
+const organisationInput = document.getElementById("organisation_name");
+
+function syncOrganisationField() {
+  if (!typeSelect || !organisationField || !organisationInput) return;
+  const individual = typeSelect.value === "individual";
+  organisationField.hidden = individual;
+  organisationInput.required = !individual && typeSelect.value !== "";
+}
 // Preselect the service when a visitor arrives from a service card.
 const requestedService = new URLSearchParams(window.location.search).get("service");
 const serviceSelect = document.getElementById("service_interest");
@@ -59,14 +67,8 @@ async function getSupabaseClient() {
 }
 
 if (typeSelect && organisationField) {
-  typeSelect.addEventListener("change", () => {
-    const individual = typeSelect.value === "individual";
-    organisationField.hidden = individual;
-    const organisationInput = document.getElementById("organisation_name");
-    if (organisationInput) {
-      organisationInput.required = !individual && typeSelect.value !== "";
-    }
-  });
+  typeSelect.addEventListener("change", syncOrganisationField);
+  syncOrganisationField();
 }
 
 if (form) {
@@ -111,7 +113,7 @@ if (form) {
       if (error) throw error;
 
       form.reset();
-      if (organisationField) organisationField.hidden = false;
+      syncOrganisationField();
       const countryField = document.getElementById("country");
       if (countryField) countryField.value = "Kenya";
 
