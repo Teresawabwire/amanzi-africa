@@ -12,6 +12,7 @@ Development work is maintained on **`amanzi-upgrade-2`**. Do not deploy this bra
 ## Current site structure
 - `assessment.js`: browser-only 15-question business readiness self-assessment; answers are not transmitted or stored
 - Public enquiry form includes optional, non-sensitive screening bands for sector, years trading, turnover range, funding range/purpose, transaction evidence and financial-record availability. These are submitted only when the visitor chooses them and consents; they are stored in the existing enquiry message field for administrator review.
+- Client portal onboarding milestones cover company KYC, director KYC, business profile, 12-month bank statements, buyer/supplier information, contracts/LPOs/invoices and signed engagement. Admins can classify or reclassify private documents so imported files can be mapped to the checklist.
 - `index.html`: public website, expandable service pathways and public enquiry form
 - `script.js`: mobile navigation and Supabase enquiry submission
 - `styles.css`: public site and privacy notice styles
