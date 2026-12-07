@@ -269,9 +269,11 @@ async function loadClientWorkspace(clientRecord) {
 
   const onboardingStages = [
     { label: "Company KYC", complete: documents.some(item => item.document_type === "company_kyc") },
-    { label: "Director KYC", complete: documents.some(item => item.document_type === "individual_kyc") },
-    { label: "Financial information", complete: documents.some(item => item.document_type === "financial") },
-    { label: "Transaction documents", complete: documents.some(item => item.document_type === "transaction") },
+    { label: "Director KYC", complete: documents.some(item => ["director_kyc", "individual_kyc"].includes(item.document_type)) },
+    { label: "Business profile", complete: documents.some(item => item.document_type === "business_profile") },
+    { label: "12-month bank statements", complete: documents.some(item => ["bank_statements", "financial"].includes(item.document_type)) },
+    { label: "Buyer and supplier information", complete: documents.some(item => item.document_type === "buyer_supplier") },
+    { label: "Contracts, LPOs and invoices", complete: documents.some(item => item.document_type === "transaction") },
     { label: "Signed engagement", complete: engagements.some(item => item.signed_at || ["signed", "active"].includes(String(item.agreement_status || "").toLowerCase())) }
   ];
   const completedStages = onboardingStages.filter(item => item.complete).length;
@@ -285,7 +287,7 @@ async function loadClientWorkspace(clientRecord) {
           <strong>${onboardingProgress}%</strong>
         </div>
         <div class="aa-progress-list">
-          <p class="aa-note">${completedStages} of ${onboardingStages.length} onboarding milestones recorded. Your Amanzi advisor may request additional information where required.</p>
+          <p class="aa-note">${completedStages} of ${onboardingStages.length} onboarding milestones recorded. Your Amanzi advisor may request additional information depending on the service and transaction. A milestone is marked submitted when a document in its category is received; this is not a verification or approval status.</p>
           <ul>${onboardingStages.map(stage => `<li><span>${escapeHTML(stage.label)}</span>${stage.complete ? '<span class="aa-status">Submitted</span>' : '<span class="aa-note">Outstanding</span>'}</li>`).join("")}</ul>
         </div>
       </div>
@@ -308,10 +310,10 @@ async function loadClientWorkspace(clientRecord) {
     </section>
     <section class="aa-panel">
       <h4>Submit documents securely</h4>
-      <p class="aa-note">Upload requested company, director, financial or transaction documents. Files are private and linked to your client record. Maximum 10 MB per file.</p>
+      <p class="aa-note">Use the categories below to submit the documents requested for your engagement. The baseline checklist includes company and director KYC, a business profile, 12 months of bank statements, buyer/supplier information and relevant contracts, LPOs or invoices. Additional requirements depend on the service and transaction. Files are private and linked to your client record; maximum 10 MB per file.</p>
       <form id="aa-client-document-form">
         <div class="aa-form-grid">
-          <div class="aa-field"><label for="aa-client-document-type">Document category</label><select id="aa-client-document-type"><option value="company_kyc">Company KYC</option><option value="individual_kyc">Individual KYC</option><option value="financial">Financial information</option><option value="transaction">Transaction / contract</option><option value="other">Other</option></select></div>
+          <div class="aa-field"><label for="aa-client-document-type">Document category</label><select id="aa-client-document-type"><option value="company_kyc">Company KYC</option><option value="director_kyc">Director KYC</option><option value="business_profile">Business profile</option><option value="bank_statements">12-month bank statements</option><option value="financial">Management / audited accounts</option><option value="buyer_supplier">Buyer and supplier information</option><option value="transaction">Contracts / LPOs / invoices</option><option value="other">Other</option></select></div>
           <div class="aa-field"><label for="aa-client-document-file">Choose file *</label><input id="aa-client-document-file" type="file" required accept=".pdf,.jpg,.jpeg,.png,.xlsx,.xls,.doc,.docx"></div>
         </div>
         <div class="aa-actions"><button class="aa-btn primary" type="submit">Upload privately</button></div>
@@ -638,7 +640,7 @@ function renderDocuments() {
       <form id="aa-document-form">
         <div class="aa-form-grid">
           <div class="aa-field full"><label for="aa-document-client">Client *</label><select id="aa-document-client" required><option value="">Select a client</option>${options}</select></div>
-          <div class="aa-field"><label for="aa-document-type">Document category</label><select id="aa-document-type"><option value="company_kyc">Company KYC</option><option value="individual_kyc">Individual KYC</option><option value="financial">Financial information</option><option value="transaction">Transaction / contract</option><option value="other">Other</option></select></div>
+          <div class="aa-field"><label for="aa-document-type">Document category</label><select id="aa-document-type"><option value="company_kyc">Company KYC</option><option value="director_kyc">Director KYC</option><option value="business_profile">Business profile</option><option value="bank_statements">12-month bank statements</option><option value="financial">Management / audited accounts</option><option value="buyer_supplier">Buyer and supplier information</option><option value="transaction">Contracts / LPOs / invoices</option><option value="other">Other</option></select></div>
           <div class="aa-field"><label for="aa-document-file">Choose file *</label><input id="aa-document-file" type="file" required accept=".pdf,.jpg,.jpeg,.png,.xlsx,.xls,.doc,.docx"></div>
         </div>
         <div class="aa-actions"><button class="aa-btn primary" type="submit" ${workspaceData.clients.length ? "" : "disabled"}>Upload privately</button></div>
