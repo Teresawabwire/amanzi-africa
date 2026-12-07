@@ -101,6 +101,8 @@ function injectWorkspaceStyles() {
     .aa-topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:4px 0 20px;padding-bottom:16px;border-bottom:1px solid #e0e9e2}
     .aa-topbar h3{font:700 23px var(--serif);margin:0;color:#003820;letter-spacing:-.3px}
     .aa-nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 22px;border-bottom:1px solid #dce7df;padding-bottom:14px}
+    .aa-nav .aa-nav-link{display:inline-flex;align-items:center;text-decoration:none;border:1px solid #cbd8ce;background:#fff;color:#17432d;padding:9px 14px;border-radius:3px;font:600 12px var(--sans)}
+    .aa-nav .aa-nav-link:hover{border-color:#98c8a8;background:#f4f8f5}
     .aa-nav button,.aa-btn{border:1px solid #cbd8ce;background:#fff;color:#17432d;padding:9px 14px;border-radius:3px;font:600 12px var(--sans);cursor:pointer;transition:background .15s ease,border-color .15s ease}
     .aa-nav button:hover,.aa-btn:hover{border-color:#98c8a8;background:#f4f8f5}
     .aa-nav button.active,.aa-btn.primary{background:#003820;color:#fff;border-color:#003820}
@@ -169,6 +171,7 @@ function workspaceShell(email) {
         <button type="button" data-section="documents">Documents</button>
         <button type="button" data-section="payments">Payments</button>
         <button type="button" data-section="services">Services</button>
+        <a class="aa-nav-link" href="internal-reports.html">Internal reports</a>
       </nav>
       <details class="aa-panel aa-password-panel">
         <summary>Change your administrator password</summary>
