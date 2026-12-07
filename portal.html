@@ -3,30 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Secure Amanzi Africa client portal sign-in.">
+  <meta name="description" content="Secure Amanzi Africa administrator sign-in.">
   <meta name="theme-color" content="#003820">
-  <title>Client Portal | Amanzi Africa</title>
+  <title>Administrator Sign In | Amanzi Africa</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="portal.css">
 </head>
-<body class="portal-page">
+<body class="portal-page" data-portal-mode="admin">
   <div class="topline"></div>
   <header class="site-header">
     <a class="brand" href="index.html" aria-label="Amanzi Africa home"><img src="assets/amanzi-logo.png" alt="Amanzi Africa leaf logo"></a>
     <nav class="navigation" aria-label="Portal navigation">
       <a href="index.html">Back to website</a>
+      <a href="client-portal.html">Client login</a>
       <a class="nav-cta" href="mailto:amanziafrica@outlook.com?subject=Client%20Portal%20Support">Portal support</a>
     </nav>
   </header>
 
   <main class="portal-main">
     <section class="portal-intro">
-      <div class="section-kicker">AMANZI AFRICA • CLIENT SERVICES</div>
-      <h1>Your business journey,<br><em>clearly supported.</em></h1>
-      <p>Secure administrator access for Amanzi Africa. Client sign-in will be enabled after client-specific permissions and workflows have been tested.</p>
+      <div class="section-kicker">AMANZI AFRICA • ADMINISTRATION</div>
+      <h1>Administrator access,<br><em>securely managed.</em></h1>
+      <p>Restricted access for authorised Amanzi Africa administrators to manage enquiries, clients, engagements, documents and payments.</p>
       <div class="portal-points">
         <span>Confidential engagement management</span>
         <span>Clear service and payment records</span>
@@ -37,8 +38,8 @@
     <section class="portal-card" aria-labelledby="portal-title">
       <div class="portal-card-mark">AA</div>
       <div class="section-kicker">SECURE ACCOUNT ACCESS</div>
-      <h2 id="portal-title">Sign in to your portal</h2>
-      <p class="portal-muted">Administrator access is currently enabled for the authorised Amanzi Africa account.</p>
+      <h2 id="portal-title">Administrator sign in</h2>
+      <p class="portal-muted">Use your authorised Amanzi Africa administrator account.</p>
 
       <div id="login-panel">
         <form id="login-form">
@@ -47,26 +48,23 @@
           <label for="password">Password</label>
           <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password">
           <button class="button button-gold portal-submit" type="submit">Sign in securely</button>
+          <button id="forgot-password" class="portal-reset-link" type="button">Forgot your password?</button>
         </form>
       </div>
 
-      <div id="recovery-panel" hidden><form id="recovery-form"><label for="recovery-email">Email address</label><input id="recovery-email" type="email" required autocomplete="email" placeholder="you@company.com"><button class="button button-gold portal-submit" type="submit">Send password reset link</button><button id="back-to-login" class="portal-secondary" type="button">Back to sign in</button></form></div>
-
-      <div id="reset-panel" hidden><form id="reset-form"><label for="new-password">New password</label><input id="new-password" type="password" minlength="8" required autocomplete="new-password" placeholder="At least 8 characters"><label for="confirm-password">Confirm new password</label><input id="confirm-password" type="password" minlength="8" required autocomplete="new-password" placeholder="Re-enter new password"><button class="button button-gold portal-submit" type="submit">Save new password</button></form></div>
-
       <div id="dashboard-panel" hidden>
         <p class="portal-welcome">Signed in as <strong id="user-label"></strong></p>
-        <p class="portal-muted">Your administrator account has been verified. Client-facing features will appear here as they are enabled and tested.</p>
+        <p class="portal-muted">Your account has been verified. Your secure workspace is loading.</p>
         <div class="portal-feature-list">
-          <div><strong>Engagements</strong><span>Engagement workspace is being prepared.</span></div>
-          <div><strong>Documents</strong><span>Private document access will be enabled after storage permissions are tested.</span></div>
-          <div><strong>Payments</strong><span>Payment schedules and receipts will be added after workflow validation.</span></div>
+          <div><strong>Engagements</strong><span>Review your current Amanzi Africa engagements.</span></div>
+          <div><strong>Documents</strong><span>Access and submit documents through private client storage.</span></div>
+          <div><strong>Payments</strong><span>Review scheduled instalments and payment status.</span></div>
         </div>
         <button id="sign-out" class="button button-outline portal-submit" type="button">Sign out</button>
       </div>
 
       <div id="portal-message" class="portal-message" role="status" aria-live="polite" hidden></div>
-      <p class="portal-help"><a href="#" id="forgot-password">Forgot your password?</a><br><br>Need access or assistance? <a href="mailto:amanziafrica@outlook.com">Contact Amanzi Africa</a>.</p>
+      <p class="portal-help">Need administrator access or assistance? <a href="mailto:amanziafrica@outlook.com">Contact Amanzi Africa</a>.</p>
     </section>
   </main>
 
@@ -79,6 +77,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="portal.js"></script>
+  <script src="drive-import.js"></script>
   <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
 </body>
 </html>
