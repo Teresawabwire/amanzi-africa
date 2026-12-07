@@ -50,3 +50,138 @@ grant usage,select on sequence private.internal_assessment_audit_log_id_seq to s
 comment on schema private is 'Non-API schema for confidential Amanzi Africa internal workflows.';
 comment on table private.internal_assessments is 'Confidential internal-only BI and debt/transaction risk reports; access through authenticated administrator Edge Function only.';
 comment on table private.internal_assessment_audit_log is 'Append-only audit trail for confidential internal assessment access and changes.';
+
+
+-- Privileged RPC boundary: functions are callable only by an authenticated admin.
+-- SECURITY DEFINER is intentionally used only here to bridge the non-exposed schema.
+-- Every function performs an explicit auth.uid() + server-controlled profiles.role check.
+create or replace function public.admin_create_internal_assessment(
+ p_report_reference text,
+ p_client_id uuid,
+ p_enquiry_id uuid,
+ p_assessment_type text,
+ p_overall_score numeric,
+ p_overall_rating text,
+ p_risk_band text,
+ p_risk_flags jsonb,
+ p_evidence_gaps jsonb,
+ p_recommendations jsonb,
+ p_report_data jsonb
+) returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare new_id uuid;
+begin
+ if auth.uid() is null or not exists (
+   select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'
+ ) then
+   raise exception 'Administrator access required' using errcode = '42501';
+ end if;
+ insert into private.internal_assessments (
+   report_reference,client_id,enquiry_id,assessment_type,overall_score,overall_rating,
+   risk_band,risk_flags,evidence_gaps,recommendations,report_data,assessor_id
+ ) values (
+   p_report_reference,p_client_id,p_enquiry_id,p_assessment_type,p_overall_score,p_overall_rating,
+   p_risk_band,coalesce(p_risk_flags,'[]'::jsonb),coalesce(p_evidence_gaps,'[]'::jsonb),
+   coalesce(p_recommendations,'[]'::jsonb),coalesce(p_report_data,'{}'::jsonb),auth.uid()
+ ) returning id into new_id;
+ insert into private.internal_assessment_audit_log(assessment_id,actor_id,action)
+ values(new_id,auth.uid(),'created');
+ return new_id;
+end;
+$$;
+
+create or replace function public.admin_list_internal_assessments(
+ p_client_id uuid default null,
+ p_assessment_type text default null
+) returns setof private.internal_assessments
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+ if auth.uid() is null or not exists (
+   select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'
+ ) then
+   raise exception 'Administrator access required' using errcode = '42501';
+ end if;
+ return query
+ select a.* from private.internal_assessments a
+ where (p_client_id is null or a.client_id = p_client_id)
+   and (p_assessment_type is null or a.assessment_type = p_assessment_type)
+ order by a.created_at desc;
+end;
+$$;
+
+create or replace function public.admin_get_internal_assessment(p_assessment_id uuid)
+returns setof private.internal_assessments
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+ if auth.uid() is null or not exists (
+   select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'
+ ) then
+   raise exception 'Administrator access required' using errcode = '42501';
+ end if;
+ insert into private.internal_assessment_audit_log(assessment_id,actor_id,action)
+ select a.id,auth.uid(),'viewed' from private.internal_assessments a where a.id=p_assessment_id;
+ return query select a.* from private.internal_assessments a where a.id=p_assessment_id;
+end;
+$$;
+
+create or replace function public.admin_update_internal_assessment(
+ p_assessment_id uuid,
+ p_assessment_status text,
+ p_overall_score numeric,
+ p_overall_rating text,
+ p_risk_band text,
+ p_risk_flags jsonb,
+ p_evidence_gaps jsonb,
+ p_recommendations jsonb,
+ p_report_data jsonb
+) returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare affected integer;
+begin
+ if auth.uid() is null or not exists (
+   select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'
+ ) then
+   raise exception 'Administrator access required' using errcode = '42501';
+ end if;
+ update private.internal_assessments
+ set assessment_status=p_assessment_status,
+     overall_score=p_overall_score,
+     overall_rating=p_overall_rating,
+     risk_band=p_risk_band,
+     risk_flags=coalesce(p_risk_flags,'[]'::jsonb),
+     evidence_gaps=coalesce(p_evidence_gaps,'[]'::jsonb),
+     recommendations=coalesce(p_recommendations,'[]'::jsonb),
+     report_data=coalesce(p_report_data,'{}'::jsonb),
+     updated_at=now(),
+     reviewed_by=case when p_assessment_status in ('reviewed','finalised') then auth.uid() else reviewed_by end,
+     reviewed_at=case when p_assessment_status in ('reviewed','finalised') then now() else reviewed_at end
+ where id=p_assessment_id and assessment_status in ('draft','reviewed');
+ get diagnostics affected = row_count;
+ if affected=1 then
+   insert into private.internal_assessment_audit_log(assessment_id,actor_id,action)
+   values(p_assessment_id,auth.uid(),case when p_assessment_status='finalised' then 'finalised' when p_assessment_status='reviewed' then 'reviewed' else 'updated' end);
+ end if;
+ return affected=1;
+end;
+$$;
+
+revoke all on function public.admin_create_internal_assessment(text,uuid,uuid,text,numeric,text,text,jsonb,jsonb,jsonb,jsonb) from public,anon;
+revoke all on function public.admin_list_internal_assessments(uuid,text) from public,anon;
+revoke all on function public.admin_get_internal_assessment(uuid) from public,anon;
+revoke all on function public.admin_update_internal_assessment(uuid,text,numeric,text,text,jsonb,jsonb,jsonb,jsonb) from public,anon;
+grant execute on function public.admin_create_internal_assessment(text,uuid,uuid,text,numeric,text,text,jsonb,jsonb,jsonb,jsonb) to authenticated;
+grant execute on function public.admin_list_internal_assessments(uuid,text) to authenticated;
+grant execute on function public.admin_get_internal_assessment(uuid) to authenticated;
+grant execute on function public.admin_update_internal_assessment(uuid,text,numeric,text,text,jsonb,jsonb,jsonb,jsonb) to authenticated;
