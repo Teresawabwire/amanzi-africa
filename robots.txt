@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://amanzi-africa.vercel.app/sitemap.xml
