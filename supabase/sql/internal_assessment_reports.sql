@@ -71,7 +71,7 @@ create or replace function public.admin_create_internal_assessment(
 language plpgsql
 security definer
 set search_path = ''
-as $$
+as $fn$
 declare new_id uuid;
 begin
  if auth.uid() is null or not exists (
@@ -91,7 +91,7 @@ begin
  values(new_id,auth.uid(),'created');
  return new_id;
 end;
-$$;
+$fn$;
 
 create or replace function public.admin_list_internal_assessments(
  p_client_id uuid default null,
@@ -100,7 +100,7 @@ create or replace function public.admin_list_internal_assessments(
 language plpgsql
 security definer
 set search_path = ''
-as $admin$
+as $fn$
 declare result jsonb;
 begin
  if auth.uid() is null or not exists (
@@ -115,14 +115,14 @@ begin
    and (p_assessment_type is null or a.assessment_type = p_assessment_type);
  return result;
 end;
-$admin$;
+$fn$;
 
 create or replace function public.admin_get_internal_assessment(p_assessment_id uuid)
 returns jsonb
 language plpgsql
 security definer
 set search_path = ''
-as $$
+as $fn$
 declare result jsonb;
 begin
  if auth.uid() is null or not exists (
@@ -137,7 +137,7 @@ begin
  end if;
  return result;
 end;
-$admin$;
+$fn$;
 
 create or replace function public.admin_update_internal_assessment(
  p_assessment_id uuid,
@@ -153,7 +153,7 @@ create or replace function public.admin_update_internal_assessment(
 language plpgsql
 security definer
 set search_path = ''
-as $$
+as $fn$
 declare affected integer;
 begin
  if auth.uid() is null or not exists (
@@ -181,7 +181,7 @@ begin
  end if;
  return affected=1;
 end;
-$$;
+$fn$;
 
 revoke all on function public.admin_create_internal_assessment(text,uuid,uuid,text,numeric,text,text,jsonb,jsonb,jsonb,jsonb) from public,anon;
 revoke all on function public.admin_list_internal_assessments(uuid,text) from public,anon;
