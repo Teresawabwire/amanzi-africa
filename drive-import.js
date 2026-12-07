@@ -160,7 +160,7 @@ async function downloadAmanziDriveFile(item, token, apiKey) {
   const blob = await response.blob();
   if (blob.size > 10 * 1024 * 1024) throw new Error(fileName + " exceeds the 10 MB per-file limit.");
   const extension = fileName.split(".").pop().toLowerCase();
-  if (!["pdf", "jpg", "jpeg", "png", "xlsx", "xls", "doc", "docx"].includes(extension)) {
+  if (!["pdf", "jpg", "jpeg", "png", "webp", "xlsx", "xls", "doc", "docx"].includes(extension)) {
     throw new Error(fileName + " is not a supported Amanzi document type.");
   }
   return new File([blob], fileName, { type: mimeType === "application/octet-stream" ? blob.type : mimeType });
