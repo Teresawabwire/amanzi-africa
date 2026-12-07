@@ -208,3 +208,206 @@ client.auth.onAuthStateChange((event) => {
     showMessage(error.message || "Unable to restore your session. Please sign in again.", "error");
   }
 })();
+
+
+// Confidential internal assessment workspace. RPC functions are enabled only
+// after the reviewed SQL in supabase/sql/internal_assessment_reports.sql is applied.
+const assessmentDomains = {
+  business_intelligence: {
+    title: "Business Intelligence Report",
+    description: "Business profile, operating model, commercial position, financial information quality and management resilience.",
+    domains: [
+      ["Ownership, governance & compliance",15],
+      ["Business model & operating capacity",20],
+      ["Commercial position & value chain",25],
+      ["Financial performance & information quality",25],
+      ["Management capability & resilience",15]
+    ]
+  },
+  debt_transaction_risk: {
+    title: "Debt & Transaction Risk Report",
+    description: "Proposed financing structure, repayment path, affordability, counterparties, mitigants and execution evidence.",
+    domains: [
+      ["Purpose, structure & use of funds",15],
+      ["Repayment source & cash conversion",25],
+      ["Affordability & leverage",20],
+      ["Transaction / counterparty performance",15],
+      ["Tenor, security & risk mitigants",15],
+      ["Evidence integrity & execution readiness",10]
+    ]
+  }
+};
+let activeAssessmentType = "business_intelligence";
+let assessmentClients = [];
+
+function ratingForScore(score) {
+  if (score >= 90) return "A";
+  if (score >= 80) return "B";
+  if (score >= 70) return "C";
+  if (score >= 60) return "D";
+  if (score >= 50) return "E";
+  return "F";
+}
+function renderAssessmentDomains() {
+  const config = assessmentDomains[activeAssessmentType];
+  $("report-type-description").textContent = config.description;
+  $("report-domains").replaceChildren();
+  config.domains.forEach(([name, weight], index) => {
+    const card = document.createElement("div");
+    card.className = "report-domain";
+    const head = document.createElement("div");
+    head.className = "report-domain-head";
+    const title = document.createElement("strong");
+    title.textContent = name;
+    const weightLabel = document.createElement("small");
+    weightLabel.textContent = weight + "% weight";
+    head.append(title, weightLabel);
+    const label = document.createElement("label");
+    label.textContent = "Evidence-led score (0–5)";
+    label.htmlFor = "domain-score-" + index;
+    const select = document.createElement("select");
+    select.id = "domain-score-" + index;
+    select.dataset.domainScore = String(index);
+    select.required = true;
+    select.innerHTML = '<option value="">Not assessed</option><option value="0">0 — Absent / not evidenced</option><option value="1">1 — Materially weak</option><option value="2">2 — Weak / inconsistent</option><option value="3">3 — Adequate, with gaps</option><option value="4">4 — Strong and supported</option><option value="5">5 — Current and corroborated</option>';
+    const evidenceLabel = document.createElement("label");
+    evidenceLabel.textContent = "Evidence, findings and limitations";
+    evidenceLabel.htmlFor = "domain-evidence-" + index;
+    const evidence = document.createElement("textarea");
+    evidence.id = "domain-evidence-" + index;
+    evidence.rows = 3;
+    evidence.placeholder = "Record source, period, verification status and analyst observation.";
+    card.append(head, label, select, evidenceLabel, evidence);
+    $("report-domains").append(card);
+  });
+}
+function linesFromField(id) {
+  return $(id).value.split("\n").map(value => value.trim()).filter(Boolean);
+}
+async function loadAssessmentClients() {
+  const select = $("report-client");
+  select.innerHTML = '<option value="">Loading client records…</option>';
+  const { data, error } = await client.from("clients")
+    .select("id,client_name,organisation_name,email")
+    .order("created_at", { ascending: false });
+  if (error) {
+    select.innerHTML = '<option value="">Client list unavailable</option>';
+    showMessage("The client list could not be loaded. Check administrator table permissions: " + error.message, "error");
+    return;
+  }
+  assessmentClients = data || [];
+  select.innerHTML = '<option value="">Choose a client / business</option>';
+  assessmentClients.forEach(record => {
+    const option = document.createElement("option");
+    option.value = record.id;
+    option.textContent = [record.organisation_name || record.client_name, record.email].filter(Boolean).join(" — ");
+    select.append(option);
+  });
+}
+async function loadSavedAssessments() {
+  const target = $("saved-report-list");
+  target.replaceChildren();
+  const { data, error } = await client.rpc("admin_list_internal_assessments", {
+    p_client_id: null,
+    p_assessment_type: null
+  });
+  if (error) {
+    const note = document.createElement("p");
+    note.className = "portal-muted";
+    note.textContent = "The secure report register is awaiting the database migration. " + error.message;
+    target.append(note);
+    return;
+  }
+  const reports = Array.isArray(data) ? data : [];
+  if (!reports.length) {
+    const note = document.createElement("p");
+    note.className = "portal-muted";
+    note.textContent = "No internal assessments have been created yet.";
+    target.append(note);
+    return;
+  }
+  reports.slice(0, 20).forEach(report => {
+    const record = assessmentClients.find(item => item.id === report.client_id);
+    const item = document.createElement("div");
+    item.className = "saved-report-item";
+    const title = document.createElement("strong");
+    title.textContent = report.report_reference + " · " + (assessmentDomains[report.assessment_type]?.title || report.assessment_type);
+    const detail = document.createElement("span");
+    detail.textContent = (record?.organisation_name || record?.client_name || "Client record") +
+      " · " + (report.overall_rating || "Not rated") + " · " +
+      (report.assessment_status || "draft") + " · " +
+      new Date(report.created_at).toLocaleDateString();
+    item.append(title, detail);
+    target.append(item);
+  });
+}
+document.querySelectorAll(".report-tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    activeAssessmentType = tab.dataset.reportType;
+    document.querySelectorAll(".report-tab").forEach(item => item.classList.toggle("active", item === tab));
+    renderAssessmentDomains();
+  });
+});
+$("internal-report-form")?.addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = $("save-report");
+  const clientId = $("report-client").value;
+  if (!clientId) {
+    showMessage("Choose a client before saving this internal report.", "error");
+    return;
+  }
+  const config = assessmentDomains[activeAssessmentType];
+  const domainRows = config.domains.map(([name, weight], index) => ({
+    name,
+    weight,
+    score: $("domain-score-" + index).value === "" ? null : Number($("domain-score-" + index).value),
+    evidence: $("domain-evidence-" + index).value.trim()
+  }));
+  if (domainRows.some(row => row.score === null)) {
+    showMessage("Please score every domain, or leave this report as not assessed until sufficient evidence is available.", "error");
+    return;
+  }
+  const score = domainRows.reduce((sum, row) => sum + (row.score / 5) * row.weight, 0);
+  const flags = linesFromField("report-flags").map(description => ({
+    description, severity: $("report-risk-band").value, source: "Assessor entry", status: "requires review"
+  }));
+  const gaps = linesFromField("report-gaps");
+  const recommendations = linesFromField("report-recommendations");
+  const reference = "AA-" + (activeAssessmentType === "business_intelligence" ? "BI" : "DTR") +
+    "-" + new Date().toISOString().slice(0,10).replaceAll("-","") + "-" +
+    crypto.randomUUID().slice(0,8).toUpperCase();
+  const reportData = {
+    methodology: "Internal weighted evidence-led triage; domain scale 0–5",
+    domains: domainRows,
+    executive_summary: $("report-summary").value.trim(),
+    limitations: "Internal working assessment only. Not a credit decision, external rating or financing offer.",
+    risk_band: $("report-risk-band").value
+  };
+  button.disabled = true;
+  button.textContent = "Saving securely…";
+  try {
+    const { data, error } = await client.rpc("admin_create_internal_assessment", {
+      p_report_reference: reference,
+      p_client_id: clientId,
+      p_enquiry_id: null,
+      p_assessment_type: activeAssessmentType,
+      p_overall_score: Number(score.toFixed(2)),
+      p_overall_rating: ratingForScore(score),
+      p_risk_band: $("report-risk-band").value,
+      p_risk_flags: flags,
+      p_evidence_gaps: gaps,
+      p_recommendations: recommendations,
+      p_report_data: reportData
+    });
+    if (error) throw error;
+    event.currentTarget.reset();
+    renderAssessmentDomains();
+    showMessage("Internal draft " + reference + " saved. It remains confidential and requires human review.", "success");
+    await loadSavedAssessments();
+  } catch (error) {
+    showMessage("The report was not saved. Confirm the reviewed database migration has been applied and try again. " + (error.message || ""), "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Save internal draft";
+  }
+});
