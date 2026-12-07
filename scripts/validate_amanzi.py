@@ -74,6 +74,16 @@ weights = [int(value) for value in re.findall(r'\["[^"]+",(\d+)\]', internal_js)
 check("Both report scoring models total 100",
       len(weights) == 11 and sum(weights[:5]) == 100 and sum(weights[5:]) == 100)
 check("Unassessed report domains can remain blank", "select.required = false;" in internal_js)
+check("Internal report register loads client labels before report records",
+      internal_js.index("await loadAssessmentClients();") < internal_js.index("await loadSavedAssessments();"))
+check("Internal report content is rendered as text rather than untrusted HTML",
+      "node.textContent = value" in internal_js and "li.textContent = domain.name" in internal_js
+      and "li.textContent = typeof entry" in internal_js)
+check("Report status changes recover from connection failures",
+      "catch (error) {\n    button.disabled = false;" in internal_js)
+check("Public enquiry form requires consent and excludes document uploads",
+      'id="consent" required' in apply_html and 'type="file"' not in apply_html
+      and "consent: true" in apply_js)
 check("Internal report tables have no direct anon/authenticated access",
       "revoke all on amanzi_internal.internal_assessments from public,anon,authenticated" in sql
       and "revoke all on amanzi_internal.internal_assessment_audit_log from public,anon,authenticated" in sql)
