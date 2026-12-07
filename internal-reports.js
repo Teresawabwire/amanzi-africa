@@ -71,6 +71,8 @@ async function verifyAdministrator(user) {
 
   showDashboard(user.email);
   showMessage("Administrator sign-in verified. Your secure portal connection is active.", "success");
+  // Load client names before reports so the register can resolve each report's
+  // business label on its first render rather than briefly showing placeholders.
   await loadAssessmentClients();
   await loadSavedAssessments();
   return true;
@@ -427,30 +429,35 @@ async function updateInternalReportStatus(nextStatus) {
   if (!activeReportRecord?.id) return;
   const button = nextStatus === "reviewed" ? $("mark-report-reviewed") : $("finalise-internal-report");
   button.disabled = true;
-  const { data, error } = await client.rpc("admin_update_internal_assessment", {
-    p_assessment_id: activeReportRecord.id,
-    p_assessment_status: nextStatus,
-    p_overall_score: activeReportRecord.overall_score,
-    p_overall_rating: activeReportRecord.overall_rating,
-    p_risk_band: activeReportRecord.risk_band,
-    p_risk_flags: activeReportRecord.risk_flags || [],
-    p_evidence_gaps: activeReportRecord.evidence_gaps || [],
-    p_recommendations: activeReportRecord.recommendations || [],
-    p_report_data: activeReportRecord.report_data || {}
-  });
-  if (error || data !== true) {
-    showMessage(
-      error
-        ? "Report status was not changed. " + error.message
-        : "The report could not be moved to that status. Refresh the report and check its current status.",
-      "error"
-    );
+  try {
+    const { data, error } = await client.rpc("admin_update_internal_assessment", {
+      p_assessment_id: activeReportRecord.id,
+      p_assessment_status: nextStatus,
+      p_overall_score: activeReportRecord.overall_score,
+      p_overall_rating: activeReportRecord.overall_rating,
+      p_risk_band: activeReportRecord.risk_band,
+      p_risk_flags: activeReportRecord.risk_flags || [],
+      p_evidence_gaps: activeReportRecord.evidence_gaps || [],
+      p_recommendations: activeReportRecord.recommendations || [],
+      p_report_data: activeReportRecord.report_data || {}
+    });
+    if (error || data !== true) {
+      showMessage(
+        error
+          ? "Report status was not changed. " + error.message
+          : "The report could not be moved to that status. Refresh the report and check its current status.",
+        "error"
+      );
+      button.disabled = false;
+      return;
+    }
+    showMessage(nextStatus === "reviewed" ? "Report marked as reviewed. It can now be finalised." : "Report finalised and locked against further edits.", "success");
+    await loadSavedAssessments();
+    await openInternalReport(activeReportRecord.id);
+  } catch (error) {
     button.disabled = false;
-    return;
+    showMessage("The report status could not be updated because the connection failed. Please refresh the report and try again.", "error");
   }
-  showMessage(nextStatus === "reviewed" ? "Report marked as reviewed. It can now be finalised." : "Report finalised and locked against further edits.", "success");
-  await loadSavedAssessments();
-  await openInternalReport(activeReportRecord.id);
 }
 $("mark-report-reviewed")?.addEventListener("click", () => updateInternalReportStatus("reviewed"));
 $("finalise-internal-report")?.addEventListener("click", () => updateInternalReportStatus("finalised"));
