@@ -50,6 +50,23 @@ if (enquiryForm) {
     }
     const data = new FormData(enquiryForm);
     if (String(data.get("website") || "").trim()) return;
+    const screeningFields = [
+      ["screening_sector", "Business sector"],
+      ["screening_years", "Years in operation"],
+      ["screening_turnover", "Approximate annual turnover"],
+      ["screening_amount", "Indicative financing requirement"],
+      ["screening_purpose", "Primary financing objective"],
+      ["screening_evidence", "Commercial evidence available"],
+      ["screening_records", "Financial records availability"]
+    ];
+    const screeningSummary = screeningFields
+      .map(([field, label]) => [label, String(data.get(field) || "").trim()])
+      .filter(([, value]) => value)
+      .map(([label, value]) => label + ": " + value);
+    const enquiryNote = String(data.get("message") || "").trim();
+    const messageParts = [];
+    if (enquiryNote) messageParts.push("Enquiry note:\\n" + enquiryNote);
+    if (screeningSummary.length) messageParts.push("Optional business screening:\\n" + screeningSummary.join("\\n"));
     const payload = {
       full_name: String(data.get("full_name") || "").trim(),
       client_type: String(data.get("client_type") || "business"),
@@ -58,7 +75,7 @@ if (enquiryForm) {
       phone: String(data.get("phone") || "").trim(),
       country: String(data.get("country") || "Kenya").trim(),
       service_interest: String(data.get("service_interest") || "").trim(),
-      message: String(data.get("message") || "").trim() || null,
+      message: messageParts.join("\\n\\n") || null,
       consent: data.get("consent") === "on"
     };
     const submit = enquiryForm.querySelector('button[type="submit"]');
