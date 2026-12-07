@@ -608,22 +608,52 @@ function renderClients() {
 }
 
 function renderEngagements() {
-  if (!workspaceData.engagements.length) {
-    return '<h4 class="aa-section-title">Engagements</h4><div class="aa-empty">No engagements have been recorded yet.</div>';
-  }
-  const clientNames = new Map(workspaceData.clients.map((item) => [item.id, item.client_name]));
-  return `
-    <h4 class="aa-section-title">Engagement register</h4>
-    <div class="aa-panel"><div class="aa-table-wrap"><table class="aa-table">
-      <thead><tr><th>Client</th><th>Agreement reference</th><th>Status</th><th>Service fee</th><th>Created</th></tr></thead>
-      <tbody>${workspaceData.engagements.map((item) => `
+  const clientOptions = workspaceData.clients.map(item =>
+    `<option value="${escapeHTML(item.id)}">${escapeHTML(item.client_name)}${item.organisation_name ? " — " + escapeHTML(item.organisation_name) : ""}</option>`
+  ).join("");
+  const serviceOptions = workspaceData.services.filter(item => item.active).map(item =>
+    `<option value="${escapeHTML(item.id)}" data-standard-fee="${item.standard_fee == null ? "" : escapeHTML(item.standard_fee)}" data-service-name="${escapeHTML(item.service_name)}">${escapeHTML(item.service_name)}${item.standard_fee == null ? " — fee to be agreed" : " — " + money(item.standard_fee, item.currency || "KES")}</option>`
+  ).join("");
+  const table = workspaceData.engagements.length ? (() => {
+    const clientNames = new Map(workspaceData.clients.map(item => [item.id, item.client_name]));
+    return `<div class="aa-table-wrap"><table class="aa-table">
+      <thead><tr><th>Client</th><th>Agreement reference</th><th>Status</th><th>Service fee</th><th>Success fee</th><th>Created</th></tr></thead>
+      <tbody>${workspaceData.engagements.map(item => `
         <tr><td>${escapeHTML(clientNames.get(item.client_id) || "Unmatched client")}</td>
         <td>${escapeHTML(item.agreement_reference || "—")}</td>
         <td><span class="aa-status">${escapeHTML(item.agreement_status || "—")}</span></td>
         <td>${money(item.total_service_fee, item.currency || "KES")}</td>
+        <td>${escapeHTML(item.success_fee_percent ?? 0)}%</td>
         <td>${dateLabel(item.created_at)}</td></tr>`).join("")}</tbody>
-    </table></div></div>
-    <p class="aa-note">This first release displays existing engagements. Agreement creation and service allocation will be added after the engagement workflow and fee rules are confirmed.</p>
+    </table></div>`;
+  })() : '<div class="aa-empty">No engagements have been recorded yet.</div>';
+
+  return `
+    <h4 class="aa-section-title">Engagement register</h4>
+    <div class="aa-panel">
+      <h4>Create a client engagement</h4>
+      <form id="aa-engagement-form">
+        <div class="aa-form-grid">
+          <div class="aa-field"><label for="aa-engagement-client">Client *</label><select id="aa-engagement-client" name="client_id" required><option value="">Select a client</option>${clientOptions}</select></div>
+          <div class="aa-field"><label for="aa-engagement-service">Service *</label><select id="aa-engagement-service" name="service_id" required><option value="">Select a service</option>${serviceOptions}</select></div>
+          <div class="aa-field"><label for="aa-engagement-reference">Agreement reference</label><input id="aa-engagement-reference" name="agreement_reference" maxlength="100" placeholder="Leave blank to generate automatically"></div>
+          <div class="aa-field"><label for="aa-engagement-status">Agreement status *</label><select id="aa-engagement-status" name="agreement_status" required><option value="draft">Draft</option><option value="sent">Sent for signature</option><option value="signed">Signed</option><option value="active">Active</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div>
+          <div class="aa-field"><label for="aa-engagement-date">Agreement date</label><input id="aa-engagement-date" name="agreement_date" type="date"></div>
+          <div class="aa-field"><label for="aa-engagement-fee">Agreed service fee *</label><input id="aa-engagement-fee" name="total_service_fee" type="number" min="0" step="0.01" required placeholder="Enter agreed fee"></div>
+          <div class="aa-field"><label for="aa-engagement-success-fee">Success fee (%)</label><input id="aa-engagement-success-fee" name="success_fee_percent" type="number" min="0" max="100" step="0.01" value="0" required></div>
+          <div class="aa-field"><label for="aa-engagement-currency">Currency</label><input id="aa-engagement-currency" name="currency" value="KES" maxlength="3" required></div>
+          <div class="aa-field"><label for="aa-engagement-installments">Number of instalments</label><input id="aa-engagement-installments" name="payment_installments" type="number" min="0" max="12" value="2" required></div>
+          <div class="aa-field"><label for="aa-engagement-interval">Days between instalments</label><input id="aa-engagement-interval" name="installment_interval_days" type="number" min="1" max="365" value="30" required></div>
+          <div class="aa-field"><label for="aa-engagement-first-due">First instalment due date</label><input id="aa-engagement-first-due" name="first_due_date" type="date"></div>
+        </div>
+        <p class="aa-note">The standard service fee is a guide only. Enter the fee agreed in writing. For financing mandates, enter the applicable success fee; use 0% where none applies. Instalments are generated from the first due date at the interval shown.</p>
+        <div class="aa-actions"><button class="aa-btn primary" type="submit" ${workspaceData.clients.length && workspaceData.services.some(item => item.active) ? "" : "disabled"}>Create engagement and schedule</button></div>
+      </form>
+    </div>
+    <div class="aa-panel">
+      <h4>Engagements (${workspaceData.engagements.length})</h4>
+      ${table}
+    </div>
   `;
 }
 
@@ -770,24 +800,31 @@ function documentTable(documents, page = 0) {
 }
 
 function renderPayments() {
-  if (!workspaceData.payments.length) {
-    return '<h4 class="aa-section-title">Payments</h4><div class="aa-empty">No payment instalments have been recorded yet.</div>';
-  }
-  const engagementMap = new Map(workspaceData.engagements.map((item) => [item.id, item]));
-  const clientMap = new Map(workspaceData.clients.map((item) => [item.id, item.client_name]));
+  const engagementMap = new Map(workspaceData.engagements.map(item => [item.id, item]));
+  const clientMap = new Map(workspaceData.clients.map(item => [item.id, item.client_name]));
+  const rows = workspaceData.payments.map(item => {
+    const engagement = engagementMap.get(item.engagement_id);
+    const selected = status => item.payment_status === status ? "selected" : "";
+    return `<tr><td>${escapeHTML(clientMap.get(engagement?.client_id) || "Unmatched client")}</td>
+      <td>${escapeHTML(item.installment_number)}</td><td>${money(item.amount, engagement?.currency || "KES")}</td>
+      <td>${dateLabel(item.due_date)}</td>
+      <td><select data-payment-status="${escapeHTML(item.id)}" aria-label="Update payment status">
+        <option value="pending" ${selected("pending")}>Pending</option>
+        <option value="paid" ${selected("paid")}>Paid</option>
+        <option value="overdue" ${selected("overdue")}>Overdue</option>
+        <option value="waived" ${selected("waived")}>Waived</option>
+      </select></td><td>${dateLabel(item.paid_at)}</td></tr>`;
+  }).join("");
+
   return `
-    <h4 class="aa-section-title">Payment schedule</h4>
-    <div class="aa-panel"><div class="aa-table-wrap"><table class="aa-table">
-      <thead><tr><th>Client</th><th>Instalment</th><th>Amount</th><th>Due date</th><th>Status</th><th>Paid date</th></tr></thead>
-      <tbody>${workspaceData.payments.map((item) => {
-        const engagement = engagementMap.get(item.engagement_id);
-        return `<tr><td>${escapeHTML(clientMap.get(engagement?.client_id) || "Unmatched client")}</td>
-          <td>${escapeHTML(item.installment_number)}</td><td>${money(item.amount, engagement?.currency || "KES")}</td>
-          <td>${dateLabel(item.due_date)}</td><td><span class="aa-status">${escapeHTML(item.payment_status || "pending")}</span></td>
-          <td>${dateLabel(item.paid_at)}</td></tr>`;
-      }).join("")}</tbody>
-    </table></div></div>
-    <p class="aa-note">Payment records are read-only in this release. We will add controlled payment updates, references and receipt storage after confirming the finance workflow.</p>
+    <h4 class="aa-section-title">Payment schedule (${workspaceData.payments.length})</h4>
+    <div class="aa-panel">
+      ${workspaceData.payments.length ? `<div class="aa-table-wrap"><table class="aa-table">
+        <thead><tr><th>Client</th><th>Instalment</th><th>Amount</th><th>Due date</th><th>Status</th><th>Paid date</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>` : '<div class="aa-empty">No payment instalments have been recorded yet. Create an engagement with a service fee to generate its schedule.</div>'}
+    </div>
+    <p class="aa-note">Payment status changes are recorded against the selected instalment. Mark an instalment as paid only after confirming receipt. This register is not connected to a bank or payment gateway.</p>
   `;
 }
 
@@ -1155,6 +1192,86 @@ function attachDocumentActionEvents() {
 }
 
 function attachSectionEvents() {
+  const engagementForm = document.getElementById("aa-engagement-form");
+  if (engagementForm) {
+    const serviceSelect = engagementForm.querySelector('[name="service_id"]');
+    const feeInput = engagementForm.querySelector('[name="total_service_fee"]');
+    const successFeeInput = engagementForm.querySelector('[name="success_fee_percent"]');
+    serviceSelect?.addEventListener("change", () => {
+      const option = serviceSelect.selectedOptions[0];
+      const standardFee = option?.dataset.standardFee;
+      if (standardFee !== undefined && standardFee !== "") feeInput.value = standardFee;
+      successFeeInput.value = option?.dataset.serviceName === "Amanzi Capital Access" ? "3" : "0";
+    });
+    engagementForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = engagementForm.querySelector('button[type="submit"]');
+      const values = Object.fromEntries(new FormData(engagementForm).entries());
+      const serviceFee = Number(values.total_service_fee);
+      const installments = serviceFee > 0 ? Number(values.payment_installments) : 0;
+      if (!Number.isFinite(serviceFee) || serviceFee < 0) {
+        showMessage("Enter a valid agreed service fee.", "error");
+        return;
+      }
+      if (serviceFee > 0 && (!values.first_due_date || installments < 1)) {
+        showMessage("For a fee-bearing engagement, select the first instalment due date and at least one instalment.", "error");
+        return;
+      }
+      button.disabled = true;
+      button.textContent = "Creating engagement…";
+      const { data, error } = await client.rpc("admin_create_engagement_with_schedule", {
+        p_client_id: values.client_id,
+        p_service_id: values.service_id,
+        p_agreement_reference: values.agreement_reference.trim() || null,
+        p_agreement_status: values.agreement_status,
+        p_agreement_date: values.agreement_date || null,
+        p_success_fee_percent: Number(values.success_fee_percent),
+        p_total_service_fee: serviceFee,
+        p_currency: values.currency.trim().toUpperCase(),
+        p_payment_installments: installments,
+        p_installment_interval_days: Number(values.installment_interval_days),
+        p_first_due_date: values.first_due_date || null
+      });
+      button.disabled = false;
+      button.textContent = "Create engagement and schedule";
+      if (error) {
+        showMessage("Engagement was not created: " + error.message, "error");
+        return;
+      }
+      showMessage("Engagement " + (data?.agreement_reference || "") + " created with " + (data?.installments_created || 0) + " scheduled instalment(s).", "success");
+      await loadWorkspaceData();
+      activeSection = "engagements";
+      renderSection("engagements");
+    });
+  }
+
+  document.querySelectorAll("[data-payment-status]").forEach(select => {
+    select.addEventListener("change", async () => {
+      const paymentId = select.dataset.paymentStatus;
+      const nextStatus = select.value;
+      const previous = workspaceData.payments.find(item => item.id === paymentId)?.payment_status || "pending";
+      select.disabled = true;
+      const { data, error } = await client.rpc("admin_update_payment_status", {
+        p_payment_id: paymentId,
+        p_payment_status: nextStatus
+      });
+      if (error) {
+        select.value = previous;
+        select.disabled = false;
+        showMessage("Payment status was not changed: " + error.message, "error");
+        return;
+      }
+      const record = workspaceData.payments.find(item => item.id === paymentId);
+      if (record) {
+        record.payment_status = data?.payment_status || nextStatus;
+        record.paid_at = data?.paid_at || null;
+      }
+      showMessage("Payment status updated.", "success");
+      await loadWorkspaceData();
+      renderSection("payments");
+    });
+  });
+
   document.querySelectorAll("[data-read-notification]").forEach((button) => {
     button.addEventListener("click", async () => {
       const notificationId = button.dataset.readNotification;
