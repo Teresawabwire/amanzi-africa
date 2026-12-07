@@ -1,10 +1,10 @@
 -- DRAFT ONLY: Amanzi Africa confidential internal assessment schema.
 -- Review and apply as a formally generated Supabase migration after staging validation.
-create schema if not exists private;
-revoke all on schema private from public, anon, authenticated;
-grant usage on schema private to service_role;
+create schema if not exists amanzi_internal;
+-- Isolate this workflow from the existing private schema and its permissions.
+revoke all on schema amanzi_internal from public, anon, authenticated, service_role;
 
-create table if not exists private.internal_assessments (
+create table if not exists amanzi_internal.internal_assessments (
  id uuid primary key default gen_random_uuid(),
  report_reference text not null unique,
  client_id uuid not null references public.clients(id) on delete restrict,
@@ -25,31 +25,28 @@ create table if not exists private.internal_assessments (
  updated_at timestamptz not null default now(),
  check (assessment_status not in ('reviewed','finalised') or reviewed_at is not null)
 );
-create index if not exists internal_assessments_client_created_idx on private.internal_assessments(client_id,created_at desc);
-create index if not exists internal_assessments_type_status_idx on private.internal_assessments(assessment_type,assessment_status,created_at desc);
-create index if not exists internal_assessments_flags_gin on private.internal_assessments using gin(risk_flags);
+create index if not exists internal_assessments_client_created_idx on amanzi_internal.internal_assessments(client_id,created_at desc);
+create index if not exists internal_assessments_type_status_idx on amanzi_internal.internal_assessments(assessment_type,assessment_status,created_at desc);
+create index if not exists internal_assessments_flags_gin on amanzi_internal.internal_assessments using gin(risk_flags);
 
-create table if not exists private.internal_assessment_audit_log (
+create table if not exists amanzi_internal.internal_assessment_audit_log (
  id bigint generated always as identity primary key,
- assessment_id uuid references private.internal_assessments(id) on delete restrict,
+ assessment_id uuid references amanzi_internal.internal_assessments(id) on delete restrict,
  actor_id uuid not null references auth.users(id) on delete restrict,
  action text not null check (action in ('created','updated','reviewed','finalised','viewed','exported')),
  metadata jsonb not null default '{}'::jsonb check (jsonb_typeof(metadata)='object'),
  created_at timestamptz not null default now()
 );
-create index if not exists internal_assessment_audit_assessment_idx on private.internal_assessment_audit_log(assessment_id,created_at desc);
+create index if not exists internal_assessment_audit_assessment_idx on amanzi_internal.internal_assessment_audit_log(assessment_id,created_at desc);
 
-alter table private.internal_assessments enable row level security;
-alter table private.internal_assessment_audit_log enable row level security;
-revoke all on private.internal_assessments from public,anon,authenticated;
-revoke all on private.internal_assessment_audit_log from public,anon,authenticated;
-grant select,insert,update on private.internal_assessments to service_role;
-grant select,insert on private.internal_assessment_audit_log to service_role;
-grant usage,select on sequence private.internal_assessment_audit_log_id_seq to service_role;
+alter table amanzi_internal.internal_assessments enable row level security;
+alter table amanzi_internal.internal_assessment_audit_log enable row level security;
+revoke all on amanzi_internal.internal_assessments from public,anon,authenticated;
+revoke all on amanzi_internal.internal_assessment_audit_log from public,anon,authenticated;
 
-comment on schema private is 'Non-API schema for confidential Amanzi Africa internal workflows.';
-comment on table private.internal_assessments is 'Confidential internal-only BI and debt/transaction risk reports; access through authenticated administrator Edge Function only.';
-comment on table private.internal_assessment_audit_log is 'Append-only audit trail for confidential internal assessment access and changes.';
+comment on schema amanzi_internal is 'Non-API schema for confidential Amanzi Africa internal workflows.';
+comment on table amanzi_internal.internal_assessments is 'Confidential internal-only BI and debt/transaction risk reports; access through authenticated administrator Edge Function only.';
+comment on table amanzi_internal.internal_assessment_audit_log is 'Append-only audit trail for confidential internal assessment access and changes.';
 
 
 -- Privileged RPC boundary: functions are callable only by an authenticated admin.
@@ -79,7 +76,7 @@ begin
  ) then
    raise exception 'Administrator access required' using errcode = '42501';
  end if;
- insert into private.internal_assessments (
+ insert into amanzi_internal.internal_assessments (
    report_reference,client_id,enquiry_id,assessment_type,overall_score,overall_rating,
    risk_band,risk_flags,evidence_gaps,recommendations,report_data,assessor_id
  ) values (
@@ -87,7 +84,7 @@ begin
    p_risk_band,coalesce(p_risk_flags,'[]'::jsonb),coalesce(p_evidence_gaps,'[]'::jsonb),
    coalesce(p_recommendations,'[]'::jsonb),coalesce(p_report_data,'{}'::jsonb),auth.uid()
  ) returning id into new_id;
- insert into private.internal_assessment_audit_log(assessment_id,actor_id,action)
+ insert into amanzi_internal.internal_assessment_audit_log(assessment_id,actor_id,action)
  values(new_id,auth.uid(),'created');
  return new_id;
 end;
@@ -110,7 +107,7 @@ begin
  end if;
  select coalesce(jsonb_agg(to_jsonb(a) order by a.created_at desc),'[]'::jsonb)
  into result
- from private.internal_assessments a
+ from amanzi_internal.internal_assessments a
  where (p_client_id is null or a.client_id = p_client_id)
    and (p_assessment_type is null or a.assessment_type = p_assessment_type);
  return result;
@@ -130,9 +127,9 @@ begin
  ) then
    raise exception 'Administrator access required' using errcode = '42501';
  end if;
- select to_jsonb(a) into result from private.internal_assessments a where a.id=p_assessment_id;
+ select to_jsonb(a) into result from amanzi_internal.internal_assessments a where a.id=p_assessment_id;
  if result is not null then
-   insert into private.internal_assessment_audit_log(assessment_id,actor_id,action)
+   insert into amanzi_internal.internal_assessment_audit_log(assessment_id,actor_id,action)
    values(p_assessment_id,auth.uid(),'viewed');
  end if;
  return result;
@@ -161,7 +158,7 @@ begin
  ) then
    raise exception 'Administrator access required' using errcode = '42501';
  end if;
- update private.internal_assessments
+ update amanzi_internal.internal_assessments
  set assessment_status=p_assessment_status,
      overall_score=p_overall_score,
      overall_rating=p_overall_rating,
@@ -179,7 +176,7 @@ begin
      or (p_assessment_status='finalised' and assessment_status='reviewed'));
  get diagnostics affected = row_count;
  if affected=1 then
-   insert into private.internal_assessment_audit_log(assessment_id,actor_id,action)
+   insert into amanzi_internal.internal_assessment_audit_log(assessment_id,actor_id,action)
    values(p_assessment_id,auth.uid(),case when p_assessment_status='finalised' then 'finalised' when p_assessment_status='reviewed' then 'reviewed' else 'updated' end);
  end if;
  return affected=1;
@@ -208,8 +205,8 @@ begin
  ) then
    raise exception 'Administrator access required' using errcode = '42501';
  end if;
- insert into private.internal_assessment_audit_log(assessment_id,actor_id,action)
- select a.id,auth.uid(),'exported' from private.internal_assessments a where a.id=p_assessment_id;
+ insert into amanzi_internal.internal_assessment_audit_log(assessment_id,actor_id,action)
+ select a.id,auth.uid(),'exported' from amanzi_internal.internal_assessments a where a.id=p_assessment_id;
  return found;
 end;
 $fn$;
