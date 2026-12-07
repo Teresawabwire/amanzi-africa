@@ -91,3 +91,65 @@
 .faq-contact{margin:24px 0 0;color:#526158;font-size:13px}
 .faq-contact a{color:#106840;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:700px){.faq-grid{grid-template-columns:1fr;gap:10px}.faq-item{padding:0 16px}}
+
+
+/* Practical insight pages — editorial typography within the Amanzi brand */
+.insight-main{background:#f7f9f7;padding:34px 24px 80px}
+.insight-article{max-width:920px;margin:0 auto}
+.insight-breadcrumb{font-size:11px;color:#738176;margin:0 0 34px}
+.insight-breadcrumb a,.insight-back a{color:#106840;text-decoration:none}
+.insight-breadcrumb a:hover,.insight-back a:hover{text-decoration:underline}
+.insight-breadcrumb span{padding:0 5px;color:#a4aea6}
+.insight-header{max-width:800px;margin:0 auto 26px}
+.insight-header h1{font:400 clamp(34px,5.2vw,54px)/1.18 "Libre Baskerville",Georgia,serif;color:#003820;margin:16px 0}
+.insight-header h1 em{color:#106840}
+.insight-deck{font-size:17px;line-height:1.75;color:#526158;max-width:760px;margin:0 0 18px}
+.insight-meta{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#7b887f}
+.insight-meta span{padding:0 7px;color:#b8860b}
+.insight-image{margin:26px auto 22px;max-height:410px;overflow:hidden;border-radius:6px;border:1px solid #e0e8e1;background:#eaf1ec}
+.insight-image img{display:block;width:100%;max-height:410px;object-fit:cover}
+.insight-answer{background:#fff;border-left:3px solid #b8860b;padding:22px 25px;margin:22px 0 28px;box-shadow:0 5px 18px rgba(0,56,32,.045)}
+.insight-answer strong,.insight-contents>strong{display:block;color:#003820;font:700 13px "DM Sans",Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.insight-answer p{margin:0;color:#405349;font-size:15px;line-height:1.75}
+.insight-contents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;padding:22px 25px;background:#edf3ee;border:1px solid #dbe6dd;margin:28px 0 38px}
+.insight-contents>strong{grid-column:1/-1;margin:0}
+.insight-contents a{color:#145638;font-size:12px;text-decoration:none;line-height:1.5}
+.insight-contents a:hover{text-decoration:underline}
+.insight-section{max-width:800px;margin:0 auto 36px}
+.insight-section h2{font:700 25px/1.35 "Libre Baskerville",Georgia,serif;color:#003820;margin:0 0 14px}
+.insight-section h3{font:700 15px/1.5 "DM Sans",Arial,sans-serif;color:#106840;margin:0 0 6px}
+.insight-section p,.insight-section li{font-size:14px;line-height:1.85;color:#45574c}
+.insight-section p{margin:0 0 14px}
+.insight-section ul{padding-left:21px;margin:10px 0 18px}
+.insight-section li{padding:3px 0}
+.insight-section li::marker{color:#b8860b}
+.insight-example{padding:19px 22px;background:#edf3ee;border:1px solid #dbe6dd;margin:20px 0}
+.insight-example strong{display:block;color:#003820;margin-bottom:7px;font-size:13px}
+.insight-example p{margin:0}
+.insight-facilities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}
+.insight-facilities>div{background:#fff;border:1px solid #dfe8e0;border-top:2px solid #b8860b;padding:17px 18px}
+.insight-facilities p{font-size:13px;margin:0}
+.insight-checklist{list-style:none;padding:0!important}
+.insight-checklist li{position:relative;padding:7px 8px 7px 30px;border-bottom:1px solid #e4ebe5}
+.insight-checklist li:before{content:"✓";position:absolute;left:2px;top:7px;color:#106840;font-weight:700}
+.insight-amanzi{background:#edf3ee;border-left:3px solid #106840;padding:25px 27px;max-width:100%}
+.insight-amanzi h2{margin-top:0}
+.insight-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.insight-disclaimer{max-width:800px;margin:34px auto 0;padding:18px 20px;background:#fff;border:1px solid #e2e8e2}
+.insight-disclaimer strong{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:#003820}
+.insight-disclaimer p{font-size:12px;line-height:1.7;color:#68766d;margin:7px 0 0}
+.insight-back{max-width:800px;margin:26px auto 0;font-size:12px;font-weight:700}
+@media(max-width:650px){
+  .insight-main{padding:26px 18px 55px}
+  .insight-breadcrumb{margin-bottom:25px}
+  .insight-header h1{font-size:34px}
+  .insight-deck{font-size:15px}
+  .insight-answer{padding:18px 19px}
+  .insight-contents{grid-template-columns:1fr;padding:19px}
+  .insight-contents>strong{grid-column:auto}
+  .insight-facilities{grid-template-columns:1fr}
+  .insight-section h2{font-size:22px}
+  .insight-section p,.insight-section li{font-size:13px}
+  .insight-amanzi{padding:22px 19px}
+}
+@media(prefers-reduced-motion:reduce){.insight-article *{scroll-behavior:auto}}
