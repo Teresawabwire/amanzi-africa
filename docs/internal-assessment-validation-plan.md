@@ -2,7 +2,7 @@
 
 ## Environment and safety
 
-- Development branch: `amanzi-readiness-phase1`.
+- Development branch: `amanzi-integrated-phase1`.
 - Production Supabase project: `amanzi-africa-client-portal` (`ycerajvpuvhesmoigmms`).
 - The production database has **not** received the internal-assessment SQL.
 - Do not apply `supabase/sql/internal_assessment_reports.sql` to production during validation.
