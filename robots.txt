@@ -1,3 +1,10 @@
+User-agent: OAI-SearchBot
+Allow: /
+
+# Allow ChatGPT Search discovery while keeping model-training crawling separate.
+User-agent: GPTBot
+Disallow: /
+
 User-agent: *
 Allow: /
 
