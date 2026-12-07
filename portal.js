@@ -438,8 +438,13 @@ async function updateInternalReportStatus(nextStatus) {
     p_recommendations: activeReportRecord.recommendations || [],
     p_report_data: activeReportRecord.report_data || {}
   });
-  if (error) {
-    showMessage("Report status was not changed. " + error.message, "error");
+  if (error || data !== true) {
+    showMessage(
+      error
+        ? "Report status was not changed. " + error.message
+        : "The report could not be moved to that status. Refresh the report and check its current status.",
+      "error"
+    );
     button.disabled = false;
     return;
   }
