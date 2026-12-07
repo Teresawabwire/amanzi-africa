@@ -152,7 +152,9 @@ create index if not exists risk_audit_events_client_date_idx
   on private.risk_audit_events(client_id, created_at desc);
 
 -- Internal data must not be directly readable through the public client API.
-revoke all on schema private from anon, authenticated;
+-- Preserve existing private-schema function access (including private.is_admin()).
+-- Internal table privileges remain revoked below; backend access will be mediated
+-- by separately reviewed server-side functions.
 revoke all on all tables in schema private from anon, authenticated;
 revoke all on all sequences in schema private from anon, authenticated;
 
