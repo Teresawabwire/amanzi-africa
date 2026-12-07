@@ -19,7 +19,7 @@
     </a>
     <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
     <nav class="navigation" aria-label="Main navigation">
-      <a href="#about">About</a><a href="#ecosystem">Agribusiness</a><a href="#services">Our services</a><a href="#support-pillars">How we support</a><a href="#approach">Our approach</a><a href="#sectors">Who we serve</a>
+      <a href="#about">About</a><a href="#ecosystem">Agribusiness</a><a href="#readiness">Readiness assessment</a><a href="#services">Our services</a><a href="#support-pillars">How we support</a><a href="#approach">Our approach</a><a href="#sectors">Who we serve</a>
       <a href="client-portal.html">Client portal</a><a class="nav-cta" href="#contact">Start a conversation</a>
     </nav>
   </header>
@@ -84,7 +84,27 @@
       <div class="pillar-note"><strong>Our approach:</strong> practical business support, credible information and disciplined credit thinking — connected across the value chain.</div>
     </section>
 
-    <section class="services section" id="services">
+<section class="assessment section" id="readiness">
+      <div class="section-heading">
+        <div><div class="section-kicker">AMANZI BUSINESS READINESS ASSESSMENT</div><h2>Understand your business's financing readiness.</h2></div>
+        <p>A practical first review of the records, trading activity and cash-flow disciplines that support stronger financing conversations.</p>
+      </div>
+      <div class="assessment-intro">
+        <div><strong>15 questions. About 5 minutes.</strong><span>Receive an immediate preliminary readiness profile and identify areas to strengthen.</span></div>
+        <div class="assessment-note">No personal, bank-account or confidential financial information is collected by this self-assessment. Your answers are calculated in this browser and are not sent to Amanzi Africa.</div>
+      </div>
+      <form id="readiness-assessment" class="readiness-form">
+        <div id="readiness-questions"></div>
+        <div class="assessment-actions">
+          <button class="button button-gold" type="submit">View my readiness profile <span>→</span></button>
+          <span>Answer all 15 questions to calculate your result.</span>
+        </div>
+      </form>
+      <div id="readiness-results" class="readiness-results" aria-live="polite" hidden></div>
+      <p class="assessment-disclaimer">This is an educational self-assessment, not a credit score, credit decision, financing offer or guarantee of funding. A full assessment requires verification of supporting information and human review.</p>
+    </section>
+
+        <section class="services section" id="services">
       <div class="section-heading">
         <div><div class="section-kicker">OUR SME PRODUCT RANGE</div><h2>Seven pathways to stronger business finance.</h2></div>
         <p>Select a pathway to see how Amanzi can support your next business or financing decision.</p>
@@ -193,5 +213,6 @@
   </footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="script.js"></script>
+  <script src="assessment.js"></script>
 </body>
 </html>
