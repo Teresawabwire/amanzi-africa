@@ -194,3 +194,24 @@ grant execute on function public.admin_create_internal_assessment(text,uuid,uuid
 grant execute on function public.admin_list_internal_assessments(uuid,text) to authenticated;
 grant execute on function public.admin_get_internal_assessment(uuid) to authenticated;
 grant execute on function public.admin_update_internal_assessment(uuid,text,numeric,text,text,jsonb,jsonb,jsonb,jsonb) to authenticated;
+
+
+create or replace function public.admin_record_internal_assessment_export(p_assessment_id uuid)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $fn$
+begin
+ if auth.uid() is null or not exists (
+   select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'
+ ) then
+   raise exception 'Administrator access required' using errcode = '42501';
+ end if;
+ insert into private.internal_assessment_audit_log(assessment_id,actor_id,action)
+ select a.id,auth.uid(),'exported' from private.internal_assessments a where a.id=p_assessment_id;
+ return found;
+end;
+$fn$;
+revoke all on function public.admin_record_internal_assessment_export(uuid) from public,anon;
+grant execute on function public.admin_record_internal_assessment_export(uuid) to authenticated;
