@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Secure Amanzi Africa client portal sign-in.">
+  <meta name="theme-color" content="#003820">
+  <title>Confidential Internal Reports | Amanzi Africa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="internal-reports.css">
+</head>
+<body class="portal-page">
+  <div class="topline"></div>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="Amanzi Africa home"><img src="assets/amanzi-logo.png" alt="Amanzi Africa leaf logo"></a>
+    <nav class="navigation" aria-label="Portal navigation">
+      <a href="portal.html">Administrator dashboard</a><a href="index.html">Back to website</a>
+      <a class="nav-cta" href="mailto:amanziafrica@outlook.com?subject=Client%20Portal%20Support">Portal support</a>
+    </nav>
+  </header>
+
+  <main class="portal-main">
+    <section class="portal-intro">
+      <div class="section-kicker">AMANZI AFRICA • CLIENT SERVICES</div>
+      <h1>Your business journey,<br><em>clearly supported.</em></h1>
+      <p>Secure administrator access for Amanzi Africa. Client sign-in will be enabled after client-specific permissions and workflows have been tested.</p>
+      <div class="portal-points">
+        <span>Confidential engagement management</span>
+        <span>Clear service and payment records</span>
+        <span>Structured business support</span>
+      </div>
+    </section>
+
+    <section class="portal-card" aria-labelledby="portal-title">
+      <div class="portal-card-mark">AA</div>
+      <div class="section-kicker">SECURE ACCOUNT ACCESS</div>
+      <h2 id="portal-title">Sign in to your portal</h2>
+      <p class="portal-muted">Administrator access is currently enabled for the authorised Amanzi Africa account.</p>
+
+      <div id="login-panel">
+        <form id="login-form">
+          <label for="email">Email address</label>
+          <input id="email" name="email" type="email" autocomplete="username" required placeholder="you@company.com">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password">
+          <button class="button button-gold portal-submit" type="submit">Sign in securely</button>
+        </form>
+      </div>
+
+      <div id="recovery-panel" hidden><form id="recovery-form"><label for="recovery-email">Email address</label><input id="recovery-email" type="email" required autocomplete="email" placeholder="you@company.com"><button class="button button-gold portal-submit" type="submit">Send password reset link</button><button id="back-to-login" class="portal-secondary" type="button">Back to sign in</button></form></div>
+
+      <div id="reset-panel" hidden><form id="reset-form"><label for="new-password">New password</label><input id="new-password" type="password" minlength="8" required autocomplete="new-password" placeholder="At least 8 characters"><label for="confirm-password">Confirm new password</label><input id="confirm-password" type="password" minlength="8" required autocomplete="new-password" placeholder="Re-enter new password"><button class="button button-gold portal-submit" type="submit">Save new password</button></form></div>
+
+      <div id="dashboard-panel" hidden>
+        <p class="portal-welcome">Signed in as <strong id="user-label"></strong></p>
+        <div class="admin-workspace">
+          <div class="admin-workspace-heading">
+            <div><div class="section-kicker">CONFIDENTIAL • ADMINISTRATOR ONLY</div><h3>Assessment & intelligence workspace</h3><p class="portal-muted">Prepare the two internal reports separately. Drafts remain internal and require human review.</p></div>
+            <button id="sign-out" class="button button-outline" type="button">Sign out</button>
+          </div>
+          <div class="report-tabs" role="group" aria-label="Choose report type">
+            <button type="button" class="report-tab active" data-report-type="business_intelligence">Business Intelligence</button>
+            <button type="button" class="report-tab" data-report-type="debt_transaction_risk">Debt & Transaction Risk</button>
+          </div>
+          <form id="internal-report-form">
+            <label for="report-client">Client / business</label>
+            <select id="report-client" required><option value="">Loading client records…</option></select>
+            <div id="report-type-description" class="report-guidance"></div>
+            <div id="report-domains" class="report-domains"></div>
+            <label for="report-risk-band">Overall risk band</label>
+            <select id="report-risk-band"><option value="not_assessed">Not assessed</option><option value="low">Low</option><option value="moderate">Moderate</option><option value="elevated">Elevated</option><option value="high">High</option><option value="critical">Critical — hold for human review</option></select>
+            <div class="report-extra-grid">
+              <div><label for="report-flags">Risk flags (one per line)</label><textarea id="report-flags" rows="4" placeholder="Describe a concern and its evidence source."></textarea></div>
+              <div><label for="report-gaps">Evidence gaps (one per line)</label><textarea id="report-gaps" rows="4" placeholder="List missing or unverified evidence."></textarea></div>
+              <div><label for="report-recommendations">Recommendations (one per line)</label><textarea id="report-recommendations" rows="4" placeholder="List mitigants, conditions or next steps."></textarea></div>
+            </div>
+            <label for="report-summary">Executive summary / analyst observations</label>
+            <textarea id="report-summary" rows="5" placeholder="Separate verified facts, management representations, analysis and open questions."></textarea>
+            <div class="report-actions"><button class="button button-gold" type="submit" id="save-report">Save internal draft</button><span class="portal-muted">Scoring is an internal triage aid, not a credit decision.</span></div>
+          </form>
+          <section class="saved-reports" aria-labelledby="saved-reports-title">
+            <div class="section-kicker">REPORT REGISTER</div><h4 id="saved-reports-title">Recent internal assessments</h4>
+            <div id="saved-report-list" class="saved-report-list"><p class="portal-muted">Reports will appear here after the secure database functions are enabled.</p></div>
+          </section>
+          <section id="report-preview" class="report-preview" hidden aria-live="polite">
+            <div class="report-preview-actions"><strong>Internal report preview</strong><div class="report-preview-buttons"><button type="button" id="mark-report-reviewed" class="button button-outline">Mark reviewed</button><button type="button" id="finalise-internal-report" class="button button-outline">Finalise</button><button type="button" id="print-internal-report" class="button button-outline">Print report</button></div></div>
+            <div id="report-preview-content"></div>
+          </section>
+          <p class="report-confidentiality">Confidential working papers. Do not share externally without a separate authorised review and a sanitised extract.</p>
+        </div>
+      </div>
+
+      <div id="portal-message" class="portal-message" role="status" aria-live="polite" hidden></div>
+      <p class="portal-help"><a href="#" id="forgot-password">Forgot your password?</a><br><br>Need access or assistance? <a href="mailto:amanziafrica@outlook.com">Contact Amanzi Africa</a>.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer portal-footer">
+    <a href="index.html"><img src="assets/amanzi-logo.png" alt="Amanzi Africa"></a>
+    <p>SME Financing • Growth • Capital Advisory</p>
+    <span>Juhudi Leo, Imara Kesho</span>
+    <small>© <span id="year"></span> Amanzi Africa Agritech Limited. All rights reserved.</small>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="internal-reports.js"></script>
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html>
