@@ -70,6 +70,8 @@
             <select id="report-client" required><option value="">Loading client records…</option></select>
             <div id="report-type-description" class="report-guidance"></div>
             <div id="report-domains" class="report-domains"></div>
+            <label for="report-risk-band">Overall risk band</label>
+            <select id="report-risk-band"><option value="not_assessed">Not assessed</option><option value="low">Low</option><option value="moderate">Moderate</option><option value="elevated">Elevated</option><option value="high">High</option><option value="critical">Critical — hold for human review</option></select>
             <div class="report-extra-grid">
               <div><label for="report-flags">Risk flags (one per line)</label><textarea id="report-flags" rows="4" placeholder="Describe a concern and its evidence source."></textarea></div>
               <div><label for="report-gaps">Evidence gaps (one per line)</label><textarea id="report-gaps" rows="4" placeholder="List missing or unverified evidence."></textarea></div>
