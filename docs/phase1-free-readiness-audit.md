@@ -33,6 +33,19 @@ The internal assessment form previously marked every domain score as required, w
 
 A read-only Supabase security check completed. One security warning remains: **Leaked Password Protection is disabled**. This setting was not changed. Review and enable it in Supabase Auth password security settings after checking the impact on existing password policies. Performance and health checks have not been re-run in this audit.
 
+## Read-only production access-control review
+
+A read-only metadata review of the live Supabase project confirmed:
+
+- Row Level Security is enabled on all application tables reviewed in the `public` schema.
+- The public enquiry table grants anonymous users insert access only; its policy requires consent and applies basic name, email and telephone length checks. Anonymous read access was not granted.
+- Client records, engagements, selected services, payment schedules and document records have ownership/admin policies for authenticated users.
+- The `client-documents` Storage bucket is private, has a 10 MB file limit and an allow-list of document/image MIME types.
+- Storage object policies restrict client reads and uploads to folders named for that client's linked record; administrator access is separately checked.
+- The internal reporting tables have not been created in production and remain development-branch SQL only.
+
+This was a metadata/policy review, not a penetration test or a live client-account test. Anonymous enquiry abuse/rate limiting and real client-versus-client access tests remain release checks. No production policies or settings were changed.
+
 ## Not yet verified
 
 - Browser-based interaction and responsive layout tests.
