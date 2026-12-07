@@ -146,3 +146,8 @@
 .result-caution{margin-top:15px;font-size:10px}
 @media(max-width:760px){.assessment-intro{grid-template-columns:1fr}.assessment-note{padding:12px 0 0;border-left:0;border-top:1px solid var(--line)}.readiness-options{grid-template-columns:1fr 1fr;margin-left:0}.result-score{grid-template-columns:90px 1fr;gap:15px}}
 @media(max-width:460px){.readiness-options{grid-template-columns:1fr}.result-guidance{grid-template-columns:1fr}.result-topline{align-items:flex-start}}
+
+.booking-invitation{margin:24px 0;padding:19px 20px;background:var(--mist);border-left:3px solid var(--gold)}
+.booking-invitation strong{font:700 15px var(--serif);color:var(--forest)}
+.booking-invitation p{font-size:12px;line-height:1.65;margin:7px 0 13px}
+.booking-invitation .button{font-size:11px}
