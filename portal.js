@@ -339,10 +339,73 @@ async function loadSavedAssessments() {
       " · " + (report.overall_rating || "Not rated") + " · " +
       (report.assessment_status || "draft") + " · " +
       new Date(report.created_at).toLocaleDateString();
-    item.append(title, detail);
+    const viewButton = document.createElement("button");
+    viewButton.type = "button";
+    viewButton.className = "report-view-button";
+    viewButton.dataset.assessmentId = report.id;
+    viewButton.textContent = "View report";
+    item.append(title, detail, viewButton);
     target.append(item);
   });
 }
+function appendPreviewText(parent, tag, value, className) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  node.textContent = value == null || value === "" ? "Not recorded" : String(value);
+  parent.append(node);
+  return node;
+}
+async function openInternalReport(assessmentId) {
+  const target = $("report-preview-content");
+  target.replaceChildren();
+  $("report-preview").hidden = false;
+  appendPreviewText(target, "p", "Loading confidential report…", "portal-muted");
+  const { data, error } = await client.rpc("admin_get_internal_assessment", { p_assessment_id: assessmentId });
+  target.replaceChildren();
+  if (error || !data) {
+    appendPreviewText(target, "p", "Unable to retrieve this report. " + (error?.message || ""), "portal-muted");
+    return;
+  }
+  const report = Array.isArray(data) ? data[0] : data;
+  const business = assessmentClients.find(item => item.id === report.client_id);
+  const reportTitle = assessmentDomains[report.assessment_type]?.title || report.assessment_type;
+  appendPreviewText(target, "div", "AMANZI AFRICA • CONFIDENTIAL INTERNAL WORKING PAPER", "section-kicker");
+  appendPreviewText(target, "h3", reportTitle);
+  appendPreviewText(target, "p", report.report_reference + " · " + (business?.organisation_name || business?.client_name || "Client record"));
+  appendPreviewText(target, "p", "Status: " + report.assessment_status + " | Rating: " + (report.overall_rating || "Not assessed") + " | Score: " + (report.overall_score ?? "N/A") + " / 100 | Risk: " + (report.risk_band || "Not assessed"));
+  appendPreviewText(target, "h4", "Executive summary");
+  appendPreviewText(target, "p", report.report_data?.executive_summary || "No summary recorded.");
+  appendPreviewText(target, "h4", "Domain assessment");
+  const domainList = document.createElement("ul");
+  (report.report_data?.domains || []).forEach(domain => {
+    const li = document.createElement("li");
+    li.textContent = domain.name + " (" + domain.weight + "%): " + domain.score + "/5. " + (domain.evidence || "No evidence note recorded.");
+    domainList.append(li);
+  });
+  target.append(domainList);
+  const sections = [
+    ["Risk flags", report.risk_flags],
+    ["Evidence gaps", report.evidence_gaps],
+    ["Recommendations", report.recommendations]
+  ];
+  sections.forEach(([heading, entries]) => {
+    appendPreviewText(target, "h4", heading);
+    const list = document.createElement("ul");
+    (Array.isArray(entries) ? entries : []).forEach(entry => {
+      const li = document.createElement("li");
+      li.textContent = typeof entry === "string" ? entry : (entry.description || JSON.stringify(entry));
+      list.append(li);
+    });
+    if (!list.children.length) appendPreviewText(target, "p", "None recorded.");
+    else target.append(list);
+  });
+  appendPreviewText(target, "p", "Internal triage only. Not an external credit rating, financing approval or offer.", "report-print-disclaimer");
+}
+$("saved-report-list")?.addEventListener("click", event => {
+  const button = event.target.closest("[data-assessment-id]");
+  if (button) openInternalReport(button.dataset.assessmentId);
+});
+$("print-internal-report")?.addEventListener("click", () => window.print());
 document.querySelectorAll(".report-tab").forEach(tab => {
   tab.addEventListener("click", () => {
     activeAssessmentType = tab.dataset.reportType;
