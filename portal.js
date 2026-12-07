@@ -268,12 +268,12 @@ function renderAssessmentDomains() {
     weightLabel.textContent = weight + "% weight";
     head.append(title, weightLabel);
     const label = document.createElement("label");
-    label.textContent = "Evidence-led score (0–5)";
+    label.textContent = "Evidence-led score (0–5; leave blank if not assessed)";
     label.htmlFor = "domain-score-" + index;
     const select = document.createElement("select");
     select.id = "domain-score-" + index;
     select.dataset.domainScore = String(index);
-    select.required = true;
+    select.required = false;
     select.innerHTML = '<option value="">Not assessed</option><option value="0">0 — Absent / not evidenced</option><option value="1">1 — Materially weak</option><option value="2">2 — Weak / inconsistent</option><option value="3">3 — Adequate, with gaps</option><option value="4">4 — Strong and supported</option><option value="5">5 — Current and corroborated</option>';
     const evidenceLabel = document.createElement("label");
     evidenceLabel.textContent = "Evidence, findings and limitations";
