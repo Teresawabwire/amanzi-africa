@@ -1197,11 +1197,18 @@ function attachSectionEvents() {
     const serviceSelect = engagementForm.querySelector('[name="service_id"]');
     const feeInput = engagementForm.querySelector('[name="total_service_fee"]');
     const successFeeInput = engagementForm.querySelector('[name="success_fee_percent"]');
+    const installmentsInput = engagementForm.querySelector('[name="payment_installments"]');
     serviceSelect?.addEventListener("change", () => {
       const option = serviceSelect.selectedOptions[0];
       const standardFee = option?.dataset.standardFee;
-      if (standardFee !== undefined && standardFee !== "") feeInput.value = standardFee;
+      feeInput.value = standardFee !== undefined && standardFee !== "" ? standardFee : "";
       successFeeInput.value = option?.dataset.serviceName === "Amanzi Capital Access" ? "3" : "0";
+      if (Number(feeInput.value) === 0) installmentsInput.value = "0";
+      else if (Number(installmentsInput.value) < 1) installmentsInput.value = "2";
+    });
+    feeInput?.addEventListener("change", () => {
+      if (Number(feeInput.value) === 0) installmentsInput.value = "0";
+      else if (Number(installmentsInput.value) < 1) installmentsInput.value = "2";
     });
     engagementForm.addEventListener("submit", async event => {
       event.preventDefault();
