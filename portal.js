@@ -36,10 +36,12 @@ function showPanel(panel) {
 }
 
 function showLogin() {
+  document.body.classList.remove("portal-admin-active");
   showPanel(loginPanel);
 }
 
 function showDashboard(email) {
+  document.body.classList.add("portal-admin-active");
   showPanel(dashboardPanel);
   if (userLabel) userLabel.textContent = email || "Administrator";
 }
