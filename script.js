@@ -28,7 +28,14 @@ document.addEventListener("click", (event) => {
   const serviceName = card?.querySelector(".service-title")?.textContent?.trim();
   if (serviceName) {
     const serviceSelect = document.getElementById("service-interest");
-    if (serviceSelect) serviceSelect.value = serviceName;
+    if (serviceSelect) {
+      const matchingOption = Array.from(serviceSelect.options).find((option) =>
+        option.value === serviceName ||
+        option.textContent.trim() === serviceName ||
+        option.textContent.trim().endsWith(serviceName)
+      );
+      if (matchingOption) serviceSelect.value = matchingOption.value || matchingOption.textContent.trim();
+    }
   }
 });
 
