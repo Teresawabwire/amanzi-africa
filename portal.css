@@ -63,3 +63,8 @@
 .portal-admin-active .portal-card>h2,.portal-admin-active .portal-card>.section-kicker{display:none}
 .portal-admin-active .portal-help{display:none}
 @media(max-width:650px){.portal-admin-active .portal-card{padding:22px 18px}.portal-admin-active .portal-main{padding:25px 14px 50px}}
+
+.report-preview-buttons{display:flex;gap:6px;flex-wrap:wrap}
+.report-preview-buttons .button{padding:7px 9px;font-size:9px}
+.report-preview-buttons .button:disabled{opacity:.45;cursor:not-allowed}
+@media print{.report-preview-buttons{display:none!important}}
