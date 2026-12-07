@@ -173,7 +173,10 @@ begin
      updated_at=now(),
      reviewed_by=case when p_assessment_status in ('reviewed','finalised') then auth.uid() else reviewed_by end,
      reviewed_at=case when p_assessment_status in ('reviewed','finalised') then now() else reviewed_at end
- where id=p_assessment_id and assessment_status in ('draft','reviewed');
+ where id=p_assessment_id
+   and ((p_assessment_status='reviewed' and assessment_status in ('draft','reviewed'))
+     or (p_assessment_status='draft' and assessment_status='draft')
+     or (p_assessment_status='finalised' and assessment_status='reviewed'));
  get diagnostics affected = row_count;
  if affected=1 then
    insert into private.internal_assessment_audit_log(assessment_id,actor_id,action)
