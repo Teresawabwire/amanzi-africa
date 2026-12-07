@@ -29,3 +29,32 @@
 @media(max-width:1000px){.pillar-grid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:800px){.pillar-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:460px){.pillar-grid{grid-template-columns:1fr}.pillar-card{min-height:0}}
+
+
+/* Amanzi Africa compact, expandable service pathways */
+.service-grid-compact{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.service-card-compact{padding:0;border-top:3px solid var(--gold);min-width:0;transition:box-shadow .2s,border-color .2s}
+.service-card-compact:hover{box-shadow:0 12px 28px #00382012;border-top-color:var(--leaf)}
+.service-card-compact summary{list-style:none;cursor:pointer;min-height:218px;padding:22px 22px 18px;display:flex;flex-direction:column;align-items:flex-start}
+.service-card-compact summary::-webkit-details-marker{display:none}
+.service-card-compact summary:focus-visible{outline:3px solid var(--gold);outline-offset:-4px}
+.service-symbol{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #d8c68f;border-radius:50%;font:22px var(--serif);color:var(--gold);background:#fffdf7;margin-bottom:10px}
+.service-card-compact .service-number{font-size:11px;letter-spacing:1.4px}
+.service-card-compact .service-title{font:700 18px/1.4 var(--serif);color:var(--forest);margin:5px 0 8px}
+.service-card-compact .service-teaser{font-size:12px;line-height:1.65;color:#657269;display:block;margin:0 0 16px}
+.service-card-compact .service-open{width:100%;margin-top:auto;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-size:10px;letter-spacing:.7px;text-transform:uppercase;color:var(--forest);font-weight:700}
+.service-card-compact .service-open b{font:20px var(--sans);color:var(--gold)}
+.service-card-compact[open]{border-top-color:var(--leaf);background:#fbfdfb}
+.service-card-compact[open] summary{background:#f7faf7}
+.service-card-compact[open] .service-open b{transform:rotate(45deg)}
+.service-card-compact .service-detail{padding:17px 22px 22px;border-top:1px solid var(--line)}
+.service-card-compact .service-detail>p{font-size:12px;line-height:1.75;color:#536259}
+.service-card-compact .service-detail ul{font-size:11px;line-height:1.7;padding-left:17px}
+.service-card-compact .service-fee{font-size:12px;font-weight:700;color:var(--forest);margin:14px 0!important}
+.pathway{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:16px 0;padding:11px 10px;background:var(--mist);border:1px solid #dce8df}
+.pathway span{font-size:9px;line-height:1.3;text-align:center;text-transform:uppercase;letter-spacing:.45px;font-weight:700;color:var(--forest)}
+.pathway i{font-style:normal;color:var(--gold);font-size:13px}
+.service-card-compact .button{font-size:10px;padding:11px 14px}
+.service-card-compact.service-card-feature{grid-column:auto;background:#fff}
+@media(max-width:950px){.service-grid-compact{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.service-grid-compact{grid-template-columns:1fr}.service-card-compact summary{min-height:0;padding:20px}.service-card-compact .service-detail{padding:16px 20px 20px}}
