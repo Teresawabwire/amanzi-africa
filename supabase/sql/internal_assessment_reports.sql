@@ -96,42 +96,48 @@ $$;
 create or replace function public.admin_list_internal_assessments(
  p_client_id uuid default null,
  p_assessment_type text default null
-) returns setof private.internal_assessments
+) returns jsonb
 language plpgsql
 security definer
 set search_path = ''
-as $$
+as $
+declare result jsonb;
 begin
  if auth.uid() is null or not exists (
    select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'
  ) then
    raise exception 'Administrator access required' using errcode = '42501';
  end if;
- return query
- select a.* from private.internal_assessments a
+ select coalesce(jsonb_agg(to_jsonb(a) order by a.created_at desc),'[]'::jsonb)
+ into result
+ from private.internal_assessments a
  where (p_client_id is null or a.client_id = p_client_id)
-   and (p_assessment_type is null or a.assessment_type = p_assessment_type)
- order by a.created_at desc;
+   and (p_assessment_type is null or a.assessment_type = p_assessment_type);
+ return result;
 end;
-$$;
+$;
 
 create or replace function public.admin_get_internal_assessment(p_assessment_id uuid)
-returns setof private.internal_assessments
+returns jsonb
 language plpgsql
 security definer
 set search_path = ''
 as $$
+declare result jsonb;
 begin
  if auth.uid() is null or not exists (
    select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'
  ) then
    raise exception 'Administrator access required' using errcode = '42501';
  end if;
- insert into private.internal_assessment_audit_log(assessment_id,actor_id,action)
- select a.id,auth.uid(),'viewed' from private.internal_assessments a where a.id=p_assessment_id;
- return query select a.* from private.internal_assessments a where a.id=p_assessment_id;
+ select to_jsonb(a) into result from private.internal_assessments a where a.id=p_assessment_id;
+ if result is not null then
+   insert into private.internal_assessment_audit_log(assessment_id,actor_id,action)
+   values(p_assessment_id,auth.uid(),'viewed');
+ end if;
+ return result;
 end;
-$$;
+$;
 
 create or replace function public.admin_update_internal_assessment(
  p_assessment_id uuid,
