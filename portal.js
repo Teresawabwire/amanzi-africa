@@ -476,3 +476,5 @@ $("internal-report-form")?.addEventListener("submit", async event => {
     button.textContent = "Save internal draft";
   }
 });
+
+renderAssessmentDomains();
