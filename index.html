@@ -194,9 +194,38 @@
           <label>Service of interest *<select name="service_interest" id="service-interest" required>
             <option value="">Select a service</option><option>Financial Consultation</option><option>Amanzi Capital Access</option><option>Amanzi CreditReady</option><option>Amanzi Working Capital Solutions</option><option>Amanzi Business Growth Advisory</option><option>Amanzi Finance Partner</option><option>Amanzi Fundraising</option><option>Not sure – please advise</option>
           </select></label>
+          <div class="form-wide screening-details">
+            <details>
+              <summary>Optional business screening — help us understand your requirement</summary>
+              <p class="screening-explainer">These broad indicators help us direct your enquiry to the right team. Do not provide account numbers, exact balances, identification numbers or confidential documents here.</p>
+              <div class="form-grid screening-grid">
+                <label>Business sector
+                  <select name="screening_sector"><option value="">Select if relevant</option><option>Agriculture and agribusiness</option><option>Manufacturing and processing</option><option>Trade and distribution</option><option>Transport and logistics</option><option>Professional and business services</option><option>Technology and digital services</option><option>Construction and real estate</option><option>Other</option></select>
+                </label>
+                <label>Years in operation
+                  <select name="screening_years"><option value="">Select if relevant</option><option>Pre-revenue / start-up</option><option>Under 2 years</option><option>2–5 years</option><option>6–10 years</option><option>Over 10 years</option></select>
+                </label>
+                <label>Approximate annual turnover (KES)
+                  <select name="screening_turnover"><option value="">Prefer not to say</option><option>Below KES 10 million</option><option>KES 10–50 million</option><option>KES 50–100 million</option><option>KES 100–250 million</option><option>KES 250–500 million</option><option>Above KES 500 million</option></select>
+                </label>
+                <label>Indicative financing requirement (KES)
+                  <select name="screening_amount"><option value="">Not yet determined</option><option>Below KES 5 million</option><option>KES 5–20 million</option><option>KES 20–50 million</option><option>KES 50–100 million</option><option>KES 100–250 million</option><option>Above KES 250 million</option></select>
+                </label>
+                <label>Primary financing objective
+                  <select name="screening_purpose"><option value="">Select if known</option><option>Working capital / cash-flow support</option><option>Invoice, purchase order or contract financing</option><option>Asset or equipment financing</option><option>Business expansion</option><option>Grants or concessional finance</option><option>Equity investment</option><option>Not sure — need guidance</option></select>
+                </label>
+                <label>Commercial evidence currently available
+                  <select name="screening_evidence"><option value="">Select if relevant</option><option>Signed contracts or purchase orders</option><option>Invoices / receivables</option><option>Recurring buyer or supplier relationships</option><option>Several forms of transaction evidence</option><option>Still developing a track record</option></select>
+                </label>
+                <label class="form-wide">Financial records you could provide through a secure channel
+                  <select name="screening_records"><option value="">Select if relevant</option><option>12 months of business bank statements</option><option>Bank statements and management accounts</option><option>Audited financial statements and bank statements</option><option>Some records available; others being prepared</option><option>Records are not yet organised</option></select>
+                </label>
+              </div>
+            </details>
+          </div>
           <label class="form-wide">What would you like us to understand?<textarea name="message" rows="4" maxlength="3000" placeholder="Briefly describe your business, financing requirement or growth objective. Please do not include account numbers, passwords or confidential documents at this stage."></textarea></label>
         </div>
-        <label class="consent-check"><input type="checkbox" name="consent" required><span>I have read the <a href="privacy.html" target="_blank" rel="noopener">Privacy Notice</a> and consent to Amanzi Africa using the information provided to review and respond to this enquiry. *</span></label>
+        <label class="consent-check"><input type="checkbox" name="consent" required><span>I have read the <a href="privacy.html" target="_blank" rel="noopener">Privacy Notice</a> and consent to Amanzi Africa using the contact details and any optional business information I provide to review and respond to this enquiry. *</span></label>
         <label class="form-trap" aria-hidden="true">Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label>
         <button class="button button-gold enquiry-submit" type="submit">Submit enquiry <span>→</span></button>
         <p class="form-privacy">Please do not submit financial statements or identity documents through this form. Secure document submission will be arranged through the client process.</p>
