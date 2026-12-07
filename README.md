@@ -10,6 +10,7 @@ Development work is maintained on **`amanzi-upgrade-2`**. Do not deploy this bra
 - Tagline: Juhudi Leo, Imara Kesho
 
 ## Current site structure
+- `assessment.js`: browser-only 15-question business readiness self-assessment; answers are not transmitted or stored
 - `index.html`: public website, expandable service pathways and public enquiry form
 - `script.js`: mobile navigation and Supabase enquiry submission
 - `styles.css`: public site and privacy notice styles
@@ -32,6 +33,12 @@ Development work is maintained on **`amanzi-upgrade-2`**. Do not deploy this bra
 
 ## Service pathways
 Financial Consultation (KES 4,000); Amanzi Capital Access (fee agreed in writing); Amanzi CreditReady (KES 20,000); Amanzi Working Capital Solutions (KES 35,000); Amanzi Business Growth Advisory (KES 50,000); Amanzi Finance Partner (KES 100,000); Amanzi Fundraising (fee agreed in writing). A 3% success fee applies only where expressly agreed in writing for the relevant financing engagement.
+
+## Business readiness assessment
+- 15 questions across financial capacity, trading history, cash-flow management, transaction quality and documentation.
+- The public self-assessment calculates a preliminary profile locally in the visitor's browser; no personal or financial answers are transmitted or stored.
+- Results are educational only and must not be represented as a credit score, credit decision, eligibility decision or funding guarantee.
+- Detailed underwriting/readiness review remains a separate human-led process using verified supporting information.
 
 ## Release checklist — not yet cleared
 1. Test the public enquiry form end-to-end with a controlled test submission and verify enquiry, prospective client and notification records; remove test records safely after verification.
