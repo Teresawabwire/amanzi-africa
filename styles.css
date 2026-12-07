@@ -151,3 +151,10 @@
 .booking-invitation strong{font:700 15px var(--serif);color:var(--forest)}
 .booking-invitation p{font-size:12px;line-height:1.65;margin:7px 0 13px}
 .booking-invitation .button{font-size:11px}
+
+.screening-details{border:1px solid var(--line);background:#fbfcfb;padding:13px 15px}
+.screening-details summary{cursor:pointer;color:var(--forest);font:700 13px var(--serif);list-style-position:outside}
+.screening-explainer{font-size:11px;line-height:1.65;color:var(--muted);margin:12px 0}
+.screening-grid{margin-top:12px}
+.screening-grid label{font-size:11px}
+@media(max-width:650px){.screening-details{padding:12px}}
