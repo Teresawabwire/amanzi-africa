@@ -69,6 +69,8 @@ async function verifyAdministrator(user) {
 
   showDashboard(user.email);
   showMessage("Administrator sign-in verified. Your secure portal connection is active.", "success");
+  await loadAssessmentClients();
+  await loadSavedAssessments();
   return true;
 }
 
