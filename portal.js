@@ -119,7 +119,7 @@ function injectWorkspaceStyles() {
     .aa-field.full{grid-column:1/-1}
     .aa-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:13px}
     .aa-table-wrap{width:100%;overflow-x:auto;border:1px solid #e7eee9;border-radius:3px}
-    .aa-table{width:100%;border-collapse:collapse;font-size:12px;min-width:780px}
+    .aa-enquiry-message{white-space:pre-wrap;min-width:240px;max-width:380px;line-height:1.6}\n    .aa-table{width:100%;border-collapse:collapse;font-size:12px;min-width:780px}
     .aa-table th,.aa-table td{text-align:left;padding:12px 10px;border-bottom:1px solid #e7eee9;vertical-align:middle}
     .aa-table th{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:#66766b;background:#f4f8f5;white-space:nowrap}
     .aa-table td:last-child{min-width:270px}
@@ -552,7 +552,7 @@ function renderEnquiries() {
     <h4 class="aa-section-title">Prospective client enquiries (${enquiries.length})</h4>
     <p class="aa-note">Every enquiry is automatically linked to a prospective client record when submitted. Review the linked record and update follow-up status here.</p>
     <div class="aa-panel"><div class="aa-table-wrap"><table class="aa-table">
-      <thead><tr><th>Received</th><th>Contact</th><th>Type / organisation</th><th>Interest</th><th>Contact details</th><th>Message</th><th>Client record</th><th>Follow-up status</th></tr></thead>
+      <thead><tr><th>Received</th><th>Contact</th><th>Type / organisation</th><th>Interest</th><th>Contact details</th><th>Enquiry / screening notes</th><th>Client record</th><th>Follow-up status</th></tr></thead>
       <tbody>${enquiries.map(item => `
         <tr>
           <td>${dateTimeLabel(item.created_at)}</td>
@@ -560,7 +560,7 @@ function renderEnquiries() {
           <td>${escapeHTML(item.client_type)}<br>${escapeHTML(item.organisation_name || "—")}<br>${escapeHTML(item.country || "")}</td>
           <td>${escapeHTML(item.service_interest)}</td>
           <td><a href="mailto:${escapeHTML(item.email)}">${escapeHTML(item.email)}</a><br>${escapeHTML(item.phone)}</td>
-          <td>${escapeHTML(item.message || "—")}</td>
+          <td class="aa-enquiry-message">${escapeHTML(item.message || "—")}</td>
           <td>${item.client_id ? `<span class="aa-status">Linked to client</span>` : `<span class="aa-note">Not linked yet</span>`}</td>
           <td>
             <select data-enquiry-status="${escapeHTML(item.id)}" aria-label="Update enquiry status">
