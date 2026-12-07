@@ -45,7 +45,7 @@ revoke all on amanzi_internal.internal_assessments from public,anon,authenticate
 revoke all on amanzi_internal.internal_assessment_audit_log from public,anon,authenticated;
 
 comment on schema amanzi_internal is 'Non-API schema for confidential Amanzi Africa internal workflows.';
-comment on table amanzi_internal.internal_assessments is 'Confidential internal-only BI and debt/transaction risk reports; access through authenticated administrator Edge Function only.';
+comment on table amanzi_internal.internal_assessments is 'Confidential internal-only BI and debt/transaction risk reports; access only through administrator-checked RPC functions.';
 comment on table amanzi_internal.internal_assessment_audit_log is 'Append-only audit trail for confidential internal assessment access and changes.';
 
 
@@ -171,7 +171,7 @@ begin
      reviewed_by=case when p_assessment_status in ('reviewed','finalised') then auth.uid() else reviewed_by end,
      reviewed_at=case when p_assessment_status in ('reviewed','finalised') then now() else reviewed_at end
  where id=p_assessment_id
-   and ((p_assessment_status='reviewed' and assessment_status in ('draft','reviewed'))
+   and ((p_assessment_status='reviewed' and assessment_status='draft')
      or (p_assessment_status='draft' and assessment_status='draft')
      or (p_assessment_status='finalised' and assessment_status='reviewed'));
  get diagnostics affected = row_count;
