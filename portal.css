@@ -35,3 +35,23 @@
 .report-confidentiality{border-top:1px solid var(--line);padding-top:14px;margin-top:20px;color:#68766d;font-size:10px;line-height:1.7}
 @media(min-width:900px){.report-extra-grid{grid-template-columns:1fr 1fr}.report-extra-grid>div:last-child{grid-column:1/-1}}
 @media(max-width:520px){.admin-workspace-heading{display:block}.admin-workspace-heading .button{margin-top:10px}.report-tab{flex:1;padding:10px 6px;font-size:10px}}
+
+.report-view-button{margin-top:8px;border:1px solid var(--line);background:#fff;color:var(--leaf);padding:7px 10px;font:700 10px var(--sans);cursor:pointer}
+.report-preview{margin-top:18px;padding:20px;border:1px solid var(--gold);background:#fff}
+.report-preview h3{font:700 20px/1.4 var(--serif);color:var(--forest);margin:8px 0}
+.report-preview h4{font:700 13px var(--serif);color:var(--forest);margin:18px 0 6px}
+.report-preview p,.report-preview li{font-size:11px;line-height:1.7;color:#526158;overflow-wrap:anywhere}
+.report-preview ul{padding-left:18px}
+.report-preview-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.report-preview-actions strong{font:700 13px var(--serif);color:var(--forest)}
+.report-preview-actions .button{padding:8px 10px;font-size:10px}
+@media print{
+  body *{visibility:hidden!important}
+  #report-preview,#report-preview *{visibility:visible!important}
+  #report-preview{display:block!important;position:absolute;left:0;top:0;width:100%;border:0;padding:0;margin:0}
+  .report-preview-actions button{display:none!important}
+  .report-preview-actions{border:0}
+  .report-preview h3{font-size:20pt}
+  .report-preview h4{font-size:12pt}
+  .report-preview p,.report-preview li{font-size:10pt;color:#111}
+}
