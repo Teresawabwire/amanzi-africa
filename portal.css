@@ -55,3 +55,11 @@
   .report-preview h4{font-size:12pt}
   .report-preview p,.report-preview li{font-size:10pt;color:#111}
 }
+
+.portal-admin-active .portal-main{max-width:1180px;display:block;min-height:0;padding-top:42px}
+.portal-admin-active .portal-intro{display:none}
+.portal-admin-active .portal-card{width:100%;max-width:none;padding:30px 34px}
+.portal-admin-active .portal-card-mark{display:none}
+.portal-admin-active .portal-card>h2,.portal-admin-active .portal-card>.section-kicker{display:none}
+.portal-admin-active .portal-help{display:none}
+@media(max-width:650px){.portal-admin-active .portal-card{padding:22px 18px}.portal-admin-active .portal-main{padding:25px 14px 50px}}
