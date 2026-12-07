@@ -11,7 +11,7 @@ The integrated branch is based on the current `main` branch and retains the exis
 ## Static checks
 
 - [x] Seven separate expandable product cards
-- [x] Each product CTA points to readiness assessment
+- [x] Each product CTA preselects its matching enquiry category
 - [x] Fundraising separately identifies grants, concessional loans and investment
 - [x] Readiness assessment contains 15 questions
 - [x] Both internal report types are present
@@ -23,7 +23,7 @@ The integrated branch is based on the current `main` branch and retains the exis
 - [x] Finalised report status is not editable through update workflow
 - [x] Portal identifies the workspace as administrator-only
 
-Result: **15/15 integration checks passed** after reconciliation with the current live branch.
+Result: **22/22 automated static checks passed** in GitHub Actions on the integrated branch. This includes JavaScript syntax, local asset references, enquiry consent/document-handling checks, report-rendering safeguards and recoverable report status errors. These are source-level checks, not browser or database integration tests.
 
 ## Correction made
 
@@ -31,7 +31,7 @@ The internal assessment form previously marked every domain score as required, w
 
 ## Production Supabase advisory
 
-The read-only Supabase security, performance and health checks completed. No performance or health findings were returned. One security warning remains: **Leaked Password Protection is disabled**. This setting was not changed. Review and enable it in Supabase Auth password security settings after checking the impact on existing password policies.
+A read-only Supabase security check completed. One security warning remains: **Leaked Password Protection is disabled**. This setting was not changed. Review and enable it in Supabase Auth password security settings after checking the impact on existing password policies. Performance and health checks have not been re-run in this audit.
 
 ## Not yet verified
 
