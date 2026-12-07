@@ -312,7 +312,7 @@ async function loadClientWorkspace(clientRecord) {
       <form id="aa-client-document-form">
         <div class="aa-form-grid">
           <div class="aa-field"><label for="aa-client-document-type">Document category</label><select id="aa-client-document-type"><option value="company_kyc">Company KYC</option><option value="individual_kyc">Individual KYC</option><option value="financial">Financial information</option><option value="transaction">Transaction / contract</option><option value="other">Other</option></select></div>
-          <div class="aa-field"><label for="aa-client-document-file">Choose file *</label><input id="aa-client-document-file" type="file" required accept=".pdf,.jpg,.jpeg,.png,.xlsx,.xls,.doc,.docx"></div>
+          <div class="aa-field"><label for="aa-client-document-file">Choose file *</label><input id="aa-client-document-file" type="file" required accept=".pdf,.jpg,.jpeg,.png,.webp,.xlsx,.xls,.doc,.docx"></div>
         </div>
         <div class="aa-actions"><button class="aa-btn primary" type="submit">Upload privately</button></div>
       </form>
@@ -900,7 +900,7 @@ function attachEnquiryEvents() {
 }
 
 function validateDocumentFile(file) {
-  const allowedExtensions = new Set(["pdf", "jpg", "jpeg", "png", "xlsx", "xls", "doc", "docx"]);
+  const allowedExtensions = new Set(["pdf", "jpg", "jpeg", "png", "webp", "xlsx", "xls", "doc", "docx"]);
   const extension = String(file.name || "").split(".").pop().toLowerCase();
 
   if (!allowedExtensions.has(extension)) {
@@ -1272,7 +1272,7 @@ function attachSectionEvents() {
         return;
       }
       const allowedTypes = [
-        "application/pdf", "image/jpeg", "image/png",
+        "application/pdf", "image/jpeg", "image/png", "image/webp",
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         "application/vnd.ms-excel",
         "application/msword",
