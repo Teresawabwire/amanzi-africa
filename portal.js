@@ -243,6 +243,7 @@ const assessmentDomains = {
 };
 let activeAssessmentType = "business_intelligence";
 let assessmentClients = [];
+let activeReportRecord = null;
 
 function ratingForScore(score) {
   if (score >= 90) return "A";
@@ -369,6 +370,9 @@ async function openInternalReport(assessmentId) {
     return;
   }
   const report = Array.isArray(data) ? data[0] : data;
+  activeReportRecord = report;
+  $("mark-report-reviewed").disabled = report.assessment_status === "finalised" || report.assessment_status === "reviewed";
+  $("finalise-internal-report").disabled = report.assessment_status !== "reviewed";
   const business = assessmentClients.find(item => item.id === report.client_id);
   const reportTitle = assessmentDomains[report.assessment_type]?.title || report.assessment_type;
   appendPreviewText(target, "div", "AMANZI AFRICA • CONFIDENTIAL INTERNAL WORKING PAPER", "section-kicker");
@@ -408,6 +412,34 @@ $("saved-report-list")?.addEventListener("click", event => {
   if (button) openInternalReport(button.dataset.assessmentId);
 });
 $("print-internal-report")?.addEventListener("click", () => window.print());
+
+async function updateInternalReportStatus(nextStatus) {
+  if (!activeReportRecord?.id) return;
+  const button = nextStatus === "reviewed" ? $("mark-report-reviewed") : $("finalise-internal-report");
+  button.disabled = true;
+  const { error } = await client.rpc("admin_update_internal_assessment", {
+    p_assessment_id: activeReportRecord.id,
+    p_assessment_status: nextStatus,
+    p_overall_score: activeReportRecord.overall_score,
+    p_overall_rating: activeReportRecord.overall_rating,
+    p_risk_band: activeReportRecord.risk_band,
+    p_risk_flags: activeReportRecord.risk_flags || [],
+    p_evidence_gaps: activeReportRecord.evidence_gaps || [],
+    p_recommendations: activeReportRecord.recommendations || [],
+    p_report_data: activeReportRecord.report_data || {}
+  });
+  if (error) {
+    showMessage("Report status was not changed. " + error.message, "error");
+    button.disabled = false;
+    return;
+  }
+  showMessage(nextStatus === "reviewed" ? "Report marked as reviewed. It can now be finalised." : "Report finalised and locked against further edits.", "success");
+  await loadSavedAssessments();
+  await openInternalReport(activeReportRecord.id);
+}
+$("mark-report-reviewed")?.addEventListener("click", () => updateInternalReportStatus("reviewed"));
+$("finalise-internal-report")?.addEventListener("click", () => updateInternalReportStatus("finalised"));
+
 document.querySelectorAll(".report-tab").forEach(tab => {
   tab.addEventListener("click", () => {
     activeAssessmentType = tab.dataset.reportType;
