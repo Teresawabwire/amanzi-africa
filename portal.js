@@ -427,7 +427,7 @@ async function updateInternalReportStatus(nextStatus) {
   if (!activeReportRecord?.id) return;
   const button = nextStatus === "reviewed" ? $("mark-report-reviewed") : $("finalise-internal-report");
   button.disabled = true;
-  const { error } = await client.rpc("admin_update_internal_assessment", {
+  const { data, error } = await client.rpc("admin_update_internal_assessment", {
     p_assessment_id: activeReportRecord.id,
     p_assessment_status: nextStatus,
     p_overall_score: activeReportRecord.overall_score,
