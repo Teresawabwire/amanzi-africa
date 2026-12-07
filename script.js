@@ -65,8 +65,8 @@ if (enquiryForm) {
       .map(([label, value]) => label + ": " + value);
     const enquiryNote = String(data.get("message") || "").trim();
     const messageParts = [];
-    if (enquiryNote) messageParts.push("Enquiry note:\\n" + enquiryNote);
-    if (screeningSummary.length) messageParts.push("Optional business screening:\\n" + screeningSummary.join("\\n"));
+    if (enquiryNote) messageParts.push("Enquiry note:\n" + enquiryNote);
+    if (screeningSummary.length) messageParts.push("Optional business screening:\n" + screeningSummary.join("\n"));
     const payload = {
       full_name: String(data.get("full_name") || "").trim(),
       client_type: String(data.get("client_type") || "business"),
@@ -75,7 +75,7 @@ if (enquiryForm) {
       phone: String(data.get("phone") || "").trim(),
       country: String(data.get("country") || "Kenya").trim(),
       service_interest: String(data.get("service_interest") || "").trim(),
-      message: messageParts.join("\\n\\n") || null,
+      message: messageParts.join("\n\n") || null,
       consent: data.get("consent") === "on"
     };
     const submit = enquiryForm.querySelector('button[type="submit"]');
