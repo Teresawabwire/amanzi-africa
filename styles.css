@@ -58,3 +58,13 @@
 .service-card-compact.service-card-feature{grid-column:auto;background:#fff}
 @media(max-width:950px){.service-grid-compact{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.service-grid-compact{grid-template-columns:1fr}.service-card-compact summary{min-height:0;padding:20px}.service-card-compact .service-detail{padding:16px 20px 20px}}
+
+
+/* Product pathway illustrations: restrained line-art in Amanzi forest and gold. */
+.service-card-compact summary{position:relative;padding-right:88px}
+.service-illustration{position:absolute;top:19px;right:18px;width:62px;height:48px;display:flex;align-items:center;justify-content:center;color:var(--leaf);pointer-events:none}
+.service-illustration svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.service-illustration svg circle:nth-of-type(2n),.service-illustration svg rect:nth-of-type(2n){stroke:var(--gold)}
+.service-illustration-fundraising{width:76px;right:13px}
+.service-card-compact[open] .service-illustration{opacity:.65}
+@media(max-width:460px){.service-card-compact summary{padding-right:82px}.service-illustration{right:13px;width:58px}.service-illustration-fundraising{width:68px}}
