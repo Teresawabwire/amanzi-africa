@@ -100,7 +100,7 @@ create or replace function public.admin_list_internal_assessments(
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $admin$
 declare result jsonb;
 begin
  if auth.uid() is null or not exists (
@@ -115,7 +115,7 @@ begin
    and (p_assessment_type is null or a.assessment_type = p_assessment_type);
  return result;
 end;
-$;
+$admin$;
 
 create or replace function public.admin_get_internal_assessment(p_assessment_id uuid)
 returns jsonb
@@ -137,7 +137,7 @@ begin
  end if;
  return result;
 end;
-$;
+$admin$;
 
 create or replace function public.admin_update_internal_assessment(
  p_assessment_id uuid,
