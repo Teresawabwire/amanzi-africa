@@ -1,8 +1,12 @@
 # Amanzi Africa — Phase 1 free-readiness audit
 
 **Date:** 7 December 2026  
-**Branch:** `amanzi-readiness-phase1`  
+**Branch:** `amanzi-integrated-phase1`  
 **Scope:** Static source review only. No paid resources created, no production database changes, and no production website deployment.
+
+## Integration note
+
+The integrated branch is based on the current `main` branch and retains the existing public enquiry form, client portal, administrator dashboard, private document workflows and Google Drive importer. The new internal reporting workspace is a separate administrator-verified page linked from the existing administrator dashboard.
 
 ## Static checks
 
