@@ -428,11 +428,10 @@ $("internal-report-form")?.addEventListener("submit", async event => {
     score: $("domain-score-" + index).value === "" ? null : Number($("domain-score-" + index).value),
     evidence: $("domain-evidence-" + index).value.trim()
   }));
-  if (domainRows.some(row => row.score === null)) {
-    showMessage("Please score every domain, or leave this report as not assessed until sufficient evidence is available.", "error");
-    return;
-  }
-  const score = domainRows.reduce((sum, row) => sum + (row.score / 5) * row.weight, 0);
+  const fullyAssessed = domainRows.every(row => row.score !== null);
+  const score = fullyAssessed
+    ? domainRows.reduce((sum, row) => sum + (row.score / 5) * row.weight, 0)
+    : null;
   const flags = linesFromField("report-flags").map(description => ({
     description, severity: $("report-risk-band").value, source: "Assessor entry", status: "requires review"
   }));
@@ -456,8 +455,8 @@ $("internal-report-form")?.addEventListener("submit", async event => {
       p_client_id: clientId,
       p_enquiry_id: null,
       p_assessment_type: activeAssessmentType,
-      p_overall_score: Number(score.toFixed(2)),
-      p_overall_rating: ratingForScore(score),
+      p_overall_score: score === null ? null : Number(score.toFixed(2)),
+      p_overall_rating: score === null ? null : ratingForScore(score),
       p_risk_band: $("report-risk-band").value,
       p_risk_flags: flags,
       p_evidence_gaps: gaps,
@@ -467,7 +466,7 @@ $("internal-report-form")?.addEventListener("submit", async event => {
     if (error) throw error;
     event.currentTarget.reset();
     renderAssessmentDomains();
-    showMessage("Internal draft " + reference + " saved. It remains confidential and requires human review.", "success");
+    showMessage("Internal draft " + reference + " saved" + (score === null ? " as not assessed" : " with an indicative " + ratingForScore(score) + " rating") + ". It remains confidential and requires human review.", "success");
     await loadSavedAssessments();
   } catch (error) {
     showMessage("The report was not saved. Confirm the reviewed database migration has been applied and try again. " + (error.message || ""), "error");
