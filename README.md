@@ -1,43 +1,48 @@
-# Amanzi Africa website
+# Amanzi Africa website and client workspace
 
-A responsive, static company website for Amanzi Africa Agritech Limited, designed for GitHub Pages.
+Development work is maintained on **`amanzi-upgrade-2`**. Do not deploy this branch or merge it into `main` until the release checks below are complete and approved.
 
-## Brand direction
-- Deep forest green: `#003820`
-- Leaf green: `#106840`
-- Fresh green: `#189040`
-- Pale sage: `#98C8A8`
-- Light green-grey: `#EAF1EC`
-- Antique gold: `#B8860B`
-- White: `#FFFFFF`
+## Brand and entity
+- Legal entity: Amanzi Africa Agritech Limited
+- Trading brand: Amanzi Africa
+- Brand palette: forest `#003820`, leaf `#106840`, fresh `#189040`, sage `#98C8A8`, mist `#EAF1EC`, antique gold `#B8860B`
+- Typography: DM Sans and Libre Baskerville
+- Tagline: Juhudi Leo, Imara Kesho
 
-The logo is cropped directly from the final end-card of the supplied 15-second Amanzi Africa marketing video. It preserves the exact three-leaf mark, AMANZI AFRICA wordmark, colours and white rectangular lock-up shown in the video. The hero image is a still from the supplied 15-second marketing film. The original film and SME services e-brochure are included in `assets/`.
+## Current site structure
+- `index.html`: public website, expandable service pathways and public enquiry form
+- `script.js`: mobile navigation and Supabase enquiry submission
+- `styles.css`: public site and privacy notice styles
+- `privacy.html`: public privacy notice
+- `portal.html`: administrator workspace
+- `portal.js`: administrator workspace, enquiry triage, client management, engagements, document and payment records, and role-based access
+- `client-portal.html`: dedicated client sign-in and workspace
+- `portal.css`: portal and workspace styling
+- `drive-import.js`: read-only Google Drive folder importer for administrator use
+- `supabase/upgrade-2.0-schema.sql`: schema reference
 
-## Publish with GitHub Pages
-1. Create a GitHub repository named `amanzi-africa` (or `YOUR-USERNAME.github.io` if you want it to be the account's main site).
-2. Upload the contents of this folder to the repository root. Do not upload the enclosing ZIP file as the site.
-3. In the repository, open **Settings → Pages**.
-4. Under **Build and deployment**, choose **Deploy from a branch**, select `main` and `/ (root)`, then Save.
-5. GitHub will provide the public Pages URL after deployment.
+## Supabase
+- Project: `ycerajvpuvhesmoigmms`
+- Private document bucket: `client-documents`
+- Maximum file size: 10 MB
+- Allowed formats: PDF, JPG/JPEG, PNG, WEBP, DOC/DOCX, XLS/XLSX
+- Public enquiries use the `public_enquiries` insert policy. A database trigger creates/reuses a prospective client record and an administrator notification.
+- Client files must remain in private storage and be accessed only through authenticated policies or short-lived signed URLs.
+- Never place a service-role key or other secret in browser code or this repository.
 
-## Before public launch
-- Confirm that the telephone numbers, email and postal address are current.
-- Confirm that the selected marketing-film still is approved for public website use.
-- Add a custom domain later if desired.
-- Consider adding a privacy notice and enquiry form only after deciding how enquiries and personal data will be handled.
+## Service pathways
+Financial Consultation (KES 4,000); Amanzi Capital Access (fee agreed in writing); Amanzi CreditReady (KES 20,000); Amanzi Working Capital Solutions (KES 35,000); Amanzi Business Growth Advisory (KES 50,000); Amanzi Finance Partner (KES 100,000); Amanzi Fundraising (fee agreed in writing). A 3% success fee applies only where expressly agreed in writing for the relevant financing engagement.
 
-## Files
-- `index.html` – website content
-- `styles.css` – responsive styling and brand palette
-- `script.js` – mobile navigation and current year
-- `assets/amanzi-logo.png` – brochure logo crop
-- `assets/hero-poster.jpg` – generated African farmer field image
-- `assets/produce-aggregation.jpg` – African produce aggregation image
-- `assets/fresh-produce-market.jpg` – African produce trading image
-- `assets/food-processing.jpg` – African food processing image
-- `assets/amanzi-brand-film.mp4` – supplied brand film
-- `assets/amanzi-sme-services-brochure.pdf` – supplied service brochure
+## Release checklist — not yet cleared
+1. Test the public enquiry form end-to-end with a controlled test submission and verify enquiry, prospective client and notification records; remove test records safely after verification.
+2. Test administrator login, client invitation, first-time client password setup, client login, document upload, view/download and administrator review using a controlled test account.
+3. Test the Google Drive importer with a non-sensitive sample folder after the Google API key is correctly restricted and supplied by the administrator.
+4. Confirm email invitation delivery and recovery-email delivery in the production Auth configuration.
+5. Enable Supabase leaked-password protection and review the remaining security checks.
+6. Have the privacy notice and consent wording reviewed for the Kenya Data Protection Act and applicable cross-border processing requirements.
+7. Confirm the final approved engagement agreement, schedules, service-specific document checklists and payment workflow. Do not treat draft wording as a signed legal instrument.
+8. Confirm all service fees, including Capital Access and Fundraising, in the engagement scope before publishing any additional fee claims.
+9. Complete mobile, accessibility, browser and operational testing before promoting the development branch.
 
-
-## Imagery direction
-All people shown in the website's image gallery are depicted as African farmers or agribusiness participants, across primary production, aggregation, fresh-produce trading and food processing. These are illustrative AI-generated images, not photographs of actual Amanzi Africa clients or partners.
+## Deployment
+The live website remains on the existing production branch. This development branch is intentionally isolated. Once the release checklist is completed, review the branch diff and approve a controlled release; do not publish unfinished client workflows or expose client documents through public links.
