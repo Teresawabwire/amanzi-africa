@@ -411,7 +411,17 @@ $("saved-report-list")?.addEventListener("click", event => {
   const button = event.target.closest("[data-assessment-id]");
   if (button) openInternalReport(button.dataset.assessmentId);
 });
-$("print-internal-report")?.addEventListener("click", () => window.print());
+$("print-internal-report")?.addEventListener("click", async () => {
+  if (!activeReportRecord?.id) return;
+  const { error } = await client.rpc("admin_record_internal_assessment_export", {
+    p_assessment_id: activeReportRecord.id
+  });
+  if (error) {
+    showMessage("The report export could not be recorded, so printing was paused. " + error.message, "error");
+    return;
+  }
+  window.print();
+});
 
 async function updateInternalReportStatus(nextStatus) {
   if (!activeReportRecord?.id) return;
