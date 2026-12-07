@@ -56,13 +56,35 @@
 
       <div id="dashboard-panel" hidden>
         <p class="portal-welcome">Signed in as <strong id="user-label"></strong></p>
-        <p class="portal-muted">Your administrator account has been verified. Client-facing features will appear here as they are enabled and tested.</p>
-        <div class="portal-feature-list">
-          <div><strong>Engagements</strong><span>Engagement workspace is being prepared.</span></div>
-          <div><strong>Documents</strong><span>Private document access will be enabled after storage permissions are tested.</span></div>
-          <div><strong>Payments</strong><span>Payment schedules and receipts will be added after workflow validation.</span></div>
+        <div class="admin-workspace">
+          <div class="admin-workspace-heading">
+            <div><div class="section-kicker">CONFIDENTIAL • ADMINISTRATOR ONLY</div><h3>Assessment & intelligence workspace</h3><p class="portal-muted">Prepare the two internal reports separately. Drafts remain internal and require human review.</p></div>
+            <button id="sign-out" class="button button-outline" type="button">Sign out</button>
+          </div>
+          <div class="report-tabs" role="group" aria-label="Choose report type">
+            <button type="button" class="report-tab active" data-report-type="business_intelligence">Business Intelligence</button>
+            <button type="button" class="report-tab" data-report-type="debt_transaction_risk">Debt & Transaction Risk</button>
+          </div>
+          <form id="internal-report-form">
+            <label for="report-client">Client / business</label>
+            <select id="report-client" required><option value="">Loading client records…</option></select>
+            <div id="report-type-description" class="report-guidance"></div>
+            <div id="report-domains" class="report-domains"></div>
+            <div class="report-extra-grid">
+              <div><label for="report-flags">Risk flags (one per line)</label><textarea id="report-flags" rows="4" placeholder="Describe a concern and its evidence source."></textarea></div>
+              <div><label for="report-gaps">Evidence gaps (one per line)</label><textarea id="report-gaps" rows="4" placeholder="List missing or unverified evidence."></textarea></div>
+              <div><label for="report-recommendations">Recommendations (one per line)</label><textarea id="report-recommendations" rows="4" placeholder="List mitigants, conditions or next steps."></textarea></div>
+            </div>
+            <label for="report-summary">Executive summary / analyst observations</label>
+            <textarea id="report-summary" rows="5" placeholder="Separate verified facts, management representations, analysis and open questions."></textarea>
+            <div class="report-actions"><button class="button button-gold" type="submit" id="save-report">Save internal draft</button><span class="portal-muted">Scoring is an internal triage aid, not a credit decision.</span></div>
+          </form>
+          <section class="saved-reports" aria-labelledby="saved-reports-title">
+            <div class="section-kicker">REPORT REGISTER</div><h4 id="saved-reports-title">Recent internal assessments</h4>
+            <div id="saved-report-list" class="saved-report-list"><p class="portal-muted">Reports will appear here after the secure database functions are enabled.</p></div>
+          </section>
+          <p class="report-confidentiality">Confidential working papers. Do not share externally without a separate authorised review and a sanitised extract.</p>
         </div>
-        <button id="sign-out" class="button button-outline portal-submit" type="button">Sign out</button>
       </div>
 
       <div id="portal-message" class="portal-message" role="status" aria-live="polite" hidden></div>
