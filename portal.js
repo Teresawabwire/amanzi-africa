@@ -669,7 +669,7 @@ function renderDocuments() {
         <div class="aa-form-grid">
           <div class="aa-field full"><label for="aa-document-client">Client *</label><select id="aa-document-client" required><option value="">Select a client</option>${options}</select></div>
           <div class="aa-field"><label for="aa-document-type">Document category</label><select id="aa-document-type"><option value="company_kyc">Company KYC</option><option value="individual_kyc">Individual KYC</option><option value="financial">Financial information</option><option value="transaction">Transaction / contract</option><option value="other">Other</option></select></div>
-          <div class="aa-field"><label for="aa-document-file">Choose file *</label><input id="aa-document-file" type="file" required accept=".pdf,.jpg,.jpeg,.png,.xlsx,.xls,.doc,.docx"></div>
+          <div class="aa-field"><label for="aa-document-file">Choose file *</label><input id="aa-document-file" type="file" required accept=".pdf,.jpg,.jpeg,.png,.webp,.xlsx,.xls,.doc,.docx"></div>
         </div>
         <div class="aa-actions"><button class="aa-btn primary" type="submit" ${workspaceData.clients.length ? "" : "disabled"}>Upload privately</button></div>
       </form>
@@ -1391,8 +1391,9 @@ function attachSectionEvents() {
         showMessage("Select a client and a file before uploading.", "error");
         return;
       }
-      if (file.size > 10 * 1024 * 1024) {
-        showMessage("The file exceeds the 10 MB storage limit.", "error");
+      const validationError = validateDocumentFile(file);
+      if (validationError) {
+        showMessage(validationError, "error");
         return;
       }
       const allowedTypes = [
