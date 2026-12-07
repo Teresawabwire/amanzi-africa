@@ -2,7 +2,7 @@
 
 **Date:** 7 December 2026  
 **Branch:** `amanzi-integrated-phase1`  
-**Scope:** Static source review only. No paid resources created, no production database changes, and no production website deployment.
+**Scope:** Static source review and branch-integration checks only. No paid resources created, no production database changes, and no production website deployment.
 
 ## Integration note
 
@@ -23,7 +23,7 @@ The integrated branch is based on the current `main` branch and retains the exis
 - [x] Finalised report status is not editable through update workflow
 - [x] Portal identifies the workspace as administrator-only
 
-Result: **12/12 checks passed.**
+Result: **15/15 integration checks passed** after reconciliation with the current live branch.
 
 ## Correction made
 
