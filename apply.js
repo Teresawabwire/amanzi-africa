@@ -121,6 +121,16 @@ if (form) {
         "Thank you. Your enquiry has been received by Amanzi Africa. We will review the information and contact you using the details provided.",
         "success"
       );
+      const bookingPrompt = document.createElement("p");
+      bookingPrompt.style.margin = "10px 0 0";
+      bookingPrompt.append(document.createTextNode("Prefer to speak with us sooner? "));
+      const bookingLink = document.createElement("a");
+      bookingLink.href = "https://calendly.com/teresanyangi-wabwire/amanzi-africa-complimentary-introduction";
+      bookingLink.target = "_blank";
+      bookingLink.rel = "noopener";
+      bookingLink.textContent = "Book a complimentary 15-minute introduction";
+      bookingPrompt.append(bookingLink);
+      messageBox.append(bookingPrompt);
     } catch (error) {
       console.error("Amanzi Africa enquiry submission failed:", error);
       showEnquiryMessage(
