@@ -860,14 +860,30 @@ function printInvoice(invoiceId) {
   const { invoice, engagement, clientRecord } = details;
   const recipient = clientRecord?.organisation_name || clientRecord?.client_name || "Client";
   const html = `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHTML(invoice.invoice_number)}</title><style>
-    @page{size:A4 portrait;margin:16mm}*{box-sizing:border-box}body{font:12px Arial,sans-serif;color:#183b2a;margin:0 auto;max-width:178mm;line-height:1.5}header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #003820;padding-bottom:16px}h1{color:#003820;font-size:23px;margin:0}small{color:#66756b}.gold{color:#9a7100}.meta{margin:24px 0;display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{background:#f3f7f3;padding:14px;margin-top:24px}table{width:100%;border-collapse:collapse;margin:22px 0}th,td{padding:10px 8px;border-bottom:1px solid #dce5dd;text-align:left}th{background:#eef3ee}.amounts{margin:18px 0 18px auto;width:58%;max-width:330px}.amounts div{display:flex;justify-content:space-between;gap:12px;padding:5px 0}.total{border-top:1px solid #b9c9bd;margin-top:5px;padding-top:9px;font-size:17px;font-weight:bold;color:#003820}.vat-note{font-size:11px;color:#53675a}.foot{margin-top:34px;border-top:1px solid #dce5dd;padding-top:12px;color:#66756b;font-size:10px}@media print{body{width:auto;max-width:none;margin:0}button{display:none}}</style></head><body>
-    <header><div><h1>AMANZI AFRICA</h1><small class="gold">Juhudi Leo, Imara Kesho</small></div><div style="text-align:right"><h1>INVOICE</h1><strong>${escapeHTML(invoice.invoice_number)}</strong></div></header>
+    @page{size:A4 portrait;margin:12mm 16mm 15mm}*{box-sizing:border-box}
+    body{font:12px Arial,sans-serif;color:#183b2a;margin:0 auto;max-width:178mm;line-height:1.55;position:relative}
+    .letterhead-band{height:27mm;margin:-12mm -16mm 10mm;background:linear-gradient(112deg,#003820 0%,#106840 57%,#98c8a8 100%);clip-path:polygon(0 0,100% 0,100% 42%,58% 78%,0 100%)}
+    .page-watermark{position:fixed;z-index:-1;inset:34% 10% 24%;background:url('/assets/amanzi-logo.png') center/72% auto no-repeat;opacity:.055;pointer-events:none}
+    header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #b9cdbf;padding:0 0 13px;margin-bottom:22px;position:relative}
+    header img{width:46mm;height:20mm;object-fit:contain;object-position:left center}
+    h1{color:#003820;font:700 22px Georgia,serif;margin:0}small{color:#66756b}.gold{color:#9a7100}
+    .meta{margin:22px 0;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .panel{background:#f3f7f3;border-left:3px solid #b8860b;padding:14px;margin-top:24px}
+    table{width:100%;border-collapse:collapse;margin:22px 0}th,td{padding:10px 8px;border-bottom:1px solid #dce5dd;text-align:left}th{background:#eaf1ec;color:#003820}
+    .amounts{margin:18px 0 18px auto;width:58%;max-width:330px}.amounts div{display:flex;justify-content:space-between;gap:12px;padding:5px 0}
+    .total{border-top:1px solid #b9c9bd;margin-top:5px;padding-top:9px;font-size:17px;font-weight:bold;color:#003820}
+    .vat-note{font-size:11px;color:#53675a}
+    .foot{margin-top:34px;border-top:1px solid #b9cdbf;padding-top:10px;color:#66756b;font-size:10px;display:flex;justify-content:space-between;gap:12px}
+    .foot strong{color:#003820}.foot .tagline{font:italic 12px Georgia,serif;color:#9a7100}
+    @media print{body{width:auto;max-width:none;margin:0}button{display:none}}
+    </style></head><body><div class="letterhead-band"></div><div class="page-watermark"></div>
+    <header><img src="/assets/amanzi-logo.png" alt="Amanzi Africa logo"><div style="text-align:right"><h1>INVOICE</h1><strong>${escapeHTML(invoice.invoice_number)}</strong></div></header>
     <div class="meta"><div><strong>Bill to</strong><br>${escapeHTML(recipient)}<br>${escapeHTML(clientRecord?.email || "")}<br>${escapeHTML(clientRecord?.phone || "")}</div><div><strong>Invoice date:</strong> ${dateLabel(invoice.issue_date)}<br><strong>Due date:</strong> ${dateLabel(invoice.due_date)}<br><strong>Engagement:</strong> ${escapeHTML(engagement?.agreement_reference || "—")}</div></div>
     <table><thead><tr><th>Description</th><th>Reference</th><th>Amount (excl. VAT)</th></tr></thead><tbody><tr><td>Professional services — instalment ${escapeHTML(workspaceData.payments.find(item=>item.id===invoice.payment_schedule_id)?.installment_number || "")}</td><td>${escapeHTML(engagement?.agreement_reference || "—")}</td><td>${money(invoice.amount,invoice.currency)}</td></tr></tbody></table>
     <div class="amounts"><div><span>Subtotal (exclusive of VAT)</span><strong>${money(invoice.amount,invoice.currency)}</strong></div><div><span>VAT</span><span>Where applicable, charged separately</span></div><div class="total"><span>Total before applicable VAT</span><strong>${money(invoice.amount,invoice.currency)}</strong></div></div>
     <p class="vat-note">All Amanzi Africa prices and fees are quoted exclusive of VAT. VAT will be charged separately where applicable.</p>
     <div class="panel"><strong>Payment instructions</strong><br><strong>Option 1 — M-PESA</strong><br>Send payment to M-PESA number: <strong>0119691616</strong><br><br><strong>Option 2 — Stanbic Bank Kenya</strong><br>Account name: <strong>Teresa Gaudensia Abongo</strong><br>Account number: <strong>0100018730876</strong><br><br>Please quote invoice number ${escapeHTML(invoice.invoice_number)} as your payment reference and email your payment confirmation to amanziafrica@outlook.com.</div>
-    <div class="foot">Amanzi Africa · amanziafrica@outlook.com<br>This invoice was generated from the Amanzi Africa client engagement register.</div>
+    <div class="foot"><div><strong>Amanzi Africa</strong><br>P. O. Box 1600 00232, Ruiru, Kenya<br>amanziafrica@outlook.com · amanzi-africa.vercel.app</div><div style="text-align:right"><span class="tagline">Juhudi Leo, Imara Kesho</span><br>This invoice was generated from the Amanzi Africa client engagement register.</div></div>
     <script>window.onload=()=>window.print()<\/script></body></html>`;
   const popup = window.open("", "_blank");
   if (!popup) { showMessage("Your browser blocked the invoice window. Allow pop-ups for this site and try again.", "error"); return; }
