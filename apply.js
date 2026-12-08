@@ -109,9 +109,9 @@ if (form) {
           landing_page: window.location.pathname,
           referrer: (() => { try { return document.referrer ? new URL(document.referrer).hostname : "direct"; } catch (_) { return "referral"; } })()
         };
-        const attribution = Object.entries(tracking).filter(([, value]) => value).map(([key, value]) => key + "=" + String(value).replace(/[\\r\\n]/g, " ").slice(0, 120)).join("; ");
+        const attribution = Object.entries(tracking).filter(([, value]) => value).map(([key, value]) => key + "=" + String(value).replace(/[\r\n]/g, " ").slice(0, 120)).join("; ");
         const trackingNote = attribution ? "[Campaign attribution] " + attribution : "";
-        return [visitorMessage, trackingNote].filter(Boolean).join("\\n\\n").slice(0, 3000) || null;
+        return [visitorMessage, trackingNote].filter(Boolean).join("\n\n").slice(0, 3000) || null;
       })(),
       consent: true
     };
