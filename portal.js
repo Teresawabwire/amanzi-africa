@@ -139,6 +139,7 @@ let workspaceData = {
   clients: [],
   engagements: [],
   payments: [],
+  invoices: [],
   documents: [],
   services: [],
   enquiries: [],
@@ -454,13 +455,14 @@ async function loadWorkspaceData() {
     client.from("clients").select("id,user_id,client_name,organisation_name,email,phone,country,registration_number,client_status,portal_invited_at,created_at").order("created_at", { ascending: false }),
     client.from("engagements").select("id,client_id,agreement_reference,agreement_status,total_service_fee,currency,signed_at,created_at"),
     client.from("payment_schedule").select("id,engagement_id,installment_number,amount,due_date,payment_status,paid_at"),
+    client.from("invoices").select("id,invoice_number,payment_schedule_id,engagement_id,client_id,amount,currency,issue_date,due_date,invoice_status,created_at").order("created_at", { ascending: false }),
     client.from("client_documents").select("id,client_id,engagement_id,document_name,storage_path,document_type,uploaded_at").order("uploaded_at", { ascending: false }),
     client.from("services").select("id,service_name,description,standard_fee,currency,active").order("service_name"),
     client.from("public_enquiries").select("id,client_id,full_name,client_type,organisation_name,email,phone,country,service_interest,message,status,created_at").order("created_at", { ascending: false }),
     client.from("admin_notifications").select("id,event_type,title,message,enquiry_id,client_id,is_read,created_at").order("created_at", { ascending: false }).limit(30)
   ]);
 
-  const names = ["clients", "engagements", "payments", "documents", "services", "enquiries", "notifications"];
+  const names = ["clients", "engagements", "payments", "invoices", "documents", "services", "enquiries", "notifications"];
   for (let index = 0; index < results.length; index += 1) {
     const { data, error } = results[index];
     if (error) {
@@ -809,9 +811,14 @@ function documentTable(documents, page = 0) {
 function renderPayments() {
   const engagementMap = new Map(workspaceData.engagements.map(item => [item.id, item]));
   const clientMap = new Map(workspaceData.clients.map(item => [item.id, item.client_name]));
+  const invoiceMap = new Map(workspaceData.invoices.map(item => [item.payment_schedule_id, item]));
   const rows = workspaceData.payments.map(item => {
     const engagement = engagementMap.get(item.engagement_id);
+    const invoice = invoiceMap.get(item.id);
     const selected = status => item.payment_status === status ? "selected" : "";
+    const invoiceAction = invoice
+      ? `<span class="aa-status">${escapeHTML(invoice.invoice_number)}</span> <button type="button" class="aa-btn" data-print-invoice="${escapeHTML(invoice.id)}">Print</button> <button type="button" class="aa-btn" data-email-invoice="${escapeHTML(invoice.id)}">Prepare email</button>`
+      : item.payment_status === "waived" ? "—" : `<button type="button" class="aa-btn primary" data-create-invoice="${escapeHTML(item.id)}">Generate invoice</button>`;
     return `<tr><td>${escapeHTML(clientMap.get(engagement?.client_id) || "Unmatched client")}</td>
       <td>${escapeHTML(item.installment_number)}</td><td>${money(item.amount, engagement?.currency || "KES")}</td>
       <td>${dateLabel(item.due_date)}</td>
@@ -820,19 +827,60 @@ function renderPayments() {
         <option value="paid" ${selected("paid")}>Paid</option>
         <option value="overdue" ${selected("overdue")}>Overdue</option>
         <option value="waived" ${selected("waived")}>Waived</option>
-      </select></td><td>${dateLabel(item.paid_at)}</td></tr>`;
+      </select></td><td>${dateLabel(item.paid_at)}</td><td>${invoiceAction}</td></tr>`;
   }).join("");
 
   return `
-    <h4 class="aa-section-title">Payment schedule (${workspaceData.payments.length})</h4>
+    <h4 class="aa-section-title">Payment schedule & invoicing (${workspaceData.payments.length})</h4>
     <div class="aa-panel">
       ${workspaceData.payments.length ? `<div class="aa-table-wrap"><table class="aa-table">
-        <thead><tr><th>Client</th><th>Instalment</th><th>Amount</th><th>Due date</th><th>Status</th><th>Paid date</th></tr></thead>
+        <thead><tr><th>Client</th><th>Instalment</th><th>Amount</th><th>Due date</th><th>Payment status</th><th>Paid date</th><th>Invoice</th></tr></thead>
         <tbody>${rows}</tbody>
       </table></div>` : '<div class="aa-empty">No payment instalments have been recorded yet. Create an engagement with a service fee to generate its schedule.</div>'}
     </div>
-    <p class="aa-note">Payment status changes are recorded against the selected instalment. Mark an instalment as paid only after confirming receipt. This register is not connected to a bank or payment gateway.</p>
+    <div class="aa-panel">
+      <h4>Invoices issued (${workspaceData.invoices.length})</h4>
+      ${workspaceData.invoices.length ? `<div class="aa-table-wrap"><table class="aa-table"><thead><tr><th>Invoice</th><th>Client</th><th>Amount</th><th>Issued</th><th>Due</th><th>Status</th><th>Actions</th></tr></thead><tbody>${workspaceData.invoices.map(invoice => `<tr><td>${escapeHTML(invoice.invoice_number)}</td><td>${escapeHTML(clientMap.get(invoice.client_id) || "Client")}</td><td>${money(invoice.amount, invoice.currency)}</td><td>${dateLabel(invoice.issue_date)}</td><td>${dateLabel(invoice.due_date)}</td><td><span class="aa-status">${escapeHTML(invoice.invoice_status)}</span></td><td><button type="button" class="aa-btn" data-print-invoice="${escapeHTML(invoice.id)}">Print</button> <button type="button" class="aa-btn" data-email-invoice="${escapeHTML(invoice.id)}">Prepare email</button></td></tr>`).join("")}</tbody></table></div>` : '<p class="aa-note">No invoices have been issued yet.</p>'}
+    </div>
+    <p class="aa-note">Generate one invoice per scheduled instalment. Print opens a print-ready invoice that can be saved as PDF. Prepare email opens a draft in your email application; automatic sending and PDF attachment will be enabled after the business email sender is configured. Payment status must only be updated after confirming receipt.</p>
   `;
+}
+
+function invoiceDetails(invoiceId) {
+  const invoice = workspaceData.invoices.find(item => item.id === invoiceId);
+  if (!invoice) return null;
+  const engagement = workspaceData.engagements.find(item => item.id === invoice.engagement_id);
+  const clientRecord = workspaceData.clients.find(item => item.id === invoice.client_id);
+  return { invoice, engagement, clientRecord };
+}
+
+function printInvoice(invoiceId) {
+  const details = invoiceDetails(invoiceId);
+  if (!details) { showMessage("Invoice details could not be found. Refresh the page and try again.", "error"); return; }
+  const { invoice, engagement, clientRecord } = details;
+  const recipient = clientRecord?.organisation_name || clientRecord?.client_name || "Client";
+  const html = `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHTML(invoice.invoice_number)}</title><style>
+    body{font:14px Arial,sans-serif;color:#183b2a;margin:42px;line-height:1.5}header{display:flex;justify-content:space-between;border-bottom:3px solid #003820;padding-bottom:18px}h1{color:#003820;font-size:26px;margin:0}h2{font-size:18px;color:#003820}small{color:#66756b}.gold{color:#9a7100}.meta{margin:28px 0;display:flex;justify-content:space-between;gap:30px}.panel{background:#f3f7f3;padding:16px}table{width:100%;border-collapse:collapse;margin:28px 0}th,td{padding:12px;border-bottom:1px solid #dce5dd;text-align:left}th{background:#eef3ee}.total{text-align:right;font-size:20px;font-weight:bold;color:#003820}.foot{margin-top:50px;border-top:1px solid #dce5dd;padding-top:14px;color:#66756b;font-size:12px}@media print{button{display:none}body{margin:20mm}}</style></head><body>
+    <header><div><h1>AMANZI AFRICA</h1><small class="gold">Juhudi Leo, Imara Kesho</small></div><div style="text-align:right"><h1>INVOICE</h1><strong>${escapeHTML(invoice.invoice_number)}</strong></div></header>
+    <div class="meta"><div><strong>Bill to</strong><br>${escapeHTML(recipient)}<br>${escapeHTML(clientRecord?.email || "")}<br>${escapeHTML(clientRecord?.phone || "")}</div><div><strong>Invoice date:</strong> ${dateLabel(invoice.issue_date)}<br><strong>Due date:</strong> ${dateLabel(invoice.due_date)}<br><strong>Engagement:</strong> ${escapeHTML(engagement?.agreement_reference || "—")}</div></div>
+    <table><thead><tr><th>Description</th><th>Reference</th><th>Amount</th></tr></thead><tbody><tr><td>Professional services — instalment ${escapeHTML(workspaceData.payments.find(item=>item.id===invoice.payment_schedule_id)?.installment_number || "")}</td><td>${escapeHTML(engagement?.agreement_reference || "—")}</td><td>${money(invoice.amount,invoice.currency)}</td></tr></tbody></table>
+    <div class="total">Total due: ${money(invoice.amount,invoice.currency)}</div>
+    <div class="panel"><strong>Payment instructions</strong><br>Payment details will be provided by Amanzi Africa. Please quote invoice number ${escapeHTML(invoice.invoice_number)} when making payment.</div>
+    <div class="foot">Amanzi Africa · amanziafrica@outlook.com<br>This invoice was generated from the Amanzi Africa client engagement register.</div>
+    <script>window.onload=()=>window.print()<\/script></body></html>`;
+  const popup = window.open("", "_blank", "noopener,noreferrer");
+  if (!popup) { showMessage("Your browser blocked the invoice window. Allow pop-ups for this site and try again.", "error"); return; }
+  popup.document.open(); popup.document.write(html); popup.document.close();
+}
+
+function prepareInvoiceEmail(invoiceId) {
+  const details = invoiceDetails(invoiceId);
+  if (!details) { showMessage("Invoice details could not be found.", "error"); return; }
+  const { invoice, engagement, clientRecord } = details;
+  if (!clientRecord?.email) { showMessage("This client record has no email address. Add the email before preparing the invoice.", "error"); return; }
+  const subject = encodeURIComponent(`Amanzi Africa invoice ${invoice.invoice_number}`);
+  const body = encodeURIComponent(`Dear ${clientRecord.client_name || "Client"},\n\nPlease find the details of your Amanzi Africa invoice below.\n\nInvoice: ${invoice.invoice_number}\nEngagement: ${engagement?.agreement_reference || "—"}\nAmount due: ${money(invoice.amount, invoice.currency)}\nDue date: ${invoice.due_date || "As agreed"}\n\nPlease quote the invoice number when making payment. The print-ready invoice can be saved as a PDF and attached to this email.\n\nKind regards,\nAmanzi Africa\namanziafrica@outlook.com`);
+  window.location.href = `mailto:${encodeURIComponent(clientRecord.email)}?subject=${subject}&body=${body}`;
 }
 
 function renderServices() {
@@ -1258,6 +1306,30 @@ function attachSectionEvents() {
       renderSection("engagements");
     });
   }
+
+  document.querySelectorAll("[data-create-invoice]").forEach(button => {
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      button.textContent = "Generating…";
+      const { data, error } = await client.rpc("admin_create_invoice", { p_payment_schedule_id: button.dataset.createInvoice });
+      if (error) {
+        button.disabled = false;
+        button.textContent = "Generate invoice";
+        showMessage("Invoice could not be generated: " + error.message, "error");
+        return;
+      }
+      showMessage(`Invoice ${data?.invoice_number || ""} generated successfully.`, "success");
+      await loadWorkspaceData();
+      renderSection("payments");
+    });
+  });
+
+  document.querySelectorAll("[data-print-invoice]").forEach(button => {
+    button.addEventListener("click", () => printInvoice(button.dataset.printInvoice));
+  });
+  document.querySelectorAll("[data-email-invoice]").forEach(button => {
+    button.addEventListener("click", () => prepareInvoiceEmail(button.dataset.emailInvoice));
+  });
 
   document.querySelectorAll("[data-payment-status]").forEach(select => {
     select.addEventListener("change", async () => {
