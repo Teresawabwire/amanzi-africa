@@ -434,6 +434,13 @@ async function verifyAdministrator(user) {
     return false;
   }
 
+  if (clientRecord.client_status === "inactive") {
+    await client.auth.signOut();
+    showLogin();
+    showMessage("This client portal account is currently inactive. Please contact Amanzi Africa for assistance.", "error");
+    return false;
+  }
+
   await clientWorkspaceShell(user, clientRecord);
   showMessage("Client access verified. Your private portal is ready.", "success");
   return true;
