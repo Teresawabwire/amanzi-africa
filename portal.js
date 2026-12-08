@@ -868,7 +868,7 @@ function printInvoice(invoiceId) {
     <div class="panel"><strong>Payment instructions</strong><br>Payment details will be provided by Amanzi Africa. Please quote invoice number ${escapeHTML(invoice.invoice_number)} when making payment.</div>
     <div class="foot">Amanzi Africa · amanziafrica@outlook.com<br>This invoice was generated from the Amanzi Africa client engagement register.</div>
     <script>window.onload=()=>window.print()<\/script></body></html>`;
-  const popup = window.open("", "_blank", "noopener,noreferrer");
+  const popup = window.open("", "_blank");
   if (!popup) { showMessage("Your browser blocked the invoice window. Allow pop-ups for this site and try again.", "error"); return; }
   popup.document.open(); popup.document.write(html); popup.document.close();
 }
