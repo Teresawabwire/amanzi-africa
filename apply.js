@@ -100,14 +100,15 @@ if (form) {
       message: (() => {
         const visitorMessage = String(values.message || "").trim();
         const params = new URLSearchParams(window.location.search);
+        const storedTracking = (() => { try { return JSON.parse(sessionStorage.getItem("amanzi_campaign_tracking") || "{}"); } catch (_) { return {}; } })();
         const tracking = {
-          pathway: params.get("pathway") || "",
-          utm_source: params.get("utm_source") || "",
-          utm_medium: params.get("utm_medium") || "",
-          utm_campaign: params.get("utm_campaign") || "",
-          utm_content: params.get("utm_content") || "",
-          landing_page: window.location.pathname,
-          referrer: (() => { try { return document.referrer ? new URL(document.referrer).hostname : "direct"; } catch (_) { return "referral"; } })()
+          pathway: params.get("pathway") || storedTracking.pathway || "",
+          utm_source: params.get("utm_source") || storedTracking.utm_source || "",
+          utm_medium: params.get("utm_medium") || storedTracking.utm_medium || "",
+          utm_campaign: params.get("utm_campaign") || storedTracking.utm_campaign || "",
+          utm_content: params.get("utm_content") || storedTracking.utm_content || "",
+          landing_page: storedTracking.landing_page || window.location.pathname,
+          referrer: storedTracking.referrer || (() => { try { return document.referrer ? new URL(document.referrer).hostname : "direct"; } catch (_) { return "referral"; } })()
         };
         const attribution = Object.entries(tracking).filter(([, value]) => value).map(([key, value]) => key + "=" + String(value).replace(/[\r\n]/g, " ").slice(0, 120)).join("; ");
         const trackingNote = attribution ? "[Campaign attribution] " + attribution : "";
