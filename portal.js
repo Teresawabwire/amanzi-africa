@@ -865,7 +865,7 @@ function printInvoice(invoiceId) {
     .letterhead-band{height:27mm;margin:-12mm -16mm 10mm;background:linear-gradient(112deg,#003820 0%,#106840 57%,#98c8a8 100%);clip-path:polygon(0 0,100% 0,100% 42%,58% 78%,0 100%)}
     .page-watermark{position:fixed;z-index:-1;inset:34% 10% 24%;background:url('/assets/amanzi-logo.png') center/72% auto no-repeat;opacity:.055;pointer-events:none}
     header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #b9cdbf;padding:0 0 13px;margin-bottom:22px;position:relative}
-    header img{width:46mm;height:20mm;object-fit:contain;object-position:left center}
+    header img{width:46mm;height:20mm;object-fit:contain;object-position:right center}
     h1{color:#003820;font:700 22px Georgia,serif;margin:0}small{color:#66756b}.gold{color:#9a7100}
     .meta{margin:22px 0;display:grid;grid-template-columns:1fr 1fr;gap:18px}
     .panel{background:#f3f7f3;border-left:3px solid #b8860b;padding:14px;margin-top:24px}
@@ -877,7 +877,7 @@ function printInvoice(invoiceId) {
     .foot strong{color:#003820}.foot .tagline{font:italic 12px Georgia,serif;color:#9a7100}
     @media print{body{width:auto;max-width:none;margin:0}button{display:none}}
     </style></head><body><div class="letterhead-band"></div><div class="page-watermark"></div>
-    <header><img src="/assets/amanzi-logo.png" alt="Amanzi Africa logo"><div style="text-align:right"><h1>INVOICE</h1><strong>${escapeHTML(invoice.invoice_number)}</strong></div></header>
+    <header><div><h1>INVOICE</h1><strong>${escapeHTML(invoice.invoice_number)}</strong></div><img src="/assets/amanzi-logo.png" alt="Amanzi Africa logo"></header>
     <div class="meta"><div><strong>Bill to</strong><br>${escapeHTML(recipient)}<br>${escapeHTML(clientRecord?.email || "")}<br>${escapeHTML(clientRecord?.phone || "")}</div><div><strong>Invoice date:</strong> ${dateLabel(invoice.issue_date)}<br><strong>Due date:</strong> ${dateLabel(invoice.due_date)}<br><strong>Engagement:</strong> ${escapeHTML(engagement?.agreement_reference || "—")}</div></div>
     <table><thead><tr><th>Description</th><th>Reference</th><th>Amount (excl. VAT)</th></tr></thead><tbody><tr><td>Professional services — instalment ${escapeHTML(workspaceData.payments.find(item=>item.id===invoice.payment_schedule_id)?.installment_number || "")}</td><td>${escapeHTML(engagement?.agreement_reference || "—")}</td><td>${money(invoice.amount,invoice.currency)}</td></tr></tbody></table>
     <div class="amounts"><div><span>Subtotal (exclusive of VAT)</span><strong>${money(invoice.amount,invoice.currency)}</strong></div><div><span>VAT</span><span>Where applicable, charged separately</span></div><div class="total"><span>Total before applicable VAT</span><strong>${money(invoice.amount,invoice.currency)}</strong></div></div>
