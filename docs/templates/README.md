@@ -16,6 +16,6 @@ These are editable HTML source templates for internal preparation. They are not 
 4. Print/export to A4 portrait PDF and inspect every page before issue.
 5. Store the issued document in the appropriate access-controlled record.
 
-The templates use the approved logo at `../../assets/amanzi-logo.png`, forest-green/gold styling, a subtle logo watermark and the official footer. The five-page Capital Partner Brief remains the visual master; compare the final rendered template against that reference before issuing it.
+The templates use the approved market-architect identity — “From fragmented activity to investable opportunity” — alongside the “Juhudi Leo, Imara Kesho” brand tagline. The templates use the approved logo at `../../assets/amanzi-logo.png`, forest-green/gold styling, a subtle logo watermark and the official footer. The five-page Capital Partner Brief remains the visual master; compare the final rendered template against that reference before issuing it.
 
 **Tax control:** Prices and fees are exclusive of VAT; VAT is shown separately where applicable. A print-ready invoice or receipt is not an eTIMS tax invoice. Receipts are issued only after payment is verified.
