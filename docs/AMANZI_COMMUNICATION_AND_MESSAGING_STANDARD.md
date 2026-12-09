@@ -3,7 +3,18 @@
 **Status:** Approved campaign operating standard  
 **Brand:** Amanzi Africa Agritech  
 **Tagline:** Juhudi Leo, Imara Kesho  
-**Primary campaign promise:** From Business Potential to Bankable Growth.
+**Master institutional identity:** From fragmented activity to investable opportunity.  
+**Market role:** Amanzi Africa is an agribusiness market architect, connecting enterprise activity with capital through structured, decision-ready evidence.  
+**Primary SME campaign promise:** From Business Potential to Bankable Growth.
+
+## 1.1 Master positioning
+Amanzi Africa architects the connections between agribusiness enterprises and capital. We transform fragmented business information, transactions and market relationships into structured evidence that helps enterprises become finance-ready and enables capital providers to make more informed financing and investment decisions.
+
+Use “market architect” to describe Amanzi’s role in organising information, transactions, relationships and capital pathways. Explain the phrase in plain language whenever it first appears. Do not imply that all data infrastructure, risk tools, partnerships or investment pathways are already operational.
+
+**Core line:** From fragmented activity to investable opportunity.
+
+**Supporting explanation:** We help agribusiness SMEs organise their business and transaction evidence, while helping banks, DFIs, investors and other capital providers assess potential opportunities with greater clarity.
 
 ## 1. Communication objective
 Every communication should build recognition, affinity, trust, perceived capability and confidence, then make the next appropriate action clear. Use ethical behavioural insight: relevance, clarity, evidence, reduced uncertainty, reciprocity and low-friction next steps. Do not use deceptive subliminal techniques, manufactured urgency, false scarcity or emotional pressure.
@@ -26,11 +37,11 @@ Every communication should build recognition, affinity, trust, perceived capabil
 Use these words naturally. Pair strong claims with evidence, defined processes or clear limitations.
 
 ## 4. Audience-specific messaging
-### Established businesses
-Recognise the pressure behind orders, stock, customer payment cycles, expansion and working-capital decisions. Emphasise financial clarity, credit readiness, cash-flow discipline and informed next steps. Do not imply funding approval.
+### Agribusiness and SME decision-makers
+Lead with the reality of their business: orders, buyers, suppliers, production cycles, stock, cash flow and growth opportunities. Reinforce that their commercial activity deserves to be understood on its merits. Show how Amanzi helps organise records, clarify financing needs, strengthen readiness and identify appropriate next steps. Do not suggest that the business is automatically eligible for finance or imply funding approval.
 
-### Capital partners
-Emphasise transaction evidence, origination, aggregation, cash-flow visibility, risk intelligence and mandate fit. Be transparent about what is operational today versus being developed. Do not imply a live pipeline, partnership, guarantee or instrument unless verified.
+### DFI, investor and other capital-provider decision-makers
+Emphasise market architecture, evidence quality, transaction visibility, origination, aggregation, cash-flow understanding, risk intelligence and mandate fit. Explain how fragmented activity can be organised into opportunities that are easier to assess. Be transparent about what is operational today versus being developed. Do not imply a live pipeline, partnership, guarantee or instrument unless verified.
 
 ### Founder communications
 Use the founder's experience and judgement to explain commercial realities, teach useful concepts and demonstrate integrity. Keep personal authority distinct from unsupported corporate performance claims.
