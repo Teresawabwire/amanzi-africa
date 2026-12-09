@@ -99,3 +99,24 @@ The templates use placeholders rather than invented client information, referenc
 ## 7. Integrity and pre-mortem controls
 
 Continue reporting actual activity separately from goals. Exclude test enquiries from campaign metrics. Never claim a partnership, client outcome, transaction pipeline, financing approval, insurance cover, guarantee, funding availability or payment unless evidenced. Monitor conversion from content to genuine enquiries, qualified conversations, discovery calls, proposals, paid engagements and collections. Do not increase lead volume beyond delivery capacity.
+
+
+## 6. Follow-up verification — 9 December 2026
+
+### Approved five-page visual reference
+- Located the approved five-page **Amanzi_Africa_Capital_Partner_Brief.docx** in the document library and inspected all five rendered pages. Its master features are a slim curved forest/leaf-green top banner with a restrained gold accent, original Amanzi logo at upper right, large faint centred watermark, green serif headings, generous white space and a consistent footer with postal address, email, website, tagline and page number.
+- The related PDF copy in the library is four pages; the five-page DOCX is the controlling visual reference named in the instruction.
+- Refined the shared official-document CSS on this review branch to follow the master header geometry more closely, retain the official logo without a white box, and preserve the faint centred watermark, A4 portrait print rules, approved fonts and footer.
+- Updated the invoice print template on this review branch to use DM Sans and Libre Baskerville, while retaining its A4 portrait rules, upper-right logo, curved green header, watermark, VAT-exclusive wording and payment reference instructions. The production invoice print window was not opened because authorised administrator access was not used; source-level review is not a substitute for visual print QA.
+
+### Brochure visual inspection
+- Inspected all nine rendered pages of the flattened brochure. The original logo, green/gold palette, curved header, watermark, footer, A4 portrait format and general text legibility are consistent across the pages.
+- The cover still uses the retired strapline. Page 2 lists only five products and omits Financial Consultation. Pages 2–7 omit the approved fixed fees; page 7 omits the Finance Partner 90-day term. Page 3 does not state the Capital Access success-fee basis and first-disbursement trigger. No VAT-exclusive pricing statement is present. Pages 8–9 retain the general service and funder-decision caveats.
+- A prior editable DOCX named **Amanzi_Africa_SME_Products_and_Client_Brochures.docx** is present in the Library, but it is an earlier text-oriented draft with placeholder contact fields, not the editable artwork/source corresponding to the nine-page designed PDF. Do not use it to overwrite or recreate the current design without confirmation that it is the intended working source.
+- Required before a brand-preserving brochure update: the original Canva design/edit link or the source PowerPoint/Word/InDesign/Illustrator file used to create the current nine-page PDF, including its linked artwork and fonts where applicable. The flattened PDF remains unchanged.
+
+### Production and FX image
+- Production main deployment for commit `9844da39b6a9b288e9b12992f377717e49d431aa` is recorded as READY. Public homepage, businesses, capital-partner, Insights, START HERE, FX article and privacy routes returned HTTP 200. The official logo and brochure assets also returned HTTP 200.
+- The live FX article and its metadata still reference the prior Pixnio image. A replacement export image was generated in this work session, but it has not been committed or deployed because the generated binary is not available to the GitHub text-file update path used here. Do not claim that the FX replacement is live.
+- The current production invoice source confirms A4 portrait, green clipped header, upper-right official logo, faint centred watermark and explicit VAT-exclusive language. Its actual print rendering still requires a controlled authorised-admin visual check.
+- Marketing copy, brochure changes and reusable source templates remain on draft PR #5; no merge or marketing deployment was made.
