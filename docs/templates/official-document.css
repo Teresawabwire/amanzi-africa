@@ -2,11 +2,11 @@
 :root{--forest:#003820;--leaf:#106840;--gold:#B8860B;--ink:#23352b;--muted:#65736a;--line:#dce5de;--paper:#fff;--mist:#f7f9f7}
 *{box-sizing:border-box}html,body{margin:0;background:#e9eee9;color:var(--ink);font-family:'DM Sans',Arial,sans-serif;font-size:10.5pt;line-height:1.48}
 .document-sheet{position:relative;width:210mm;min-height:297mm;margin:18px auto;background:var(--paper);padding:42mm 19mm 25mm;overflow:hidden;box-shadow:0 8px 30px #1232}
-.document-sheet:before{content:"";position:absolute;inset:0 0 auto;height:34mm;background:var(--forest);border-bottom:3px solid var(--gold);border-bottom-left-radius:35mm 12mm}
+.document-sheet:before{content:"";position:absolute;inset:0 0 auto;height:25mm;background:linear-gradient(110deg,#003820 0%,#106840 58%,#98c8a8 100%);border-bottom:2px solid var(--gold);clip-path:polygon(0 0,100% 0,100% 12%,82% 20%,60% 35%,38% 58%,0 100%)}
 .document-sheet:after{content:"";position:absolute;z-index:0;left:50%;top:48%;width:112mm;height:112mm;transform:translate(-50%,-50%);background:url('../../assets/amanzi-logo.png') center/contain no-repeat;opacity:.035;pointer-events:none}
-.doc-header{position:absolute;z-index:1;top:9mm;left:19mm;right:19mm;display:flex;align-items:center;justify-content:space-between;color:#fff}
-.doc-brand{font-family:'Libre Baskerville',Georgia,serif;font-size:14pt;letter-spacing:.02em}.doc-brand small{display:block;font:8pt 'DM Sans',Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;margin-top:3px;color:#d9e8de}
-.doc-logo{width:34mm;height:22mm;object-fit:contain;object-position:center;background:#fff;padding:2mm;border-radius:2mm}
+.doc-header{position:absolute;z-index:1;top:7mm;left:19mm;right:19mm;height:20mm;display:flex;align-items:flex-start;justify-content:flex-end;color:var(--forest)}
+.doc-brand{position:absolute;top:23mm;left:0;font-family:'Libre Baskerville',Georgia,serif;font-size:11pt;letter-spacing:.12em;color:var(--forest)}.doc-brand small{display:block;font:7pt 'DM Sans',Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;margin-top:2px;color:var(--leaf)}
+.doc-logo{width:34mm;height:20mm;object-fit:contain;object-position:center;background:transparent;padding:0;border-radius:0}
 .doc-content{position:relative;z-index:1}.doc-kicker{font-size:8pt;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--leaf);margin:0 0 5mm}
 h1,h2,h3{color:var(--forest);font-family:'Libre Baskerville',Georgia,serif;font-weight:700}h1{font-size:22pt;line-height:1.2;margin:0 0 7mm}h2{font-size:13pt;margin:8mm 0 3mm}h3{font-size:10.5pt;margin:5mm 0 2mm}
 p{margin:2mm 0 4mm}.muted{color:var(--muted)}.small{font-size:8.5pt}.field{display:inline-block;min-width:42mm;border-bottom:1px solid #9ca99f;padding:0 1mm 1mm;color:#536259}
