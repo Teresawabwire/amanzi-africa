@@ -6,6 +6,9 @@
 **Master institutional identity:** From fragmented activity to investable opportunity.  
 **Market role:** Amanzi Africa is an agribusiness market architect, connecting enterprise activity with capital through structured, decision-ready evidence.  
 **Primary SME campaign promise:** From Business Potential to Bankable Growth.
+**Application:** Website copy, proposals, engagement letters, formal correspondence, email, LinkedIn, social media, presentations, reports, receipts and client-facing messages.
+
+Every external communication must express the same identity while adapting the language to its audience. Do not copy the master statement mechanically into every message; preserve the underlying idea and make the recipient's decision or need the starting point.
 
 ## 1.1 Master positioning
 Amanzi Africa architects the connections between agribusiness enterprises and capital. We transform fragmented business information, transactions and market relationships into structured evidence that helps enterprises become finance-ready and enables capital providers to make more informed financing and investment decisions.
