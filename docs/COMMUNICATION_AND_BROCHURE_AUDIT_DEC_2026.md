@@ -5,7 +5,11 @@
 **Editorial control:** `docs/AMANZI_COMMUNICATION_AND_MESSAGING_STANDARD.md`  
 **Official-document control:** `docs/AMANZI_OFFICIAL_DOCUMENT_STANDARD.md`
 
-## 1. Website communication findings
+## 1. Approved master identity — updated 9 December 2026
+
+**From fragmented activity to investable opportunity.** Amanzi Africa is positioned as an agribusiness market architect, connecting enterprise activity with capital by transforming fragmented business information, transactions and market relationships into structured, decision-ready evidence. The proposition is expressed differently for SME decision-makers and institutional capital providers, while retaining one coherent identity. The SME campaign promise remains “From Business Potential to Bankable Growth”; the brand tagline remains “Juhudi Leo, Imara Kesho”. The approved communication standard applies to website copy, proposals, engagement letters, formal correspondence, email, LinkedIn, social media, presentations, reports and client-facing messages.
+
+## 2. Website communication findings
 
 ### Homepage — `index.html`
 - Revised the hero from a purely institutional “investable opportunity” phrase to “structured opportunity”, then explained the real commercial information gap in plain language.
@@ -37,7 +41,7 @@
 - Keep the low-friction first step. Do not ask for sensitive finance/KYC documents before a defined scope and secure document channel are agreed.
 - Booking and enquiry confirmation wording must remain factual and must not imply that an enquiry has been accepted as a mandate.
 
-## 2. Downloadable SME brochure — `assets/amanzi-sme-services-brochure.pdf`
+## 3. Downloadable SME brochure — `assets/amanzi-sme-services-brochure.pdf`
 
 **Text extraction completed:** 9 pages, A4 portrait. The repository contains only this flattened PDF; no editable Canva, PowerPoint, Word, InDesign or Illustrator source was found. The PDF has been preserved unchanged. Full artwork correction and final visual QA are therefore pending the editable source file.
 
@@ -64,7 +68,7 @@
 - Preserve the brochure's helpful process explanations and funding limitations.
 - Do not publish a replacement until editable source is available and every page is visually inspected at screen and print sizes.
 
-## 3. Official document source templates
+## 4. Official document source templates
 
 Added editable HTML source templates under `docs/templates/`:
 - `receipt-template.html`
@@ -78,7 +82,7 @@ The templates use placeholders rather than invented client information, referenc
 
 **Visual approval still pending:** the five-page Capital Partner Brief itself is not present in the repository, so the new templates cannot yet be compared pixel-for-pixel against that master reference. The official logo asset is present. The logo is not recoloured or stretched.
 
-## 4. Release and QA status
+## 5. Release and QA status
 
 - Communication changes and source templates are on the draft review branch; production main remains unchanged by this work.
 - Production deployment history shows the latest production deployment at commit `e4ccef211b3e774c34889fd76cc8b80feee8441a`, state READY.
@@ -86,12 +90,12 @@ The templates use placeholders rather than invented client information, referenc
 - A production READY state does not, by itself, verify every rendered invoice field. The live invoice print output still requires a controlled visual inspection of the admin template without issuing or emailing an invoice.
 - The Vercel API is responding to read-only project/deployment queries. No new production deployment was triggered because the draft marketing changes remain unreviewed and must not be released with the official-document source-template batch.
 
-## 5. Outstanding source material / user action
+## 6. Outstanding source material / user action
 
 1. Provide the editable source for the current SME brochure (Canva design link or original PPTX/DOCX/INDD/AI source). The flattened PDF alone is insufficient for safe brand-preserving editing.
 2. Provide or attach the five-page Amanzi Africa Capital Partner Brief PDF/source so the official document templates can be checked against the exact master visual reference.
 3. Confirm whether the website's temporary Vercel address should remain in document footers until the permanent domain is purchased.
 
-## 6. Integrity and pre-mortem controls
+## 7. Integrity and pre-mortem controls
 
 Continue reporting actual activity separately from goals. Exclude test enquiries from campaign metrics. Never claim a partnership, client outcome, transaction pipeline, financing approval, insurance cover, guarantee, funding availability or payment unless evidenced. Monitor conversion from content to genuine enquiries, qualified conversations, discovery calls, proposals, paid engagements and collections. Do not increase lead volume beyond delivery capacity.
