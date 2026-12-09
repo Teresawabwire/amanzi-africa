@@ -860,8 +860,8 @@ function printInvoice(invoiceId) {
   const { invoice, engagement, clientRecord } = details;
   const recipient = clientRecord?.organisation_name || clientRecord?.client_name || "Client";
   const html = `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHTML(invoice.invoice_number)}</title><style>
-    @page{size:A4 portrait;margin:12mm 16mm 15mm}*{box-sizing:border-box}
     @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap');
+    @page{size:A4 portrait;margin:12mm 16mm 15mm}*{box-sizing:border-box}
     body{font:12px 'DM Sans',Arial,sans-serif;color:#183b2a;margin:0 auto;max-width:178mm;line-height:1.55;position:relative}
     .letterhead-band{height:27mm;margin:-12mm -16mm 10mm;background:linear-gradient(112deg,#003820 0%,#106840 57%,#98c8a8 100%);clip-path:polygon(0 0,100% 0,100% 42%,58% 78%,0 100%)}
     .page-watermark{position:fixed;z-index:-1;inset:34% 10% 24%;background:url('/assets/amanzi-logo.png') center/72% auto no-repeat;opacity:.055;pointer-events:none}
