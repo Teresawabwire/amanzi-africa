@@ -120,3 +120,19 @@ Continue reporting actual activity separately from goals. Exclude test enquiries
 - The live FX article and its metadata still reference the prior Pixnio image. A replacement export image was generated in this work session, but it has not been committed or deployed because the generated binary is not available to the GitHub text-file update path used here. Do not claim that the FX replacement is live.
 - The current production invoice source confirms A4 portrait, green clipped header, upper-right official logo, faint centred watermark and explicit VAT-exclusive language. Its actual print rendering still requires a controlled authorised-admin visual check.
 - Marketing copy, brochure changes and reusable source templates remain on draft PR #5; no merge or marketing deployment was made.
+
+
+## 7. Technical QA follow-up — 9 December 2026
+
+### Repository reference and metadata checks
+- Checked 15 core website HTML pages and all local `href`/`src` references against the current `main` repository tree. No broken local file references were found.
+- All 15 checked pages have a page title, meta description, canonical URL and exactly one H1.
+- All 15 checked pages' image elements include an `alt` attribute.
+- The website's canonical URLs consistently use `https://amanzi-africa.vercel.app/`; retain this until the permanent domain is selected and configured.
+- The FX article still uses a remote Pixnio image for its social preview and article visual. This is a remaining dependency for the approved local replacement; the image has not been committed or deployed.
+- This was a repository-source audit. It does not establish that every remote link, external booking flow, third-party image host, responsive breakpoint or browser-rendered image has been tested in a live browser. Those checks remain open.
+
+### Release and branch safety
+- PR #5 remains open and draft. The GitHub comparison reports the marketing branch 32 commits ahead and one commit behind `main`; GitHub reports it is not currently mergeable.
+- Do not merge or deploy the branch until the latest main commit has been reconciled and the complete diff reviewed.
+- No enquiry form was submitted, no client files were uploaded, and no invoice or receipt was issued during this QA.
