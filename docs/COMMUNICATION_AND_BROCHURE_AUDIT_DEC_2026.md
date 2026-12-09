@@ -159,5 +159,5 @@ Continue reporting actual activity separately from goals. Exclude test enquiries
 
 ### Current release position
 - Production remains on main commit `9844da39b6a9b288e9b12992f377717e49d431aa`, deployment READY.
-- PR #5 remains open, draft and unmerged. The branch is 43 commits ahead and one behind main; it must be reconciled and fully reviewed before any merge or deployment.
+- PR #5 remains open, draft and unmerged. The branch is diverged from main and must be reconciled before merge; it must be reconciled and fully reviewed before any merge or deployment.
 - Live browser rendering and external-link checks could not be completed in this run. No test enquiries, client document uploads, invoices, receipts or external messages were created or sent.
