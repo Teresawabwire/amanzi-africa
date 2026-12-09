@@ -861,12 +861,13 @@ function printInvoice(invoiceId) {
   const recipient = clientRecord?.organisation_name || clientRecord?.client_name || "Client";
   const html = `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHTML(invoice.invoice_number)}</title><style>
     @page{size:A4 portrait;margin:12mm 16mm 15mm}*{box-sizing:border-box}
-    body{font:12px Arial,sans-serif;color:#183b2a;margin:0 auto;max-width:178mm;line-height:1.55;position:relative}
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap');
+    body{font:12px 'DM Sans',Arial,sans-serif;color:#183b2a;margin:0 auto;max-width:178mm;line-height:1.55;position:relative}
     .letterhead-band{height:27mm;margin:-12mm -16mm 10mm;background:linear-gradient(112deg,#003820 0%,#106840 57%,#98c8a8 100%);clip-path:polygon(0 0,100% 0,100% 42%,58% 78%,0 100%)}
     .page-watermark{position:fixed;z-index:-1;inset:34% 10% 24%;background:url('/assets/amanzi-logo.png') center/72% auto no-repeat;opacity:.055;pointer-events:none}
     header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #b9cdbf;padding:0 0 13px;margin-bottom:22px;position:relative}
     header img{width:46mm;height:20mm;object-fit:contain;object-position:right center}
-    h1{color:#003820;font:700 22px Georgia,serif;margin:0}small{color:#66756b}.gold{color:#9a7100}
+    h1{color:#003820;font:700 22px 'Libre Baskerville',Georgia,serif;margin:0}small{color:#66756b}.gold{color:#9a7100}
     .meta{margin:22px 0;display:grid;grid-template-columns:1fr 1fr;gap:18px}
     .panel{background:#f3f7f3;border-left:3px solid #b8860b;padding:14px;margin-top:24px}
     table{width:100%;border-collapse:collapse;margin:22px 0}th,td{padding:10px 8px;border-bottom:1px solid #dce5dd;text-align:left}th{background:#eaf1ec;color:#003820}
@@ -874,7 +875,7 @@ function printInvoice(invoiceId) {
     .total{border-top:1px solid #b9c9bd;margin-top:5px;padding-top:9px;font-size:17px;font-weight:bold;color:#003820}
     .vat-note{font-size:11px;color:#53675a}
     .foot{margin-top:34px;border-top:1px solid #b9cdbf;padding-top:10px;color:#66756b;font-size:10px;display:flex;justify-content:space-between;gap:12px}
-    .foot strong{color:#003820}.foot .tagline{font:italic 12px Georgia,serif;color:#9a7100}
+    .foot strong{color:#003820}.foot .tagline{font:italic 12px 'Libre Baskerville',Georgia,serif;color:#9a7100}
     @media print{body{width:auto;max-width:none;margin:0}button{display:none}}
     </style></head><body><div class="letterhead-band"></div><div class="page-watermark"></div>
     <header><div><h1>INVOICE</h1><strong>${escapeHTML(invoice.invoice_number)}</strong></div><img src="/assets/amanzi-logo.png" alt="Amanzi Africa logo"></header>
