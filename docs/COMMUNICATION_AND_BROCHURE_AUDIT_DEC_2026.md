@@ -80,12 +80,12 @@ Added editable HTML source templates under `docs/templates/`:
 
 The templates use placeholders rather than invented client information, reference numbers, dates, signatures or payment status. They include VAT and eTIMS cautions, a confidentiality approach, approved contact details, a logo watermark and A4 portrait print styling.
 
-**Visual approval still pending:** the five-page Capital Partner Brief itself is not present in the repository, so the new templates cannot yet be compared pixel-for-pixel against that master reference. The official logo asset is present. The logo is not recoloured or stretched.
+**Visual reference located:** the five-page Capital Partner Brief was found in the document Library and all five rendered pages were inspected. The source templates were compared against its curved green header, restrained gold accent, upper-right logo, centred watermark, typography, generous spacing and footer. The shared CSS and four HTML templates were refined to place the tagline in the footer. Rendered-page QA of the four templates is still pending; source-level comparison is not final visual approval.
 
 ## 5. Release and QA status
 
 - Communication changes and source templates are on the draft review branch; production main remains unchanged by this work.
-- Production deployment history shows the latest production deployment at commit `e4ccef211b3e774c34889fd76cc8b80feee8441a`, state READY.
+- The current production deployment is on `main` commit `9844da39b6a9b288e9b12992f377717e49d431aa`, state READY.
 - No new production deployment is required merely to confirm that this already-deployed commit is READY.
 - A production READY state does not, by itself, verify every rendered invoice field. The live invoice print output still requires a controlled visual inspection of the admin template without issuing or emailing an invoice.
 - The Vercel API is responding to read-only project/deployment queries. No new production deployment was triggered because the draft marketing changes remain unreviewed and must not be released with the official-document source-template batch.
@@ -93,7 +93,7 @@ The templates use placeholders rather than invented client information, referenc
 ## 6. Outstanding source material / user action
 
 1. Provide the editable source for the current SME brochure (Canva design link or original PPTX/DOCX/INDD/AI source). The flattened PDF alone is insufficient for safe brand-preserving editing.
-2. Provide or attach the five-page Amanzi Africa Capital Partner Brief PDF/source so the official document templates can be checked against the exact master visual reference.
+2. The five-page Capital Partner Brief has been located in the Library and inspected; no further user action is required for that reference.
 3. Confirm whether the website's temporary Vercel address should remain in document footers until the permanent domain is purchased.
 
 ## 7. Integrity and pre-mortem controls
@@ -117,7 +117,7 @@ Continue reporting actual activity separately from goals. Exclude test enquiries
 
 ### Production and FX image
 - Production main deployment for commit `9844da39b6a9b288e9b12992f377717e49d431aa` is recorded as READY. Public homepage, businesses, capital-partner, Insights, START HERE, FX article and privacy routes returned HTTP 200. The official logo and brochure assets also returned HTTP 200.
-- The live FX article and its metadata still reference the prior Pixnio image. A replacement export image was generated in this work session, but it has not been committed or deployed because the generated binary is not available to the GitHub text-file update path used here. Do not claim that the FX replacement is live.
+- The live FX article and its metadata still reference the prior Pixnio image. The approved visual variant was located in the Library as `Women Sorting Fresh Green Beans.png` and visually checked against the approved African women packing green beans for export image brief. The image is available in the Library/working container but has not been transferred into the repository; no website source or live image was changed. Do not claim that the FX replacement is live.
 - The current production invoice source confirms A4 portrait, green clipped header, upper-right official logo, faint centred watermark and explicit VAT-exclusive language. Its actual print rendering still requires a controlled authorised-admin visual check.
 - Marketing copy, brochure changes and reusable source templates remain on draft PR #5; no merge or marketing deployment was made.
 
@@ -125,14 +125,39 @@ Continue reporting actual activity separately from goals. Exclude test enquiries
 ## 7. Technical QA follow-up — 9 December 2026
 
 ### Repository reference and metadata checks
-- Checked 15 core website HTML pages and all local `href`/`src` references against the current `main` repository tree. No broken local file references were found.
-- All 15 checked pages have a page title, meta description, canonical URL and exactly one H1.
-- All 15 checked pages' image elements include an `alt` attribute.
+- Checked all 17 HTML pages in the current `main` repository and their local `href`/`src`/`poster` references against the repository root and assets directories. No broken local file references were found.
+- All 17 pages have a title and exactly one H1. Fifteen public pages have canonical URLs; `portal.html` and `client-portal.html` intentionally omit canonicals and both carry `noindex,nofollow`.
+- All image elements on the 15 previously audited public pages include an `alt` attribute. This check is source-level, not a live browser accessibility audit.
 - The website's canonical URLs consistently use `https://amanzi-africa.vercel.app/`; retain this until the permanent domain is selected and configured.
 - The FX article still uses a remote Pixnio image for its social preview and article visual. This is a remaining dependency for the approved local replacement; the image has not been committed or deployed.
 - This was a repository-source audit. It does not establish that every remote link, external booking flow, third-party image host, responsive breakpoint or browser-rendered image has been tested in a live browser. Those checks remain open.
 
 ### Release and branch safety
-- PR #5 remains open and draft. The GitHub comparison reports the marketing branch 32 commits ahead and one commit behind `main`; GitHub reports it is not currently mergeable.
+- PR #5 remains open and draft. The latest comparison reports the marketing branch 41 commits ahead and one commit behind `main`; GitHub reports it is diverged and not currently mergeable.
 - Do not merge or deploy the branch until the latest main commit has been reconciled and the complete diff reviewed.
 - No enquiry form was submitted, no client files were uploaded, and no invoice or receipt was issued during this QA.
+
+
+## 8. Additional work staged — 9 December 2026
+
+### Canva brochure working copy
+- Created an editable Canva working copy by importing the existing nine-page PDF: **Amanzi Africa SME Services Brochure — Editable Working Copy** (design ID `DAHdP46I-JU`). The original repository PDF remains unchanged.
+- Staged the approved cover strapline, fixed service fees, the Capital Access success-fee basis and first-disbursement trigger, Finance Partner 90-day term, Financial Consultation entry point and VAT-exclusive note.
+- Further staged cover copy clarifying that the next page contains service summaries and fees, plus a correction to a missing-spaces sentence on page 8.
+- The staged additions were checked in the returned design data for text values and geometric placement. Canva returned after-edit thumbnails, but the thumbnail images could not be opened in this QA environment; therefore the edits remain **unverified visually**. Do not export or publish the brochure until page-by-page rendered comparison is possible.
+- The imported PDF is not the original Canva artwork. Some graphic/background elements may remain flattened. The Canva working copy is editable for text changes, but visual review is still required.
+
+### Official document templates
+- Located and visually inspected the five-page Capital Partner Brief in the Library.
+- Refined the shared footer and all four HTML templates so the approved “Juhudi Leo, Imara Kesho” tagline appears as a distinct right-side footer element rather than being duplicated in the header brand line.
+- Source-level changes are staged on this review branch. The four template documents still require rendered-page inspection; no template has been merged or deployed.
+
+### M-PESA and permanent domain planning
+- Added `docs/MPESA_BUY_GOODS_COLLECTION_INTEGRATION_PLAN.md`. It distinguishes customer-to-business collections from Business Buy Goods and recommends confirming C2B collection and optional Buy Goods STK Push eligibility for Amanzi's exact Till with Safaricom before choosing the API.
+- Added `docs/DOMAIN_AND_HOSTING_MIGRATION_CHECKLIST.md`. It preserves the current Vercel application and Supabase database/storage by default, while planning domain registration, DNS, SSL, authentication redirects, callbacks, email and rollback.
+- These are planning documents only. No live M-PESA credentials, Till transactions, domain purchase, DNS change or hosting migration occurred.
+
+### Current release position
+- Production remains on main commit `9844da39b6a9b288e9b12992f377717e49d431aa`, deployment READY.
+- PR #5 remains open, draft and unmerged. The branch is 41 commits ahead and one behind main; it must be reconciled and fully reviewed before any merge or deployment.
+- Live browser rendering and external-link checks could not be completed in this run. No test enquiries, client document uploads, invoices, receipts or external messages were created or sent.
