@@ -7,14 +7,14 @@
 
 Amanzi needs **customer-to-business collections**: a client pays Amanzi for a service.
 
-Safaricom's Buy Goods merchant guide describes the Till as a customer collection service and says API integration can automate customer payment processing and reconciliation. Daraja lists **Customer-to-Business (C2B)** and **Business Buy Goods** as separate API products. Safaricom's merchant guide also describes B2B payments as payments made by one organisation to another.
+Safaricom's Buy Goods merchant guide describes the Till as a customer collection service and says API integration can automate customer payment processing and reconciliation. Daraja lists **Customer-to-Business (C2B)** and **Business Buy Goods** as separate API products. Safaricom's M-PESA Business Payment guide classifies **Buy Goods under B2B** as sending funds from one business shortcode to another Buy Goods store number.
 
-**Implementation rule:** Do not select the Business Buy Goods API merely because Amanzi owns a Buy Goods Till. It may refer to a business-to-business payment flow rather than a customer paying Amanzi.
+**Implementation rule:** Do not select the Business Buy Goods API for customer checkout. The documented B2B Buy Goods flow is an outbound business-to-business payment, not a customer paying Amanzi. Amanzi needs a customer-to-business collection product.
 
 The likely integration paths to confirm with Safaricom are:
 
 1. **C2B collection and confirmation** for clients who pay the Till from their M-PESA menu. Confirm whether the existing Till can be registered for the required C2B validation/confirmation callbacks.
-2. **M-PESA Express / STK Push** for a website checkout prompt. Ask Safaricom to confirm whether the current Till is eligible for a customer-initiated Buy Goods STK Push and the supported transaction type (commonly described as `CustomerBuyGoodsOnline`).
+2. **M-PESA Express / STK Push** for a website checkout prompt. Ask Safaricom to confirm whether the current Till is eligible for a customer-initiated Buy Goods STK Push and the exact supported transaction type and shortcode values. Do not hard-code a transaction type until Safaricom confirms it for this Till.
 
 Safaricom must confirm the exact Daraja product, shortcode arrangement and production eligibility before implementation. If the Till cannot support the desired STK Push flow, retain a C2B/manual Till payment route with automated confirmation where supported.
 
@@ -35,6 +35,7 @@ Official starting points:
 - [Daraja Customer-to-Business API](https://developer.safaricom.co.ke/apis/customer-to-business)
 - [Daraja Business Buy Goods API](https://developer.safaricom.co.ke/apis/BusinessBuyGoods)
 - [Safaricom M-PESA Buy Goods merchant guide](https://www.safaricom.co.ke/images/Downloads/Buy-goods-guides.pdf)
+- [Safaricom M-PESA Business Payment guide — B2B Buy Goods payments](https://www.safaricom.co.ke/images/Downloads/M-PESA-bulk-payment-b2c.pdf)
 
 ## 3. Amanzi payment flow
 
