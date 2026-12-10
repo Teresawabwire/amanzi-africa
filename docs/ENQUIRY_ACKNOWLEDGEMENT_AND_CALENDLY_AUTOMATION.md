@@ -196,3 +196,81 @@ Required decisions before live implementation:
 - Approval of staging and production migration plan.
 
 **Recommended approach:** one enquiry-triggered acknowledgement email, followed by one booking-triggered service-specific checklist email. Both should be server-side, idempotent, logged and privacy-conscious.
+
+
+## 10. SME privacy and consent experience (required before launch)
+
+The public enquiry form must remain low-friction. It is not a document-upload or full client-onboarding form.
+
+### A. First enquiry: notice and acknowledgement
+
+- Present a short, plain-language summary immediately beside the submit action, with a prominent link to the full Privacy Notice.
+- The acknowledgement should say that the person has read the notice and understands how the information submitted will be used to respond to and manage the enquiry.
+- Do not describe this checkbox as blanket consent for all processing. Record the notice version, timestamp, enquiry ID, purpose text/version and the affirmative action.
+- Keep any optional marketing/newsletter subscription as a separate, unticked choice. Enquiry-response communications must not depend on marketing opt-in.
+- If a person does not submit the enquiry, do not collect their form data. If a required acknowledgement is used, explain why and provide a non-digital contact route.
+- Before launch, privacy counsel / the designated data-protection lead must confirm the lawful basis for each first-contact processing purpose. Where the lawful basis is not consent, the form must not misleadingly call it consent.
+
+Suggested concise UI copy (subject to legal review):
+
+“Your information, handled responsibly. We use the details you provide to respond to this enquiry and manage the next steps. Read our Privacy Notice to understand how we use, protect and share information and how to exercise your rights.”
+
+Checkbox label:
+
+“I acknowledge that I have read the Privacy Notice and understand how my enquiry information will be used.”
+
+### B. Before engagement and sensitive-document collection
+
+- After the introductory discussion, send only the checklist relevant to the service being considered.
+- Before any sensitive upload, display the client data-use notice in the authenticated portal, covering categories of data, purpose, lawful basis, access roles, processors, transfers, retention, rights and contact route.
+- Separate necessary service processing from optional activities (marketing, unrelated research, testimonials, or other secondary use).
+- Collect only the minimum documents needed for the agreed scope; explain why each category is requested.
+- Do not ask for bank statements, identity documents or third-party personal information through ordinary email or the public form.
+- Record the authorised representative's identity and authority. A company representative's acknowledgement does not automatically authorise processing of every director, employee, farmer, supplier or customer’s personal data. Identify the appropriate lawful basis and notices/permissions for those individuals' data.
+- Provide a clear route to ask questions, correct information, challenge an assessment, withdraw consent where consent is the basis, or request access/deletion subject to lawful retention duties.
+
+### C. Funder disclosure authorisation
+
+Before identifiable or case-specific information is shared externally, present a separate disclosure schedule for the specific funding opportunity. It must identify:
+- the recipient or sufficiently clear recipient category and, where known, the named institution;
+- the purpose and opportunity;
+- the information categories and Hasibu Passport sections to be disclosed;
+- whether the material identifies the SME or individuals, and any third-party data included;
+- the secure sharing method and intended access period;
+- any onward-sharing restrictions and relevant cross-border processing information;
+- the applicable lawful basis and the specific authorisation being requested;
+- how the SME can ask questions or withdraw an authorisation where legally possible.
+
+Record the version, actor, authority, timestamp, recipient, purpose, data categories, document/passport version, decision and withdrawal/revocation history. A funder request or general engagement agreement is not, by itself, permission for unlimited disclosure. Do not release raw source documents merely because a passport summary has been authorised.
+
+### D. Consent and processing records
+
+Use distinct, purpose-specific records rather than one generic boolean:
+- privacy_notice_acknowledgement;
+- service_processing_basis / client engagement record;
+- funder_disclosure_authorisation;
+- optional_marketing_opt_in;
+- third_party_data authority / notice evidence where relevant;
+- withdrawal, objection, correction and restriction requests.
+
+Each record should capture subject/client reference, purpose, lawful basis, notice or wording version, action, actor/representative authority, timestamp, scope, recipient (where applicable), status and audit history. Do not store copies of identity documents in a consent log unless strictly necessary.
+
+## 11. Privacy acceptance tests
+
+The staging test pack must include:
+1. Enquiry submission is blocked until the required acknowledgement is actively selected; the notice link opens and is keyboard/screen-reader accessible.
+2. The acknowledgement is stored with the correct wording/version and timestamp, linked to the correct enquiry.
+3. Marketing opt-in is separate, optional, unticked by default and never inferred from enquiry acknowledgement.
+4. Enquiry-response processing remains possible without promotional consent.
+5. A client cannot upload sensitive files before the required client notice and engagement gates are satisfied.
+6. A staff member cannot request or upload a document category that is not required for the selected service/scope without a recorded reason/approval.
+7. A company representative cannot be treated as automatically authorising all personal data belonging to directors, employees, farmers, suppliers or customers.
+8. No funder disclosure can be initiated without a case-specific disclosure record and authorised reviewer sign-off.
+9. A disclosure record identifies recipient, purpose, scope, passport/document version and date; later passport changes do not silently expand the approved scope.
+10. Withdrawal/revocation stops future optional processing/disclosure where applicable and creates an audit event; it does not erase lawful records that must be retained.
+11. Notifications, browser logs and email bodies contain no bank details, identity numbers, raw documents or internal credit opinions.
+12. Failed or unauthorised upload/disclosure attempts are denied server-side and recorded.
+13. Access, correction and deletion requests enter a tracked workflow with legal-retention review.
+14. Cross-border processors and funder recipients are covered by the transfer assessment and required safeguards before any relevant data is sent.
+
+**Release rule:** these are design and staging requirements, not evidence that the current production website already passes them. Production launch must wait for legal review, implementation and recorded test results.
