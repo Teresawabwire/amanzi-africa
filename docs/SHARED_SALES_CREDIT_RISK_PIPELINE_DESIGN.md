@@ -114,3 +114,73 @@ Potential indicator families include producer / SME reach, jobs supported, women
 5. No end-to-end role-permission test or live client journey test completed for these proposed workflows.
 
 **Recommended build order:** establish the data and permissions foundation first, then the Sales handover and Credit & Risk screens, then Hasibu/impact reporting, then acknowledgement/booking automation. This avoids building a polished interface on top of an ungoverned data model.
+
+
+## 10. Hasibu Passport disclosure and funder data-protection standard
+
+The Passport is a controlled decision-support product, not a public data room and not permission to disclose the underlying client file. Each Passport version must have an internal record of its intended audience and permitted disclosure level.
+
+### Disclosure levels
+
+**Level 1 — Aggregated / anonymised intelligence**
+- Used for market, portfolio and impact insights where individual SMEs and people cannot reasonably be identified.
+- Suppress small cohorts and combinations of attributes that could reveal an SME or individual.
+- Do not label data anonymised if it is only pseudonymised or if re-identification remains reasonably possible.
+
+**Level 2 — Case-specific, minimised / pseudonymised opportunity profile**
+- Used for early funder screening, pipeline discussions or portfolio opportunities where the funder does not yet need the SME's identity.
+- Include only relevant business context, financing requirement, transaction type, evidence-quality status, high-level financial indicators, material risks/mitigants and impact/sustainability indicators.
+- Remove names, contact details, registration/identity numbers, bank account details, signatures, raw bank statements, source invoices and third-party personal data.
+- Check combinations of sector, geography, buyer, transaction and amount for re-identification risk. Pseudonymisation is not anonymisation; treat the record as personal/confidential data where it remains linkable.
+
+**Level 3 — Identifiable, case-specific due diligence**
+- Used only when a specific funder confirms a legitimate need to assess the identified opportunity and the disclosure has passed the required legal-basis, client-authorisation, confidentiality and security checks.
+- Disclose only the approved fields and documents to the named/approved recipient, using a controlled channel, time-limited access and a logged disclosure record.
+- Raw source documents are shared only when necessary, specifically authorised and subject to third-party data checks. Do not provide an unrestricted folder or the entire client file by default.
+
+### Passport content and provenance
+
+Every external Passport must:
+- State the purpose, intended audience, version, preparation date and validity/review date.
+- Separate verified facts, client declarations, third-party data, estimates, assumptions and analyst judgement.
+- Show source category, evidence date/period, freshness, quality/confidence and any material limitations without attaching the source file by default.
+- Distinguish measured, estimated, modelled and unverified impact/sustainability indicators; show definitions, baselines, periods, methods, evidence references and verification status.
+- Explain material risk factors, mitigants, unresolved gaps and conditions in balanced language.
+- Avoid unsupported “bankable”, “approved”, “eligible”, “guaranteed” or impact-causality claims.
+- State clearly that Amanzi's assessment is not a lender credit decision, offer, approval or commitment to finance.
+- Include a disclosure classification and permitted-recipient statement. Internal analyst notes, raw KYC, identity documents, account numbers, personal contact details and confidential source files are excluded from the external Passport unless a separately approved due-diligence schedule requires a specific item.
+
+### Third-party and people data
+
+An SME's representative cannot automatically authorise the processing or onward disclosure of every director's, employee's, farmer's, supplier's, buyer's or customer's personal data. For each category, determine whether it is necessary, whether it can be aggregated or removed, what notice/lawful basis is required, and whether a separate authorisation is needed. Avoid collecting sensitive personal attributes unless necessary, lawful and appropriately safeguarded.
+
+### Case-specific disclosure register
+
+Before Level 2 or Level 3 disclosure, create a register entry with:
+- client and opportunity reference;
+- recipient institution, named contact or approved recipient category;
+- purpose and funding opportunity;
+- disclosure level and approved data categories;
+- Passport version and any separately approved source-document references;
+- lawful basis and authorisation/notice record reference;
+- approver, preparer and release timestamp;
+- secure channel, access expiry and onward-sharing restrictions;
+- access/download evidence where available;
+- withdrawal, expiry, correction or incident status.
+
+No external release is permitted while the recipient, purpose, scope or authority is unresolved. A general engagement agreement does not grant blanket onward-disclosure permission.
+
+### Hasibu privacy and disclosure acceptance tests
+
+1. A Level 1 output cannot expose a client or individual through direct identifiers or small-cohort combinations.
+2. Level 2 output excludes direct identifiers, account details, raw source documents and unnecessary third-party personal data.
+3. Level 2 re-identification risk is reviewed and recorded; pseudonymised information is still access-controlled.
+4. Level 3 cannot be exported or shared until recipient, purpose, scope, lawful basis, client authority and reviewer approval are recorded.
+5. External users cannot access internal analyst notes, raw KYC, source files or another client's Passport.
+6. Passport version and evidence references are immutable for the disclosure record; a later amendment creates a new version and does not silently expand prior permission.
+7. Impact metrics show evidence, method, period, quality and verification status; unverified values cannot be presented as verified outcomes.
+8. Client correction/challenge requests are linked to the relevant finding and reviewed without deleting the audit history.
+9. Access expires as approved; attempted access after expiry is denied.
+10. Every release, download, revocation and material amendment is logged with actor and timestamp.
+
+**Release rule:** this standard is a design requirement. It is not evidence that a live Hasibu Passport or funder-sharing workflow exists or has passed tests. Implement in a non-production environment, test with synthetic data and obtain legal/data-protection review before production use.
