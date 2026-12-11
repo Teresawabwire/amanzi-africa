@@ -160,7 +160,10 @@ function workspaceShell(email) {
     <div class="aa-workspace">
       <div class="aa-topbar">
         <h3>Amanzi Africa | Administrator</h3>
-        <button id="aa-sign-out" class="aa-btn" type="button">Sign out</button>
+        <div class="aa-actions">
+          <button id="aa-governance-file" class="aa-btn primary" type="button">File signed governance documents</button>
+          <button id="aa-sign-out" class="aa-btn" type="button">Sign out</button>
+        </div>
       </div>
       <nav class="aa-nav" aria-label="Administrator workspace">
         <button type="button" data-section="overview" class="active">Overview</button>
@@ -182,6 +185,29 @@ function workspaceShell(email) {
       <div id="aa-content"><div class="aa-empty">Loading your workspace…</div></div>
     </div>
   `;
+
+  dashboardPanel.querySelector("#aa-governance-file").addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    if (!window.confirm("Retrieve the two completed DocuSign envelopes and file the four signed governance PDFs/certificates in Amanzi's private governance repository?")) return;
+    button.disabled = true;
+    button.textContent = "Retrieving and verifying…";
+    showMessage("Governance document filing has started. Keep this page open until it completes.", "info");
+    try {
+      const { data, error } = await client.functions.invoke("governance-document-control", {
+        body: { action: "file_approved_governance_envelopes" }
+      });
+      if (error || !data?.success) {
+        throw new Error(data?.error || error?.message || "The filing service did not confirm completion.");
+      }
+      const count = Array.isArray(data.artifacts) ? data.artifacts.length : 0;
+      showMessage(`Filing verified: ${count} governance artifacts stored in private governance storage under ${data.controlledReference}. Review the register before closing this task.`, "success");
+    } catch (error) {
+      showMessage("Governance filing was not confirmed: " + (error?.message || "Unexpected error. Check the service logs before retrying."), "error");
+    } finally {
+      button.disabled = false;
+      button.textContent = "File signed governance documents";
+    }
+  });
 
   dashboardPanel.querySelector("#aa-sign-out").addEventListener("click", async () => {
     await client.auth.signOut();
