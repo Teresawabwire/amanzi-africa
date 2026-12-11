@@ -176,7 +176,7 @@ Deno.serve(async (req: Request) => {
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const accountId = Deno.env.get("DOCUSIGN_ACCOUNT_ID");
-  const apiBase = (Deno.env.get("DOCUSIGN_BASE_URI") || "").replace(/\\/+$/, "");
+  const apiBase = (Deno.env.get("DOCUSIGN_BASE_URI") || "").replace(/\/+$/, "");
   if (!supabaseUrl || !anonKey || !serviceKey || !accountId || !apiBase) {
     return json({ error: "The secure document-control service is not configured." }, 503, origin);
   }
