@@ -248,26 +248,26 @@ Deno.serve(async (req: Request) => {
           throw new Error("A previously filed artifact differs from the newly retrieved DocuSign document. Manual review required.");
         }
 
-        if (!existingRecord) {
-          const { data: existingObject, error: storageReadError } = await admin.storage.from(BUCKET).download(storagePath);
-          if (existingObject) {
-            const existingBytes = new Uint8Array(await existingObject.arrayBuffer());
-            if (await sha256(existingBytes) !== checksum) {
-              throw new Error("A file already exists at the controlled path with a different checksum.");
-            }
-          } else {
-            if (existingRecord) throw new Error("The register points to a missing private-storage object; manual reconciliation required.");
-            if (storageReadError && !/not found|404/i.test(storageReadError.message)) {
-              throw new Error("Private storage could not be checked safely; filing stopped.");
-            }
-            const { error: uploadError } = await admin.storage.from(BUCKET).upload(storagePath, bytes, {
-              contentType: "application/pdf",
-              cacheControl: "0",
-              upsert: false,
-            });
-            if (uploadError) throw new Error("Private storage upload failed; no filing confirmation issued.");
+        const { data: existingObject, error: storageReadError } = await admin.storage.from(BUCKET).download(storagePath);
+        if (existingObject) {
+          const existingBytes = new Uint8Array(await existingObject.arrayBuffer());
+          if (await sha256(existingBytes) !== checksum) {
+            throw new Error("A file already exists at the controlled path with a different checksum.");
           }
+        } else {
+          if (existingRecord) throw new Error("The register points to a missing private-storage object; manual reconciliation required.");
+          if (storageReadError && !/not found|404/i.test(storageReadError.message)) {
+            throw new Error("Private storage could not be checked safely; filing stopped.");
+          }
+          const { error: uploadError } = await admin.storage.from(BUCKET).upload(storagePath, bytes, {
+            contentType: "application/pdf",
+            cacheControl: "0",
+            upsert: false,
+          });
+          if (uploadError) throw new Error("Private storage upload failed; no filing confirmation issued.");
+        }
 
+        if (!existingRecord) {
           const { error: insertError } = await admin.from("governance_document_register").insert({
             controlled_reference: CONTROLLED_REF,
             document_reference: envelope.documentReference,
