@@ -176,7 +176,7 @@ Deno.serve(async (req: Request) => {
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const accountId = Deno.env.get("DOCUSIGN_ACCOUNT_ID");
-  const apiBase = Deno.env.get("DOCUSIGN_BASE_URI");
+  const apiBase = (Deno.env.get("DOCUSIGN_BASE_URI") || "").replace(/\\/+$/, "");
   if (!supabaseUrl || !anonKey || !serviceKey || !accountId || !apiBase) {
     return json({ error: "The secure document-control service is not configured." }, 503, origin);
   }
@@ -249,16 +249,20 @@ Deno.serve(async (req: Request) => {
         }
 
         if (!existingRecord) {
-          const { data: existingObject } = await admin.storage.from(BUCKET).download(storagePath);
+          const { data: existingObject, error: storageReadError } = await admin.storage.from(BUCKET).download(storagePath);
           if (existingObject) {
             const existingBytes = new Uint8Array(await existingObject.arrayBuffer());
             if (await sha256(existingBytes) !== checksum) {
               throw new Error("A file already exists at the controlled path with a different checksum.");
             }
           } else {
+            if (existingRecord) throw new Error("The register points to a missing private-storage object; manual reconciliation required.");
+            if (storageReadError && !/not found|404/i.test(storageReadError.message)) {
+              throw new Error("Private storage could not be checked safely; filing stopped.");
+            }
             const { error: uploadError } = await admin.storage.from(BUCKET).upload(storagePath, bytes, {
               contentType: "application/pdf",
-              cacheControl: "private, no-store",
+              cacheControl: "0",
               upsert: false,
             });
             if (uploadError) throw new Error("Private storage upload failed; no filing confirmation issued.");
