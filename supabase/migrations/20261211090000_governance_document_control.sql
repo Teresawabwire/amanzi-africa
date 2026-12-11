@@ -41,6 +41,9 @@ create table if not exists public.governance_document_register (
 
 alter table public.governance_document_register enable row level security;
 
+revoke all on table public.governance_document_register from anon, authenticated;
+grant all on table public.governance_document_register to service_role;
+
 comment on table public.governance_document_register is
   'Controlled register for executed Amanzi governance documents. Access through authorised server-side service only; no client policies.';
 comment on column public.governance_document_register.sha256 is
