@@ -646,7 +646,7 @@ function renderEngagements() {
           <div class="aa-field"><label for="aa-engagement-client">Client *</label><select id="aa-engagement-client" name="client_id" required><option value="">Select a client</option>${clientOptions}</select></div>
           <div class="aa-field"><label for="aa-engagement-service">Service *</label><select id="aa-engagement-service" name="service_id" required><option value="">Select a service</option>${serviceOptions}</select></div>
           <div class="aa-field"><label for="aa-engagement-reference">Agreement reference</label><input id="aa-engagement-reference" name="agreement_reference" maxlength="100" placeholder="Leave blank to generate automatically"></div>
-          <div class="aa-field"><label for="aa-engagement-status">Agreement status *</label><select id="aa-engagement-status" name="agreement_status" required><option value="draft">Draft</option><option value="sent">Sent for signature</option><option value="signed">Signed</option><option value="active">Active</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div>
+          <div class="aa-field"><label for="aa-engagement-status">Agreement status *</label><select id="aa-engagement-status" name="agreement_status" required><option value="draft">Draft</option><option value="sent">Sent for signature</option></select></div>
           <div class="aa-field"><label for="aa-engagement-date">Agreement date</label><input id="aa-engagement-date" name="agreement_date" type="date"></div>
           <div class="aa-field"><label for="aa-engagement-fee">Agreed service fee *</label><input id="aa-engagement-fee" name="total_service_fee" type="number" min="0" step="0.01" required placeholder="Enter agreed fee"></div>
           <div class="aa-field"><label for="aa-engagement-success-fee">Success fee (%)</label><input id="aa-engagement-success-fee" name="success_fee_percent" type="number" min="0" max="100" step="0.01" value="0" required></div>
@@ -872,17 +872,17 @@ function printInvoice(invoiceId) {
     table{width:100%;border-collapse:collapse;margin:22px 0}th,td{padding:10px 8px;border-bottom:1px solid #dce5dd;text-align:left}th{background:#eaf1ec;color:#003820}
     .amounts{margin:18px 0 18px auto;width:58%;max-width:330px}.amounts div{display:flex;justify-content:space-between;gap:12px;padding:5px 0}
     .total{border-top:1px solid #b9c9bd;margin-top:5px;padding-top:9px;font-size:17px;font-weight:bold;color:#003820}
-    .vat-note{font-size:11px;color:#53675a}
+    .vat-note{font-size:11px;color:#53675a}.vat-warning{margin:16px 0;padding:12px 14px;border:1px solid #b8860b;background:#fffaf0;color:#5f4700;font-size:11px;font-weight:600}
     .foot{margin-top:34px;border-top:1px solid #b9cdbf;padding-top:10px;color:#66756b;font-size:10px;display:flex;justify-content:space-between;gap:12px}
     .foot strong{color:#003820}.foot .tagline{font:italic 12px Georgia,serif;color:#9a7100}
     @media print{body{width:auto;max-width:none;margin:0}button{display:none}}
     </style></head><body><div class="letterhead-band"></div><div class="page-watermark"></div>
-    <header><div><h1>INVOICE</h1><strong>${escapeHTML(invoice.invoice_number)}</strong></div><img src="/assets/amanzi-logo.png" alt="Amanzi Africa logo"></header>
-    <div class="meta"><div><strong>Bill to</strong><br>${escapeHTML(recipient)}<br>${escapeHTML(clientRecord?.email || "")}<br>${escapeHTML(clientRecord?.phone || "")}</div><div><strong>Invoice date:</strong> ${dateLabel(invoice.issue_date)}<br><strong>Due date:</strong> ${dateLabel(invoice.due_date)}<br><strong>Engagement:</strong> ${escapeHTML(engagement?.agreement_reference || "—")}</div></div>
-    <table><thead><tr><th>Description</th><th>Reference</th><th>Amount (excl. VAT)</th></tr></thead><tbody><tr><td>Professional services — instalment ${escapeHTML(workspaceData.payments.find(item=>item.id===invoice.payment_schedule_id)?.installment_number || "")}</td><td>${escapeHTML(engagement?.agreement_reference || "—")}</td><td>${money(invoice.amount,invoice.currency)}</td></tr></tbody></table>
-    <div class="amounts"><div><span>Subtotal (exclusive of VAT)</span><strong>${money(invoice.amount,invoice.currency)}</strong></div><div><span>VAT</span><span>Where applicable, charged separately</span></div><div class="total"><span>Total before applicable VAT</span><strong>${money(invoice.amount,invoice.currency)}</strong></div></div>
-    <p class="vat-note">All Amanzi Africa prices and fees are quoted exclusive of VAT. VAT will be charged separately where applicable.</p>
-    <div class="panel"><strong>Payment instructions</strong><br><strong>Option 1 — M-PESA</strong><br>Send payment to M-PESA number: <strong>0119691616</strong><br><br><strong>Option 2 — Stanbic Bank Kenya</strong><br>Account name: <strong>Teresa Gaudensia Abongo</strong><br>Account number: <strong>0100018730876</strong><br><br>Please quote invoice number ${escapeHTML(invoice.invoice_number)} as your payment reference and email your payment confirmation to amanziafrica@outlook.com.</div>
+    <header><div><h1>PROVISIONAL FEE STATEMENT</h1><strong>Reference: ${escapeHTML(invoice.invoice_number)}</strong></div><img src="/assets/amanzi-logo.png" alt="Amanzi Africa logo"></header>
+    <div class="meta"><div><strong>Bill to</strong><br>${escapeHTML(recipient)}<br>${escapeHTML(clientRecord?.email || "")}<br>${escapeHTML(clientRecord?.phone || "")}</div><div><strong>Statement date:</strong> ${dateLabel(invoice.issue_date)}<br><strong>Final invoice / due date:</strong> To be confirmed<br><strong>Engagement:</strong> ${escapeHTML(engagement?.agreement_reference || "—")}</div></div>
+    <table><thead><tr><th>Description</th><th>Reference</th><th>Statement amount</th></tr></thead><tbody><tr><td>Professional services — instalment ${escapeHTML(workspaceData.payments.find(item=>item.id===invoice.payment_schedule_id)?.installment_number || "")}</td><td>${escapeHTML(engagement?.agreement_reference || "—")}</td><td>${money(invoice.amount,invoice.currency)}</td></tr></tbody></table>
+    <div class="amounts"><div class="total"><span>Statement amount</span><strong>${money(invoice.amount,invoice.currency)}</strong></div></div>
+    <div class="vat-warning">This is a provisional, non-payable fee statement. Do not make payment against this document. Amanzi Africa will issue a final compliant invoice or receipt after eTIMS onboarding, testing and Finance clearance.</div>
+    <div class="panel"><strong>Payment instructions</strong><br>Payment details are not printed on this invoice. Please contact Amanzi Africa through its verified official contact channel to receive current payment instructions. Always quote invoice number ${escapeHTML(invoice.invoice_number)} as your payment reference. Do not transfer funds to bank or mobile-money details received from unverified sources.</div>
     <div class="foot"><div><strong>Amanzi Africa</strong><br>P. O. Box 1600 00232, Ruiru, Kenya<br>amanziafrica@outlook.com · amanzi-africa.vercel.app</div><div style="text-align:right"><span class="tagline">Juhudi Leo, Imara Kesho</span><br>This invoice was generated from the Amanzi Africa client engagement register.</div></div>
     <script>window.onload=()=>window.print()<\/script></body></html>`;
   const popup = window.open("", "_blank");
@@ -895,8 +895,8 @@ function prepareInvoiceEmail(invoiceId) {
   if (!details) { showMessage("Invoice details could not be found.", "error"); return; }
   const { invoice, engagement, clientRecord } = details;
   if (!clientRecord?.email) { showMessage("This client record has no email address. Add the email before preparing the invoice.", "error"); return; }
-  const subject = encodeURIComponent(`Amanzi Africa invoice ${invoice.invoice_number}`);
-  const body = encodeURIComponent(`Dear ${clientRecord.client_name || "Client"},\n\nPlease find the details of your Amanzi Africa invoice below.\n\nInvoice: ${invoice.invoice_number}\nEngagement: ${engagement?.agreement_reference || "—"}\nAmount due: ${money(invoice.amount, invoice.currency)}\nDue date: ${invoice.due_date || "As agreed"}\n\nPlease quote the invoice number when making payment. The print-ready invoice can be saved as a PDF and attached to this email.\n\nKind regards,\nAmanzi Africa\namanziafrica@outlook.com`);
+  const subject = encodeURIComponent(`Amanzi Africa provisional fee statement ${invoice.invoice_number}`);
+  const body = encodeURIComponent(`Dear ${clientRecord.client_name || "Client"},\n\nPlease find the provisional fee statement for your Amanzi Africa engagement below.\n\nReference: ${invoice.invoice_number}\nEngagement: ${engagement?.agreement_reference || "—"}\nStatement amount: ${money(invoice.amount, invoice.currency)}\n\nThis is a provisional fee statement only, not a payable invoice. Please do not make payment against this document. Amanzi Africa will issue a final compliant invoice or receipt after eTIMS onboarding, testing and Finance clearance. The print-ready statement can be saved as a PDF for your records.\n\nKind regards,\nAmanzi Africa\namanziafrica@outlook.com`);
   window.location.href = `mailto:${encodeURIComponent(clientRecord.email)}?subject=${subject}&body=${body}`;
 }
 
@@ -906,7 +906,7 @@ function renderServices() {
   }
   return `
     <h4 class="aa-section-title">Service catalogue</h4>
-    <p class="aa-note">All listed service fees are exclusive of VAT. VAT will be charged separately where applicable.</p>
+    <p class="aa-note">Amanzi Africa is currently not VAT registered. The published service fee schedule remains unchanged. Provisional fee statements are not payable; final compliant invoices or receipts will follow eTIMS onboarding, testing and Finance clearance.</p>
     <div class="aa-panel"><div class="aa-table-wrap"><table class="aa-table">
       <thead><tr><th>Service</th><th>Description</th><th>Standard fee</th><th>Status</th></tr></thead>
       <tbody>${workspaceData.services.map((item) => `
@@ -1270,12 +1270,18 @@ function attachSectionEvents() {
     const serviceSelect = engagementForm.querySelector('[name="service_id"]');
     const feeInput = engagementForm.querySelector('[name="total_service_fee"]');
     const successFeeInput = engagementForm.querySelector('[name="success_fee_percent"]');
+    const currencyInput = engagementForm.querySelector('[name="currency"]');
     const installmentsInput = engagementForm.querySelector('[name="payment_installments"]');
     serviceSelect?.addEventListener("change", () => {
       const option = serviceSelect.selectedOptions[0];
+      const isCapitalAccess = option?.dataset.serviceName === "Amanzi Capital Access";
       const standardFee = option?.dataset.standardFee;
-      feeInput.value = standardFee !== undefined && standardFee !== "" ? standardFee : "";
-      successFeeInput.value = option?.dataset.serviceName === "Amanzi Capital Access" ? "3" : "0";
+      feeInput.value = isCapitalAccess ? "35000" : (standardFee !== undefined && standardFee !== "" ? standardFee : "");
+      successFeeInput.value = isCapitalAccess ? "3" : "0";
+      currencyInput.value = isCapitalAccess ? "KES" : (currencyInput.value || "KES");
+      feeInput.readOnly = isCapitalAccess;
+      successFeeInput.readOnly = isCapitalAccess;
+      currencyInput.readOnly = isCapitalAccess;
       if (Number(feeInput.value) === 0) installmentsInput.value = "0";
       else if (Number(installmentsInput.value) < 1) installmentsInput.value = "2";
     });
@@ -1289,6 +1295,16 @@ function attachSectionEvents() {
       const values = Object.fromEntries(new FormData(engagementForm).entries());
       const serviceFee = Number(values.total_service_fee);
       const installments = serviceFee > 0 ? Number(values.payment_installments) : 0;
+      const selectedServiceName = serviceSelect.selectedOptions[0]?.dataset.serviceName || "";
+      if (selectedServiceName === "Amanzi Capital Access" &&
+          (serviceFee !== 35000 || Number(values.success_fee_percent) !== 3 || values.currency.trim().toUpperCase() !== "KES")) {
+        showMessage("Amanzi Capital Access must use the approved KES 35,000 upfront mandate fee plus 3% success fee. Any variation requires separate written authorisation.", "error");
+        return;
+      }
+      if (!["draft", "sent"].includes(values.agreement_status)) {
+        showMessage("Engagements must remain Draft or Sent until a verifiable client-signature workflow is available.", "error");
+        return;
+      }
       if (!Number.isFinite(serviceFee) || serviceFee < 0) {
         showMessage("Enter a valid agreed service fee.", "error");
         return;
