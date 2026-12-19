@@ -879,10 +879,9 @@ function printInvoice(invoiceId) {
     </style></head><body><div class="letterhead-band"></div><div class="page-watermark"></div>
     <header><div><h1>PROVISIONAL FEE STATEMENT</h1><strong>Reference: ${escapeHTML(invoice.invoice_number)}</strong></div><img src="/assets/amanzi-logo.png" alt="Amanzi Africa logo"></header>
     <div class="meta"><div><strong>Bill to</strong><br>${escapeHTML(recipient)}<br>${escapeHTML(clientRecord?.email || "")}<br>${escapeHTML(clientRecord?.phone || "")}</div><div><strong>Statement date:</strong> ${dateLabel(invoice.issue_date)}<br><strong>Final invoice / due date:</strong> To be confirmed<br><strong>Engagement:</strong> ${escapeHTML(engagement?.agreement_reference || "—")}</div></div>
-    <table><thead><tr><th>Description</th><th>Reference</th><th>Amount (excl. VAT)</th></tr></thead><tbody><tr><td>Professional services — instalment ${escapeHTML(workspaceData.payments.find(item=>item.id===invoice.payment_schedule_id)?.installment_number || "")}</td><td>${escapeHTML(engagement?.agreement_reference || "—")}</td><td>${money(invoice.amount,invoice.currency)}</td></tr></tbody></table>
-    <div class="amounts"><div><span>Subtotal (exclusive of VAT)</span><strong>${money(invoice.amount,invoice.currency)}</strong></div><div><span>VAT</span><span>Not calculated in this document</span></div><div class="total"><span>Subtotal before VAT</span><strong>${money(invoice.amount,invoice.currency)}</strong></div></div>
-    <div class="vat-warning">VAT has not been calculated in this document. The displayed subtotal is not the final amount payable. Amanzi Africa will confirm the applicable tax treatment and provide a final payable invoice or receipt separately.</div>
-    <p class="vat-note">Published Amanzi Africa fees are exclusive of VAT. Do not make payment based solely on the pre-VAT subtotal shown here.</p>
+    <table><thead><tr><th>Description</th><th>Reference</th><th>Statement amount</th></tr></thead><tbody><tr><td>Professional services — instalment ${escapeHTML(workspaceData.payments.find(item=>item.id===invoice.payment_schedule_id)?.installment_number || "")}</td><td>${escapeHTML(engagement?.agreement_reference || "—")}</td><td>${money(invoice.amount,invoice.currency)}</td></tr></tbody></table>
+    <div class="amounts"><div class="total"><span>Statement amount</span><strong>${money(invoice.amount,invoice.currency)}</strong></div></div>
+    <div class="vat-warning">This is a provisional, non-payable fee statement. Do not make payment against this document. Amanzi Africa will issue a final compliant invoice or receipt after eTIMS onboarding, testing and Finance clearance.</div>
     <div class="panel"><strong>Payment instructions</strong><br>Payment details are not printed on this invoice. Please contact Amanzi Africa through its verified official contact channel to receive current payment instructions. Always quote invoice number ${escapeHTML(invoice.invoice_number)} as your payment reference. Do not transfer funds to bank or mobile-money details received from unverified sources.</div>
     <div class="foot"><div><strong>Amanzi Africa</strong><br>P. O. Box 1600 00232, Ruiru, Kenya<br>amanziafrica@outlook.com · amanzi-africa.vercel.app</div><div style="text-align:right"><span class="tagline">Juhudi Leo, Imara Kesho</span><br>This invoice was generated from the Amanzi Africa client engagement register.</div></div>
     <script>window.onload=()=>window.print()<\/script></body></html>`;
@@ -896,8 +895,8 @@ function prepareInvoiceEmail(invoiceId) {
   if (!details) { showMessage("Invoice details could not be found.", "error"); return; }
   const { invoice, engagement, clientRecord } = details;
   if (!clientRecord?.email) { showMessage("This client record has no email address. Add the email before preparing the invoice.", "error"); return; }
-  const subject = encodeURIComponent(`Amanzi Africa provisional fee statement ${invoice.invoice_number} — VAT pending`);
-  const body = encodeURIComponent(`Dear ${clientRecord.client_name || "Client"},\n\nPlease find the provisional fee statement for your Amanzi Africa engagement below.\n\nInvoice: ${invoice.invoice_number}\nEngagement: ${engagement?.agreement_reference || "—"}\nSubtotal (exclusive of VAT): ${money(invoice.amount, invoice.currency)}\nFinal invoice / due date: To be confirmed\n\nThis is a provisional fee statement only, not a payable invoice. VAT has not been calculated in this document. This subtotal is not the final amount payable. Please wait for Amanzi Africa to confirm the applicable tax treatment and provide a final payable invoice or receipt before making payment. The print-ready document can be saved as a PDF and attached to this email.\n\nKind regards,\nAmanzi Africa\namanziafrica@outlook.com`);
+  const subject = encodeURIComponent(`Amanzi Africa provisional fee statement ${invoice.invoice_number}`);
+  const body = encodeURIComponent(`Dear ${clientRecord.client_name || "Client"},\n\nPlease find the provisional fee statement for your Amanzi Africa engagement below.\n\nReference: ${invoice.invoice_number}\nEngagement: ${engagement?.agreement_reference || "—"}\nStatement amount: ${money(invoice.amount, invoice.currency)}\n\nThis is a provisional fee statement only, not a payable invoice. Please do not make payment against this document. Amanzi Africa will issue a final compliant invoice or receipt after eTIMS onboarding, testing and Finance clearance. The print-ready statement can be saved as a PDF for your records.\n\nKind regards,\nAmanzi Africa\namanziafrica@outlook.com`);
   window.location.href = `mailto:${encodeURIComponent(clientRecord.email)}?subject=${subject}&body=${body}`;
 }
 
@@ -907,7 +906,7 @@ function renderServices() {
   }
   return `
     <h4 class="aa-section-title">Service catalogue</h4>
-    <p class="aa-note">All listed service fees are exclusive of VAT. VAT will be charged separately where applicable.</p>
+    <p class="aa-note">Amanzi Africa is currently not VAT registered. The published service fee schedule remains unchanged. Provisional fee statements are not payable; final compliant invoices or receipts will follow eTIMS onboarding, testing and Finance clearance.</p>
     <div class="aa-panel"><div class="aa-table-wrap"><table class="aa-table">
       <thead><tr><th>Service</th><th>Description</th><th>Standard fee</th><th>Status</th></tr></thead>
       <tbody>${workspaceData.services.map((item) => `
