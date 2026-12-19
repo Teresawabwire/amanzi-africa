@@ -23,4 +23,22 @@ for (const route of routes) {
   console.log(`PASS ${route} HTTP 200, HTML, ${body.length} bytes`);
 }
 
-console.log(`\n${routes.length}/${routes.length} public-route smoke checks passed for ${base}.`);
+console.log(`\n${routes.length}/${routes.length} public-route smoke checks passed for ${base}.`);\n
+const localReferences = new Map();
+for (const route of routes) {
+  const html = await (await fetch(new URL(route, base))).text();
+  for (const match of html.matchAll(/(?:src|href)=["']([^"']+)["']/gi)) {
+    const raw = match[1].trim();
+    if (!raw || raw.startsWith("#") || /^(?:https?:|mailto:|tel:|data:|javascript:|\/\/)/i.test(raw)) continue;
+    const url = new URL(raw, new URL(route, base));
+    if (url.origin === new URL(base).origin) localReferences.set(url.pathname + url.search, route);
+  }
+}
+
+for (const [path, sourceRoute] of localReferences) {
+  const response = await fetch(new URL(path, base), { method: "HEAD", redirect: "follow" });
+  assert.equal(response.status, 200, `Local reference ${path} from ${sourceRoute} returned HTTP ${response.status}`);
+  console.log(`PASS local reference ${path}`);
+}
+
+console.log(`\n${localReferences.size}/${localReferences.size} local referenced assets/routes passed.`);
