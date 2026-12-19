@@ -19,7 +19,7 @@ const checks = [
   ["print renderer labels document provisional", /PROVISIONAL FEE STATEMENT/.test(portal)],
   ["print renderer prohibits payment", /provisional, non-payable fee statement[\\s\\S]*Do not make payment/.test(portal)],
   ["print renderer does not display VAT as a line item", !/<th>VAT<\\/th>|VAT amount|VAT rate/i.test(portal)),
-  ["statement email prohibits payment pending eTIMS and Finance clearance", /not a payable invoice[\\s\\S]*Do not make payment[\\s\\S]*eTIMS onboarding, testing and Finance clearance/.test(portal)],
+  ["statement email prohibits payment pending eTIMS and Finance clearance", /not a payable invoice[\\s\\S]*do not make payment[\\s\\S]*eTIMS onboarding, testing and Finance clearance/.test(portal)],
   ["unverified payment coordinates are not hard-coded", !/2547\\d{8}|Bank Account:|Account Number:/.test(portal)],
   ["admin UI enforces KES 35,000 and 3%", /serviceFee !== 35000/.test(portal) && /Number\\(values\\.success_fee_percent\\) !== 3/.test(portal)],
   ["admin UI restricts agreement status to Draft or Sent", /!\\["draft", "sent"\\]\\.includes\\(values\\.agreement_status\\)/.test(portal)],
