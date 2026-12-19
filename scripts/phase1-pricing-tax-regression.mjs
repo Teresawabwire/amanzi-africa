@@ -28,7 +28,7 @@ const checks = [
 ];
 
 for (const [label, passed] of checks) {
-  console.log(\`\${passed ? "PASS" : "FAIL"} \${label}\`);
+  console.log((passed ? "PASS " : "FAIL ") + label);
   assert.ok(passed, label);
 }
-console.log(\`\\n\${checks.length}/\${checks.length} source regression checks passed.\`);
+console.log("\n" + checks.length + "/" + checks.length + " source regression checks passed.");
