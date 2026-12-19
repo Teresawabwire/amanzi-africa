@@ -17,4 +17,4 @@ for (const [label, passed] of checks) {
   console.log((passed ? "PASS " : "FAIL ") + label);
   assert.ok(passed, label);
 }
-console.log("\\n" + checks.length + "/" + checks.length + " invoice RPC security source checks passed.");
+console.log("\n" + checks.length + "/" + checks.length + " invoice RPC security source checks passed.");
