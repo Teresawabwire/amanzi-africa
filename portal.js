@@ -872,7 +872,7 @@ function printInvoice(invoiceId) {
     table{width:100%;border-collapse:collapse;margin:22px 0}th,td{padding:10px 8px;border-bottom:1px solid #dce5dd;text-align:left}th{background:#eaf1ec;color:#003820}
     .amounts{margin:18px 0 18px auto;width:58%;max-width:330px}.amounts div{display:flex;justify-content:space-between;gap:12px;padding:5px 0}
     .total{border-top:1px solid #b9c9bd;margin-top:5px;padding-top:9px;font-size:17px;font-weight:bold;color:#003820}
-    .vat-note{font-size:11px;color:#53675a}
+    .vat-note{font-size:11px;color:#53675a}.vat-warning{margin:16px 0;padding:12px 14px;border:1px solid #b8860b;background:#fffaf0;color:#5f4700;font-size:11px;font-weight:600}
     .foot{margin-top:34px;border-top:1px solid #b9cdbf;padding-top:10px;color:#66756b;font-size:10px;display:flex;justify-content:space-between;gap:12px}
     .foot strong{color:#003820}.foot .tagline{font:italic 12px Georgia,serif;color:#9a7100}
     @media print{body{width:auto;max-width:none;margin:0}button{display:none}}
@@ -880,8 +880,9 @@ function printInvoice(invoiceId) {
     <header><div><h1>INVOICE</h1><strong>${escapeHTML(invoice.invoice_number)}</strong></div><img src="/assets/amanzi-logo.png" alt="Amanzi Africa logo"></header>
     <div class="meta"><div><strong>Bill to</strong><br>${escapeHTML(recipient)}<br>${escapeHTML(clientRecord?.email || "")}<br>${escapeHTML(clientRecord?.phone || "")}</div><div><strong>Invoice date:</strong> ${dateLabel(invoice.issue_date)}<br><strong>Due date:</strong> ${dateLabel(invoice.due_date)}<br><strong>Engagement:</strong> ${escapeHTML(engagement?.agreement_reference || "—")}</div></div>
     <table><thead><tr><th>Description</th><th>Reference</th><th>Amount (excl. VAT)</th></tr></thead><tbody><tr><td>Professional services — instalment ${escapeHTML(workspaceData.payments.find(item=>item.id===invoice.payment_schedule_id)?.installment_number || "")}</td><td>${escapeHTML(engagement?.agreement_reference || "—")}</td><td>${money(invoice.amount,invoice.currency)}</td></tr></tbody></table>
-    <div class="amounts"><div><span>Subtotal (exclusive of VAT)</span><strong>${money(invoice.amount,invoice.currency)}</strong></div><div><span>VAT</span><span>Where applicable, charged separately</span></div><div class="total"><span>Total before applicable VAT</span><strong>${money(invoice.amount,invoice.currency)}</strong></div></div>
-    <p class="vat-note">All Amanzi Africa prices and fees are quoted exclusive of VAT. VAT will be charged separately where applicable.</p>
+    <div class="amounts"><div><span>Subtotal (exclusive of VAT)</span><strong>${money(invoice.amount,invoice.currency)}</strong></div><div><span>VAT</span><span>Not calculated in this document</span></div><div class="total"><span>Subtotal before VAT</span><strong>${money(invoice.amount,invoice.currency)}</strong></div></div>
+    <div class="vat-warning">VAT has not been calculated in this document. The displayed subtotal is not the final amount payable. Amanzi Africa will confirm the applicable tax treatment and provide a final payable invoice or receipt separately.</div>
+    <p class="vat-note">Published Amanzi Africa fees are exclusive of VAT. Do not make payment based solely on the pre-VAT subtotal shown here.</p>
     <div class="panel"><strong>Payment instructions</strong><br>Payment details are not printed on this invoice. Please contact Amanzi Africa through its verified official contact channel to receive current payment instructions. Always quote invoice number ${escapeHTML(invoice.invoice_number)} as your payment reference. Do not transfer funds to bank or mobile-money details received from unverified sources.</div>
     <div class="foot"><div><strong>Amanzi Africa</strong><br>P. O. Box 1600 00232, Ruiru, Kenya<br>amanziafrica@outlook.com · amanzi-africa.vercel.app</div><div style="text-align:right"><span class="tagline">Juhudi Leo, Imara Kesho</span><br>This invoice was generated from the Amanzi Africa client engagement register.</div></div>
     <script>window.onload=()=>window.print()<\/script></body></html>`;
@@ -896,7 +897,7 @@ function prepareInvoiceEmail(invoiceId) {
   const { invoice, engagement, clientRecord } = details;
   if (!clientRecord?.email) { showMessage("This client record has no email address. Add the email before preparing the invoice.", "error"); return; }
   const subject = encodeURIComponent(`Amanzi Africa invoice ${invoice.invoice_number}`);
-  const body = encodeURIComponent(`Dear ${clientRecord.client_name || "Client"},\n\nPlease find the details of your Amanzi Africa invoice below.\n\nInvoice: ${invoice.invoice_number}\nEngagement: ${engagement?.agreement_reference || "—"}\nAmount due: ${money(invoice.amount, invoice.currency)}\nDue date: ${invoice.due_date || "As agreed"}\n\nPlease quote the invoice number when making payment. The print-ready invoice can be saved as a PDF and attached to this email.\n\nKind regards,\nAmanzi Africa\namanziafrica@outlook.com`);
+  const body = encodeURIComponent(`Dear ${clientRecord.client_name || "Client"},\n\nPlease find the details of your Amanzi Africa invoice below.\n\nInvoice: ${invoice.invoice_number}\nEngagement: ${engagement?.agreement_reference || "—"}\nSubtotal (exclusive of VAT): ${money(invoice.amount, invoice.currency)}\nDue date: ${invoice.due_date || "As agreed"}\n\nVAT has not been calculated in this document. This subtotal is not the final amount payable. Please wait for Amanzi Africa to confirm the applicable tax treatment and provide a final payable invoice or receipt before making payment. The print-ready document can be saved as a PDF and attached to this email.\n\nKind regards,\nAmanzi Africa\namanziafrica@outlook.com`);
   window.location.href = `mailto:${encodeURIComponent(clientRecord.email)}?subject=${subject}&body=${body}`;
 }
 
