@@ -646,7 +646,7 @@ function renderEngagements() {
           <div class="aa-field"><label for="aa-engagement-client">Client *</label><select id="aa-engagement-client" name="client_id" required><option value="">Select a client</option>${clientOptions}</select></div>
           <div class="aa-field"><label for="aa-engagement-service">Service *</label><select id="aa-engagement-service" name="service_id" required><option value="">Select a service</option>${serviceOptions}</select></div>
           <div class="aa-field"><label for="aa-engagement-reference">Agreement reference</label><input id="aa-engagement-reference" name="agreement_reference" maxlength="100" placeholder="Leave blank to generate automatically"></div>
-          <div class="aa-field"><label for="aa-engagement-status">Agreement status *</label><select id="aa-engagement-status" name="agreement_status" required><option value="draft">Draft</option><option value="sent">Sent for signature</option><option value="signed">Signed</option><option value="active">Active</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div>
+          <div class="aa-field"><label for="aa-engagement-status">Agreement status *</label><select id="aa-engagement-status" name="agreement_status" required><option value="draft">Draft</option><option value="sent">Sent for signature</option></select></div>
           <div class="aa-field"><label for="aa-engagement-date">Agreement date</label><input id="aa-engagement-date" name="agreement_date" type="date"></div>
           <div class="aa-field"><label for="aa-engagement-fee">Agreed service fee *</label><input id="aa-engagement-fee" name="total_service_fee" type="number" min="0" step="0.01" required placeholder="Enter agreed fee"></div>
           <div class="aa-field"><label for="aa-engagement-success-fee">Success fee (%)</label><input id="aa-engagement-success-fee" name="success_fee_percent" type="number" min="0" max="100" step="0.01" value="0" required></div>
@@ -1270,12 +1270,18 @@ function attachSectionEvents() {
     const serviceSelect = engagementForm.querySelector('[name="service_id"]');
     const feeInput = engagementForm.querySelector('[name="total_service_fee"]');
     const successFeeInput = engagementForm.querySelector('[name="success_fee_percent"]');
+    const currencyInput = engagementForm.querySelector('[name="currency"]');
     const installmentsInput = engagementForm.querySelector('[name="payment_installments"]');
     serviceSelect?.addEventListener("change", () => {
       const option = serviceSelect.selectedOptions[0];
+      const isCapitalAccess = option?.dataset.serviceName === "Amanzi Capital Access";
       const standardFee = option?.dataset.standardFee;
-      feeInput.value = standardFee !== undefined && standardFee !== "" ? standardFee : "";
-      successFeeInput.value = option?.dataset.serviceName === "Amanzi Capital Access" ? "3" : "0";
+      feeInput.value = isCapitalAccess ? "35000" : (standardFee !== undefined && standardFee !== "" ? standardFee : "");
+      successFeeInput.value = isCapitalAccess ? "3" : "0";
+      currencyInput.value = isCapitalAccess ? "KES" : (currencyInput.value || "KES");
+      feeInput.readOnly = isCapitalAccess;
+      successFeeInput.readOnly = isCapitalAccess;
+      currencyInput.readOnly = isCapitalAccess;
       if (Number(feeInput.value) === 0) installmentsInput.value = "0";
       else if (Number(installmentsInput.value) < 1) installmentsInput.value = "2";
     });
@@ -1289,6 +1295,16 @@ function attachSectionEvents() {
       const values = Object.fromEntries(new FormData(engagementForm).entries());
       const serviceFee = Number(values.total_service_fee);
       const installments = serviceFee > 0 ? Number(values.payment_installments) : 0;
+      const selectedServiceName = serviceSelect.selectedOptions[0]?.dataset.serviceName || "";
+      if (selectedServiceName === "Amanzi Capital Access" &&
+          (serviceFee !== 35000 || Number(values.success_fee_percent) !== 3 || values.currency.trim().toUpperCase() !== "KES")) {
+        showMessage("Amanzi Capital Access must use the approved KES 35,000 upfront mandate fee plus 3% success fee. Any variation requires separate written authorisation.", "error");
+        return;
+      }
+      if (!["draft", "sent"].includes(values.agreement_status)) {
+        showMessage("Engagements must remain Draft or Sent until a verifiable client-signature workflow is available.", "error");
+        return;
+      }
       if (!Number.isFinite(serviceFee) || serviceFee < 0) {
         showMessage("Enter a valid agreed service fee.", "error");
         return;
