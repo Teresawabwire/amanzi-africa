@@ -38,3 +38,14 @@ test('rejects unsupported verification states and missing adjustment amounts',()
  assert.throws(()=>createCfadsReconciliation({...base,adjustments:[{...base.adjustments[0],verificationStatus:'approved_by_ai'}]}),/unsupported verification status/);
  assert.throws(()=>createCfadsReconciliation({...base,adjustments:[{...base.adjustments[0],amount:null}]}),/required/);
 });
+
+test('rejects finite CFADS inputs whose adjustment total overflows',()=>{
+ assert.throws(()=>createCfadsReconciliation({
+  ...base,
+  startingOperatingCashFlow:0,
+  adjustments:[
+   {...base.adjustments[0],id:'ADJ-A',amount:1.79e308,direction:'add'},
+   {...base.adjustments[0],id:'ADJ-B',amount:1.79e308,direction:'add'}
+  ]
+ }),/outside the supported numeric range/);
+});
