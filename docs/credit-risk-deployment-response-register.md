@@ -84,3 +84,8 @@ The assessment-record model now validates the reporting currency as a three-lett
 ## Assessment register identifier integrity — 29 December 2026
 
 The assessment-record constructor now rejects duplicate identifiers in each of the four registers: financial input records, risks, covenants and pre-drawdown conditions. This prevents ambiguous evidence links and register references within a case. Regression tests cover duplicate identifiers in all four registers. GitHub Actions run `52567785683` completed SUCCESS on code head `f1194a7cd8acf3d58f9ace536e0c0fa2f642a10f`; the full `node --test tests/*.test.js` suite passed. This remains synthetic/non-production input integrity work and does not constitute independent Credit & Risk validation or production clearance.
+
+
+## Assessment collection and evidence-link integrity — 29 December 2026
+
+Assessment-case inputs now reject malformed collection shapes for financial records, risks, covenants, pre-drawdown conditions, and financial adjustments. Risk evidence references must be supplied as an array, must not contain duplicate record IDs, and continue to be checked against existing financial-record IDs. Regression tests cover malformed collections and duplicate evidence references. GitHub Actions run `52568134702` completed SUCCESS on code head `1817210552745114b8c3d9d28553f516f491dfba`; the full `node --test tests/*.test.js` suite passed. This is synthetic/non-production input validation only; independent Credit & Risk validation and production clearance remain outstanding.
