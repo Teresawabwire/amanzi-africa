@@ -67,3 +67,13 @@ test('rejects malformed risk objects, nested records and non-numeric levels',()=
  assert.throws(()=>createRiskRecord(risk({escalationLevel:false})),/Escalation level/);
  assert.throws(()=>createRiskRecord(risk({proposedMitigations:[{action:'Act',owner:'Owner',status:false}]})),/Mitigation status/);
 });
+
+
+test('risk control evidence references must resolve and reviewed risks require a timestamped reviewer',()=>{
+ const base=risk();
+ assert.throws(()=>createRiskRecord({...base,controls:[{description:'Control',owner:'Owner',effectiveness:'effective',evidenceReference:'UNKNOWN'}]}),/must match a supplied risk evidence reference/);
+ assert.throws(()=>createRiskRecord({...base,humanReviewStatus:'reviewed'}),/requires reviewer identifier and timestamp/);
+ assert.throws(()=>createRiskRecord({...base,humanReviewStatus:'reviewed',reviewerId:'reviewer-1',reviewedAt:'2026-02-31T10:00:00Z'}),/valid calendar date/);
+ const reviewed=createRiskRecord({...base,humanReviewStatus:'reviewed',reviewerId:'reviewer-1',reviewedAt:'2026-12-29T10:00:00Z'});
+ assert.equal(reviewed.humanReviewStatus,'reviewed');
+});
