@@ -108,3 +108,15 @@ The validator explicitly does not authenticate documents, establish accounting-p
 - Implementation: `calculation-traceability.js`.
 - Regression tests: `tests/calculation-traceability.test.js` and integrated assessment tests.
 - Full synthetic Node test suite: push run `52576213574` — SUCCESS; pull-request run `52576222578` — SUCCESS, on tested commit `7af4b18222dd2c86c66fd2ade4e002c07d4a3b5c`.
+
+
+## Full financial-statement input traceability — 29 December 2026
+
+The synthetic integrated assessment now maps all 23 material raw inputs consumed by its financial analysis: six income-statement inputs, eight balance-sheet inputs, six cash-flow inputs and three debt-service inputs. Each link carries a source-record ID, expected input amount, reporting currency and relevant statement period. The validator now flags a source-record amount that differs from the value passed to the calculation, in addition to missing links/references and period or currency mismatches.
+
+The synthetic case has 23 financial source records. The records remain management-declared or analyst-estimated; the 25 review flags include the 23 calculation links plus the separately traced CFADS opening cash flow and adjustment. The result therefore remains linked pending independent verification.
+
+Regression coverage includes the full 23-input map and a deliberate source-value conflict. This is a synthetic fixture, not evidence that real borrower statements have been reconciled or authenticated.
+- Tested code head: `c6f917a592b1993ef5a0e00bd4866977f60532ac`.
+- Push run `52577094546` — SUCCESS.
+- Pull-request run `52577102149` — SUCCESS.
