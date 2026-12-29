@@ -19,6 +19,7 @@ test('calculates statement subtotals and core ratios', () => {
   assert.equal(r.balanceSheet.currentAssets, 4100000);
   assert.equal(r.balanceSheet.totalAssets, 8000000);
   assert.equal(r.balanceSheet.totalLiabilities, 4300000);
+  assert.equal(r.balanceSheet.balanceSheetReconciliationDifference, 0);
   assert.equal(r.ratios.currentRatio, 4100000 / 1800000);
   assert.equal(r.ratios.debtServiceCoverage, 1.875);
 });
