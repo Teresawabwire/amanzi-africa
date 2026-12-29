@@ -5,13 +5,13 @@
 
 ## Purpose
 
-This fixture demonstrates how the shared financial engine, financial analysis, facility scenario calculator, assessment evidence lineage, risk taxonomy, covenant controls and pre-drawdown controls can be assembled into one traceable assessment object.
+This fixture demonstrates how the shared financial engine, financial analysis, source-aware financial interpretation library, facility scenario calculator, assessment evidence lineage, risk taxonomy, covenant controls and pre-drawdown controls can be assembled into one traceable assessment object.
 
 ## Integrated sections
 
 1. Business and financing overview — synthetic case reference only.
 2. Financial performance and position — calculated from synthetic income statement and balance sheet inputs.
-3. Financial computations and explanations — ratios and reconciliations returned by the financial analysis module.
+3. Financial computations and explanations — ratios, reconciliations and four source-aware analyst interpretation records (revenue, CCC, CFADS and DSCR). The records retain synthetic source classifications, verification states, comparison context and human-review flags; they are not automated conclusions.
 4. Working-capital trends and reconciliation — CCC, DIO, DSO, DPO and operating working capital.
 5. Short- and long-term credit analysis — deliberately not concluded by this fixture.
 6. Cash flow and repayment — CFADS and debt-service inputs are explicitly synthetic.
@@ -30,6 +30,7 @@ This fixture demonstrates how the shared financial engine, financial analysis, f
 
 - All inputs and evidence references are synthetic.
 - No client data, uploads, OCR or AI extraction are used.
+- Interpretation outputs are human-review prompts only; no credit score, threshold, pass/fail or automated lending recommendation is generated.
 - The fixture does not approve, reject, score or recommend a real credit facility.
 - No universal DSCR, leverage, liquidity, covenant or risk appetite threshold is introduced.
 - Risk ratings remain uncalibrated; the fixture does not calculate an aggregate risk score.
