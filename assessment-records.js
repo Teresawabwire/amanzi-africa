@@ -42,6 +42,11 @@
     if (!choices.includes(value)) throw new TypeError(field + ' must be one of: ' + choices.join(', ') + '.');
     return value;
   }
+  function arrayOrEmpty(value, field) {
+    if (value === undefined || value === null) return [];
+    if (!Array.isArray(value)) throw new TypeError(field + ' must be an array when supplied.');
+    return value;
+  }
   function assertUniqueIds(items, field) {
     if (!Array.isArray(items)) throw new TypeError(field + ' must be an array.');
     const ids = items.map((item, index) => requiredText(item && item.id, field + ' ' + (index + 1) + ' identifier'));
@@ -87,7 +92,7 @@
         location: optionalText(source.location),
         note: optionalText(source.note)
       }),
-      adjustments: Object.freeze((input.adjustments || []).map((a, index) => Object.freeze({
+      adjustments: Object.freeze(arrayOrEmpty(input.adjustments, 'Financial adjustments').map((a, index) => Object.freeze({
         reason: requiredText(a.reason, 'Adjustment ' + (index + 1) + ' reason'),
         originalValue: amount(a.originalValue, 'Adjustment original value'),
         adjustedValue: amount(a.adjustedValue, 'Adjustment revised value'),
@@ -111,10 +116,10 @@
     const assessmentDate = date(input.assessmentDate, 'Assessment date');
     const reportingCurrency = requiredText(input.reportingCurrency, 'Reporting currency').toUpperCase();
     if (!/^[A-Z]{3}$/.test(reportingCurrency)) throw new TypeError('Reporting currency must be a three-letter ISO currency code.');
-    const financialInputs = input.financialRecords || [];
-    const riskInputs = input.riskRegister || [];
-    const covenantInputs = input.covenants || [];
-    const conditionInputs = input.preDrawdownConditions || [];
+    const financialInputs = arrayOrEmpty(input.financialRecords, 'Financial records');
+    const riskInputs = arrayOrEmpty(input.riskRegister, 'Risk register');
+    const covenantInputs = arrayOrEmpty(input.covenants, 'Covenant register');
+    const conditionInputs = arrayOrEmpty(input.preDrawdownConditions, 'Pre-drawdown conditions');
     const ids = assertUniqueIds(financialInputs, 'Financial record');
     assertUniqueIds(riskInputs, 'Risk');
     assertUniqueIds(covenantInputs, 'Covenant');
@@ -131,7 +136,8 @@
       financialRecords: Object.freeze(recordSet),
       riskRegister: Object.freeze(riskInputs.map((r, index) => {
         const id = requiredText(r.id, 'Risk ' + (index + 1) + ' identifier');
-        const linked = (r.evidenceRecordIds || []).map(x => requiredText(x, 'Risk evidence record identifier'));
+        const linked = arrayOrEmpty(r.evidenceRecordIds, 'Risk evidence references').map(x => requiredText(x, 'Risk evidence record identifier'));
+        if (new Set(linked).size !== linked.length) throw new TypeError('Risk ' + id + ' contains duplicate evidence record references.');
         linked.forEach(x => { if (!ids.includes(x)) throw new TypeError('Risk ' + id + ' references an unknown financial record: ' + x); });
         return Object.freeze({
           id, category: requiredText(r.category, 'Risk category'),
