@@ -36,3 +36,14 @@ Deployment must replace role placeholders with the accepting person's name/role 
 ## Founder approval record — AA-CR-FR-001
 
 On 29 December 2026, the Founder expressly approved all five governance resolutions. This closes the Founder policy-decision dependency for those five resolutions only. It does not close technical QA, independent Credit & Risk validation, or production release. The approval record is committed at `docs/founder-risk-governance-resolutions.md` (commit `50d0ce63ad7bd11ac001457e498aa87ab783c84d`).
+
+
+## Additional derived-value overflow hardening — 29 December 2026
+
+The shared financial computation, statement analysis and facility scenario modules now reject non-finite derived outputs rather than allowing overflow results to flow into downstream reports.
+
+- Working-capital engine safeguard and regression test: commits `b2a909e` and `7d9ff5a`; CI run `52565429662` — SUCCESS.
+- Financial statement analysis safeguard and regression test: commits `e54918b` and `22db873`; CI run `52565777754` — SUCCESS.
+- Facility scenario safeguard and corrected boundary regression test: commits `d1c3e76` and `7b91d83`; CI run `52566143557` — SUCCESS.
+
+These are automated synthetic regression results. They do not replace independent formula verification, rendered report inspection, interactive browser QA, or independent Credit & Risk validation. PR #31 remains draft and unmerged; no production clearance is implied.
