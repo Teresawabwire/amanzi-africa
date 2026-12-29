@@ -14,7 +14,7 @@
   }
   function date(value, field) {
     const v = text(value, field);
-    const m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(v);
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
     if (!m) throw new TypeError(field + ' must be an ISO calendar date.');
     const y=Number(m[1]), mo=Number(m[2]), d=Number(m[3]), dt=new Date(0);
     dt.setUTCHours(0,0,0,0); dt.setUTCFullYear(y,mo-1,d);
