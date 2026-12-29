@@ -49,7 +49,7 @@ Credit & Risk is requested to review the implementation against AA-CR-MC-001 v1.
 
 The repository workflow is `.github/workflows/financial-engine-tests.yml`; it executes `node --test tests/*.test.js` using Node.js 20.
 
-The latest completed test run for the current calculation-code baseline is GitHub Actions run **52520030462** (run 113), with the workflow conclusion SUCCESS. The tested commit is `b5ce387e0f519a59f1081b4c6e4bd58a2b726fa4`. This run includes the `hasibu-guidance` tests and the expanded edge-case suites. Subsequent changes to this review pack and response register are documentation-only; no calculation code changed after this successful run. [Workflow run](https://github.com/Teresawabwire/amanzi-africa/actions/runs/52520030462).
+The latest GitHub Actions run on the current PR head `3f8983131fa9151a67187d678294829337035900` is **52520609823** (run 116), with the `node-tests` job and `Run synthetic calculation tests` step SUCCESS. The tested PR head contains documentation-only changes after calculation-code baseline `b5ce387e0f519a59f1081b4c6e4bd58a2b726fa4`; no calculation code changed after that baseline. [Workflow run](https://github.com/Teresawabwire/amanzi-africa/actions/runs/52520609823).
 
 Test files include:
 - `tests/financial-engine.test.js`
@@ -121,17 +121,18 @@ Until separate written production-use clearance and Founder release approval:
 
 ## 9. Development preview
 
-Latest verified preview for the tested calculation-code baseline `b5ce387e0f519a59f1081b4c6e4bd58a2b726fa4` is READY (deployment `dpl_CViCzcxgsTYLurHaWG49kcBdc8iG`):
-https://amanzi-africa-ibs7zk7io-teresagaudensiaabongowabwire-1496.vercel.app
+Latest verified Vercel preview for current PR head `3f8983131fa9151a67187d678294829337035900` is READY (deployment `dpl_499CpYqu1TiP9Hh1dpCdgstsZLyd`):
+https://amanzi-africa-fvtv9yl36-teresagaudensiaabongowabwire-1496.vercel.app
 
-Vercel build logs confirm the deployment cloned the exact `b5ce387` branch commit, completed the build and reached READY. Rendered desktop/mobile interaction, report print layout and end-to-end browser acceptance remain open. Preview readiness is not Credit & Risk approval or production-use clearance.
+Vercel build logs confirm the deployment cloned the exact `3f89831` branch commit, completed deployment and reached READY. This verifies deployment status only. The connected browser interface available in this session is read-only and exposes an existing tab on an older preview deployment; it cannot navigate to the current preview or perform clicks, input, screenshots or print-dialog checks. Therefore rendered desktop/mobile interaction, Hasibu report output, print layout and end-to-end browser acceptance have **not** been completed. Preview readiness is not browser acceptance, Credit & Risk approval or production-use clearance.
 
 ## 10. Deployment response and current QA findings
 
 - Formal validation request: [GitHub Issue #33](https://github.com/Teresawabwire/amanzi-africa/issues/33), issued 29 December 2026 under Founder approval.
 - Finding-by-finding response register: `docs/credit-risk-deployment-response-register.md`.
 - CR-001: fixed DSO/DIO cut-offs and fixed CCC interpretation band were removed from Hasibu/CCC guidance. The facility pathway now follows the client's stated financing purpose; no fixed tenor is prescribed. Automated tests passed on calculation-code baseline `b5ce387`; independent Credit & Risk review remains required.
-- CR-010: Hasibu Lite's generated print report currently uses a custom HTML header/footer rather than the exact official Amanzi letterhead. Treat report output as not cleared for issue until the approved stationery template is selected and applied without altering its artwork, followed by page-by-page visual QA.
+- CR-005/006: Automated tests are passing, but interactive browser QA and output-level review are still open. The current session's browser connection is read-only; it cannot drive the current preview. Deployment must execute the desktop/mobile checklist and attach dated screenshots, browser/device details, test values and expected/actual results.
+- CR-010: The official source `Amanzi_Africa_Letterhead_Designs.pdf` was inspected (three A4 stationery designs). The current `hasibu-lite.js` report generator still creates its own HTML logo header and custom footer; it does not use the official letterhead. This is a confirmed report-output defect and release blocker. The original letterhead artwork must be used unchanged, with a selected first-page/continuation design, and verified page by page before report output is cleared.
 - No real client documents, uploads, OCR or third-party AI processing were used.
 
 ## 11. Reviewer sign-off record
