@@ -89,3 +89,34 @@ test('requires a three-letter reporting currency for assessment cases', () => {
     financialRecords: [], createdBy: 'synthetic-test', createdAt: '2026-12-29T12:00:00Z'
   }), /three-letter ISO currency code/);
 });
+
+test('rejects duplicate identifiers in every assessment register', () => {
+  const base = {
+    caseId: 'CASE-DUPLICATES', clientReference: 'SYNTHETIC-CLIENT-05',
+    assessmentDate: '2026-12-29', reportingCurrency: 'KES',
+    financialRecords: [record(), record({ metric: 'Costs' })],
+    createdBy: 'synthetic-test', createdAt: '2026-12-29T12:00:00Z'
+  };
+  assert.throws(() => createAssessmentCase(base), /Financial record identifiers must be unique/);
+  assert.throws(() => createAssessmentCase({
+    ...base, financialRecords: [record()],
+    riskRegister: [
+      { id: 'R-DUP', category: 'liquidity', description: 'Risk one' },
+      { id: 'R-DUP', category: 'market', description: 'Risk two' }
+    ]
+  }), /Risk identifiers must be unique/);
+  assert.throws(() => createAssessmentCase({
+    ...base, financialRecords: [record()],
+    covenants: [
+      { id: 'C-DUP', category: 'reporting', rationale: 'Reason', measurement: 'Monthly' },
+      { id: 'C-DUP', category: 'reporting', rationale: 'Reason', measurement: 'Quarterly' }
+    ]
+  }), /Covenant identifiers must be unique/);
+  assert.throws(() => createAssessmentCase({
+    ...base, financialRecords: [record()],
+    preDrawdownConditions: [
+      { id: 'P-DUP', description: 'Condition one', requiredEvidence: 'Evidence one' },
+      { id: 'P-DUP', description: 'Condition two', requiredEvidence: 'Evidence two' }
+    ]
+  }), /Pre-drawdown condition identifiers must be unique/);
+});
