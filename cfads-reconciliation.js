@@ -21,7 +21,7 @@
     if (!/^[A-Z]{3}$/.test(currency)) throw new TypeError('Currency must be a three-letter uppercase code.');
     const periodStart = requiredText(input.periodStart, 'Period start');
     const periodEnd = requiredText(input.periodEnd, 'Period end');
-    if (Date.parse(periodStart) === NaN || Date.parse(periodEnd) === NaN || periodStart > periodEnd) throw new TypeError('A valid, ordered reporting period is required.');
+    if (Number.isNaN(Date.parse(periodStart)) || Number.isNaN(Date.parse(periodEnd)) || periodStart > periodEnd) throw new TypeError('A valid, ordered reporting period is required.');
     const opening = finiteAmount(input.startingOperatingCashFlow, 'Starting operating cash flow', true);
     if (!Array.isArray(input.adjustments) || input.adjustments.length === 0) throw new TypeError('Provide explicit CFADS reconciliation adjustments; no standard bridge is assumed.');
     const ids = new Set();
