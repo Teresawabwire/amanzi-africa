@@ -50,6 +50,7 @@
         {id:'FIN-BS-01',metric:'Closing inventory',value:2100000,currency:'KES',periodStart:'2026-06-30',periodEnd:'2026-06-30',sourceType:'management_accounts',verificationStatus:'management_declared',source:{reference:'SYN-DOC-BS-01'},capturedAt:'2026-12-29T12:00:00Z',methodologyVersion:'0.1.0'},
         {id:'FIN-CF-01',metric:'Cash available for debt service',value:700000,currency:'KES',periodStart:'2025-07-01',periodEnd:'2026-06-30',sourceType:'analyst_estimate',verificationStatus:'analyst_estimated',source:{reference:'SYN-WP-CFADS-01',note:'Illustrative synthetic estimate'},limitations:'Requires independent reconciliation and verification.',capturedAt:'2026-12-29T12:00:00Z',methodologyVersion:'0.1.0'}
       ],
+      riskRegister:[{id:'SYN-RISK-01',category:'market_customer_concentration',description:'Illustrative buyer concentration risk',evidenceRecordIds:['FIN-BS-01']}],
       covenants:[{id:'SYN-COV-01',category:'reporting_information',rationale:'Support periodic monitoring',measurement:'Receipt of management accounts',evidence:'Management accounts',testingFrequency:'Quarterly'}],
       preDrawdownConditions:[{id:'SYN-PD-01',description:'Verify executed buyer contract',requiredEvidence:'Executed buyer contract',verificationOwner:'Independent reviewer'}]
     });
@@ -93,6 +94,16 @@
       escalationTrigger:'Material deterioration against lender-approved monitoring terms',
       origin:'analyst_observation',humanReviewStatus:'not_reviewed',methodologyVersion:'1.0.0'
     });
+    const mitigation = controls.createMitigationAction({
+      id:'SYN-MIT-01',linkedRiskId:'SYN-RISK-01',action:'Obtain buyer confirmations and diversify sales channels',
+      owner:'Management',dueDate:'2027-02-15'
+    });
+    const monitoringEvent = controls.createMonitoringEvent({
+      id:'SYN-MON-01',caseReference:'SYN-AA-2026-001',indicator:'Overdue receivables and top-buyer concentration',
+      observedValue:'Synthetic baseline pending verified measurement',unit:'text',observationDate:'2026-12-29',
+      sourceReference:'SYN-AR-01',verificationStatus:'management_declared',linkedRiskIds:['SYN-RISK-01'],
+      escalationOwner:'Credit & Risk reviewer',actionRequired:'Review against lender-approved monitoring terms'
+    });
     const covenant = controls.createCovenant({
       id:'SYN-COV-02',category:'reporting_information',rationale:'Provide timely information for monitoring',
       measurement:'Quarterly management accounts received',evidenceRequired:'Signed management accounts',
@@ -123,6 +134,8 @@
       workingCapital,
       facilityScenarios:facility,
       riskRegister:[risk],
+      mitigationRegister:[mitigation],
+      monitoringRegister:[monitoringEvent],
       covenantRegister:[covenant],
       preDrawdownRegister:[condition],
       outstandingInformation:[
@@ -184,12 +197,28 @@
     if (!Array.isArray(report.covenantRegister) || report.covenantRegister.some(x => !x || x.status !== 'proposed_not_approved')) {
       throw new Error('Synthetic covenants must remain proposed.');
     }
+    const caseRisks = Array.isArray(report.case.riskRegister) ? report.case.riskRegister : [];
+    const caseCovenants = Array.isArray(report.case.covenantRegister) ? report.case.covenantRegister : [];
+    const caseConditions = Array.isArray(report.case.preDrawdownConditions) ? report.case.preDrawdownConditions : [];
+    const risks = Array.isArray(report.riskRegister) ? report.riskRegister : [];
+    const mitigations = Array.isArray(report.mitigationRegister) ? report.mitigationRegister : [];
+    const monitoring = Array.isArray(report.monitoringRegister) ? report.monitoringRegister : [];
+    const covenants = Array.isArray(report.covenantRegister) ? report.covenantRegister : [];
+    const conditions = Array.isArray(report.preDrawdownRegister) ? report.preDrawdownRegister : [];
+    const ids = [...(report.case.financialRecords || []).map(x => x.id), ...caseRisks.map(x => x.id), ...caseCovenants.map(x => x.id), ...caseConditions.map(x => x.id), ...mitigations.map(x => x && x.id), ...monitoring.map(x => x && x.id)];
+    if (ids.some(x => typeof x !== 'string' || !x.trim()) || new Set(ids).size !== ids.length) throw new Error('Assessment identifiers must be present and unique across registers.');
+    const riskIds = new Set(caseRisks.map(x => x.id));
+    if (risks.length !== riskIds.size || risks.some(x => !x || !riskIds.has(x.id))) throw new Error('Detailed risk records must match the assessment case risk register.');
+    if (covenants.length !== caseCovenants.length || covenants.some(x => !x || !caseCovenants.some(y => y.id === x.id))) throw new Error('Covenant records must match the assessment case covenant register.');
+    if (conditions.length !== caseConditions.length || conditions.some(x => !x || !caseConditions.some(y => y.id === x.id))) throw new Error('Pre-drawdown records must match the assessment case condition register.');
+    if (mitigations.some(x => !x || !riskIds.has(x.linkedRiskId))) throw new Error('Every mitigation must reference a risk in this assessment case.');
+    if (monitoring.some(x => !x || x.caseReference !== report.case.caseId || x.linkedRiskIds.some(id => !riskIds.has(id)))) throw new Error('Monitoring events must reference this assessment case and its known risks.');
     if (!Array.isArray(report.sections) || report.sections.length !== 16 ||
         report.sections.some((section, index) => !section || section.number !== index + 1) ||
         report.sections[15].status !== 'required_before_operational_use') {
       throw new Error('Synthetic integrated report must retain all 16 controlled sections.');
     }
-    return Object.freeze({valid:true,checks:Object.freeze(['synthetic-only fixture','no real client data','no automated credit decision','production use blocked','human review required','pre-drawdown unverified','covenants proposed','16 controlled sections'])});
+    return Object.freeze({valid:true,checks:Object.freeze(['synthetic-only fixture','no real client data','no automated credit decision','production use blocked','human review required','pre-drawdown unverified','covenants proposed','cross-register identifiers unique','risk and case links valid','monitoring linked to case','16 controlled sections'])});
   }
   return Object.freeze({createSyntheticAssessment,validateReport});
 });
