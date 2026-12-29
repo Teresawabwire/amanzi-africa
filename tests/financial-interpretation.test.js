@@ -88,6 +88,7 @@ test('flags currency and period-length mismatches in comparisons', () => {
 
 test('rejects invalid dates, reversed periods, currencies and source classifications', () => {
   assert.throws(() => interpretFinancialObservation({ ...base, periodStart: 'not-a-date' }), /ISO date/);
+  assert.throws(() => interpretFinancialObservation({ ...base, periodStart: '2025-02-30' }), /valid calendar date/);
   assert.throws(() => interpretFinancialObservation({ ...base, periodStart: '2026-07-01' }), /cannot precede/);
   assert.throws(() => interpretFinancialObservation({ ...base, currency: 'KESX' }), /three-letter/);
   assert.throws(() => interpretFinancialObservation({ ...base, sourceType: 'unapproved_source' }), /must be one of/);
