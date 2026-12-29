@@ -163,9 +163,11 @@
     const covenantInputs = arrayOrEmpty(input.covenants, 'Covenant register');
     const conditionInputs = arrayOrEmpty(input.preDrawdownConditions, 'Pre-drawdown conditions');
     const ids = assertUniqueIds(financialInputs, 'Financial record');
-    assertUniqueIds(riskInputs, 'Risk');
-    assertUniqueIds(covenantInputs, 'Covenant');
-    assertUniqueIds(conditionInputs, 'Pre-drawdown condition');
+    const riskIds = assertUniqueIds(riskInputs, 'Risk');
+    const covenantIds = assertUniqueIds(covenantInputs, 'Covenant');
+    const conditionIds = assertUniqueIds(conditionInputs, 'Pre-drawdown condition');
+    const allIds = [...ids, ...riskIds, ...covenantIds, ...conditionIds];
+    if (new Set(allIds).size !== allIds.length) throw new TypeError('Identifiers must be unique across all assessment registers.');
     const records = financialInputs.map(createFinancialInputRecord);
     const recordSet = records.map((r, index) => Object.freeze({ id: ids[index], ...r }));
     return Object.freeze({
