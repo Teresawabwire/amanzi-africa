@@ -158,3 +158,23 @@ test('requires explicit valid ISO timestamps and rejects non-text optional metad
     financialRecords: [], createdBy: 'synthetic-test', createdAt: '2026-12-29T12:00:00'
   }), /ISO 8601 timestamp with an explicit timezone/);
 });
+
+test('rejects out-of-range timezone offsets and validates review timestamps', () => {
+  for (const value of [
+    '2026-12-29T12:00:00+14:01',
+    '2026-12-29T12:00:00+15:00',
+    '2026-12-29T12:00:00+01:60',
+    '2026-12-29T12:00:00-15:00'
+  ]) {
+    assert.throws(() => createFinancialInputRecord(record({ capturedAt: value })), /invalid timezone offset/);
+  }
+  assert.throws(() => createFinancialInputRecord(record({
+    reviewStatus: 'reviewed',
+    reviewer: { id: 'reviewer-01', reviewedAt: '2026-12-29T12:00:00' }
+  })), /explicit timezone/);
+  const accepted = createFinancialInputRecord(record({
+    reviewStatus: 'reviewed',
+    reviewer: { id: 'reviewer-01', reviewedAt: '2026-12-29T12:00:00+03:00' }
+  }));
+  assert.equal(accepted.review.reviewedAt, '2026-12-29T12:00:00+03:00');
+});
