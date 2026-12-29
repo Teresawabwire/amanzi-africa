@@ -40,6 +40,25 @@
     if (!list.includes(v)) throw new TypeError(field + ' must be one of: ' + list.join(', '));
     return v;
   }
+  function isoDate(v, field) {
+    const s = text(v, field);
+    const m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(s);
+    if (!m) throw new TypeError(field + ' must be YYYY-MM-DD.');
+    const d = new Date(0); d.setUTCHours(0,0,0,0); d.setUTCFullYear(Number(m[1]), Number(m[2])-1, Number(m[3]));
+    if (d.getUTCFullYear() !== Number(m[1]) || d.getUTCMonth() !== Number(m[2])-1 || d.getUTCDate() !== Number(m[3])) throw new TypeError(field + ' must be a valid calendar date.');
+    return s;
+  }
+  function isoTimestamp(v, field) {
+    const s = text(v, field);
+    const m = /^(\\d{4}-\\d{2}-\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})(?:\\.\\d{1,9})?(Z|[+-]\\d{2}:\\d{2})$/.exec(s);
+    if (!m) throw new TypeError(field + ' must be an ISO 8601 timestamp with timezone.');
+    isoDate(m[1], field + ' date');
+    const h=Number(m[2]), min=Number(m[3]), sec=Number(m[4]);
+    if (h>23 || min>59 || sec>59) throw new TypeError(field + ' contains an invalid time.');
+    if (m[5] !== 'Z') { const oh=Number(m[5].slice(1,3)), om=Number(m[5].slice(4,6)); if(oh>14 || om>59 || (oh===14 && om!==0)) throw new TypeError(field + ' contains an invalid timezone offset.'); }
+    if (!Number.isFinite(Date.parse(s))) throw new TypeError(field + ' must be a valid timestamp.');
+    return s;
+  }
   function level(v, field) {
     if (typeof v !== 'number' && typeof v !== 'string') throw new TypeError(field + ' must be a numeric level from 1 to 5.');
     if (typeof v === 'string' && !/^[1-5]$/.test(v.trim())) throw new TypeError(field + ' must be an integer from 1 to 5.');
@@ -64,8 +83,18 @@
     });
     });
     if (!evidence.length) throw new TypeError('At least one supporting evidence item is required; missing evidence cannot imply low risk.');
+    const controlRecords = controlsInput.map((c,i) => {
+      recordObject(c, 'Control ' + (i + 1));
+      const evidenceReference = c.evidenceReference == null ? null : text(c.evidenceReference, 'Control evidence reference');
+      if (evidenceReference && !evidence.some(e => e.reference === evidenceReference)) throw new TypeError('Control evidence reference must match a supplied risk evidence reference.');
+      return Object.freeze({ description:text(c.description,'Control ' + (i+1) + ' description'), owner:text(c.owner,'Control owner'), effectiveness:choice(c.effectiveness,CONTROL_EFFECTIVENESS,'Control effectiveness'), evidenceReference });
+    });
     const inherent = Object.freeze({ likelihood: level(inherentInput.likelihood, 'Inherent likelihood'), impact: level(inherentInput.impact, 'Inherent impact'), rating: inherentInput.rating == null ? null : text(input.inherent.rating, 'Inherent rating') });
     const residual = Object.freeze({ likelihood: level(residualInput.likelihood, 'Residual likelihood'), impact: level(residualInput.impact, 'Residual impact'), rating: residualInput.rating == null ? null : text(input.residual.rating, 'Residual rating') });
+    const reviewerId = input.reviewerId == null ? null : text(input.reviewerId, 'Reviewer identifier');
+    const reviewedAt = input.reviewedAt == null ? null : isoTimestamp(input.reviewedAt, 'Review timestamp');
+    const reviewStatus = choice(input.humanReviewStatus === undefined ? 'not_reviewed' : input.humanReviewStatus, REVIEW, 'Human review status');
+    if (reviewStatus !== 'not_reviewed' && (!reviewerId || !reviewedAt)) throw new TypeError('A reviewed risk requires reviewer identifier and timestamp.');
     return Object.freeze({
       schemaVersion: VERSION,
       id: text(input.id, 'Risk identifier'),
@@ -74,21 +103,13 @@
       rootCause: text(input.rootCause, 'Risk root cause'),
       evidence: Object.freeze(evidence),
       inherent,
-      controls: Object.freeze(controlsInput.map((c, i) => {
-        recordObject(c, 'Control ' + (i + 1));
-        return Object.freeze({
-        description: text(c.description, 'Control ' + (i + 1) + ' description'),
-        owner: text(c.owner, 'Control owner'),
-        effectiveness: choice(c.effectiveness, CONTROL_EFFECTIVENESS, 'Control effectiveness'),
-        evidenceReference: c.evidenceReference == null ? null : text(c.evidenceReference, 'Control evidence reference')
-      });
-      })),
+      controls: Object.freeze(controlRecords),
       proposedMitigations: Object.freeze(mitigationsInput.map((m, i) => {
         recordObject(m, 'Mitigation ' + (i + 1));
         return Object.freeze({
         action: text(m.action, 'Mitigation ' + (i + 1) + ' action'),
         owner: text(m.owner, 'Mitigation owner'),
-        dueDate: m.dueDate == null ? null : text(m.dueDate, 'Mitigation due date'),
+        dueDate: m.dueDate == null ? null : isoDate(m.dueDate, 'Mitigation due date'),
         status: choice(m.status === undefined ? 'proposed' : m.status, ['proposed','in_progress','implemented','verified'], 'Mitigation status')
       });
       })),
@@ -98,9 +119,9 @@
       escalationTrigger: text(input.escalationTrigger, 'Escalation trigger'),
       escalationLevel: choice(input.escalationLevel === undefined ? 'not_set' : input.escalationLevel, ESCALATION, 'Escalation level'),
       origin: choice(input.origin, ORIGINS, 'Risk origin'),
-      humanReviewStatus: choice(input.humanReviewStatus === undefined ? 'not_reviewed' : input.humanReviewStatus, REVIEW, 'Human review status'),
-      reviewerId: input.reviewerId == null ? null : text(input.reviewerId, 'Reviewer identifier'),
-      reviewedAt: input.reviewedAt == null ? null : text(input.reviewedAt, 'Review timestamp'),
+      humanReviewStatus: reviewStatus,
+      reviewerId,
+      reviewedAt,
       ratingCalibrationStatus: 'not_calibrated_no_automatic_rating',
       methodologyVersion: text(input.methodologyVersion, 'Methodology version')
     });
