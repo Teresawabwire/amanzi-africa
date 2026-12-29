@@ -25,6 +25,9 @@ test('rejects missing, negative and non-finite values', () => {
   assert.throws(() => calculateWorkingCapitalCycle(null), /required/);
   assert.throws(() => calculateWorkingCapitalCycle({ ...sample, inventory: -1 }), /non-negative/);
   assert.throws(() => calculateWorkingCapitalCycle({ ...sample, sales: NaN }), /finite/);
+  for (const missing of [undefined, null, '', '   ', false]) {
+    assert.throws(() => calculateWorkingCapitalCycle({ ...sample, inventory: missing }), /required/);
+  }
 });
 
 test('rejects zero denominators', () => {
