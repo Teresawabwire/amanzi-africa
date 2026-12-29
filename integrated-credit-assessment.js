@@ -74,7 +74,7 @@
       rationale:'Evidence transaction and repayment source',evidenceRequired:'Executed buyer contract',
       verificationProcedure:'Independent counterparty confirmation',verificationOwner:'Independent reviewer'
     });
-    return Object.freeze({
+    const report = {
       reportType:'INTERNAL_SYNTHETIC_DEVELOPMENT_SAMPLE',
       reportStatus:'NOT_FOR_CLIENT_OR_LENDER_USE',
       case:assessmentCase,
@@ -113,7 +113,26 @@
         automatedCreditDecision:false,
         generatedAt:'2026-12-29T12:00:00Z'
       }
-    });
+    };
+    report.sections = Object.freeze([
+      {number:1,title:'Business and financing overview',status:'synthetic_only',content:{caseReference:assessmentCase.caseId,clientReference:assessmentCase.clientReference,facilityPurpose:'Illustrative working-capital scenario only.'}},
+      {number:2,title:'Financial performance and position',status:'calculated_from_synthetic_inputs',content:{incomeStatement:analysis.incomeStatement,balanceSheet:analysis.balanceSheet}},
+      {number:3,title:'Financial computations and explanations',status:'calculated_with_limitations',content:{ratios:analysis.ratios,explanations:analysis.explanations,availability:analysis.availability}},
+      {number:4,title:'Trends and reconciliations',status:'requires_period_comparatives_and_review',content:{balanceSheetReconciliationDifference:analysis.balanceSheet.balanceSheetReconciliationDifference,cashReconciliationDifference:analysis.cashFlow.cashReconciliationDifference,workingCapital}},
+      {number:5,title:'Short- and long-term credit analysis',status:'not_concluded',content:{note:'Requires verified maturity profile, debt schedule, asset quality, operating cycle and repayment source evidence.'}},
+      {number:6,title:'Cash flow and repayment analysis',status:'illustrative_inputs_only',content:{cashFlow:analysis.cashFlow,debtService:analysis.debtService,dscr:analysis.ratios.debtServiceCoverage}},
+      {number:7,title:'Facility sizing and repayment scenarios',status:'illustrative_not_recommended',content:facility},
+      {number:8,title:'Risk register and classification',status:'human_review_pending',content:[risk]},
+      {number:9,title:'Mitigation and residual exposure',status:'proposed_not_verified',content:risk.proposedMitigations},
+      {number:10,title:'Proposed covenants',status:'not_approved',content:[covenant]},
+      {number:11,title:'Pre-drawdown conditions',status:'unverified',content:[condition]},
+      {number:12,title:'Stress testing',status:'illustrative_not_calibrated',content:facility.stressScenarios},
+      {number:13,title:'Monitoring and early warning',status:'requires_lender_terms_and_human_review',content:{indicator:risk.monitoringIndicator,escalationTrigger:risk.escalationTrigger}},
+      {number:14,title:'Outstanding information, assumptions and limitations',status:'open',content:{outstandingInformation:report.outstandingInformation,assumptionsAndLimitations:report.assumptionsAndLimitations}},
+      {number:15,title:'Analyst observations and recommendation',status:'no_credit_recommendation',content:{observation:'Synthetic scenario only; no real borrower assessment is performed.',recommendation:'No lending recommendation is made.'}},
+      {number:16,title:'Independent human review and decision records',status:'required_before_operational_use',content:{humanReviewRequired:true,creditDecision:'NOT_MADE',productionUseCleared:false}}
+    ]);
+    return Object.freeze(report);
   }
   function validateReport(report) {
     if (!report || report.reportType !== 'INTERNAL_SYNTHETIC_DEVELOPMENT_SAMPLE') throw new TypeError('Only the synthetic internal sample is supported.');
