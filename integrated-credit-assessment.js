@@ -24,6 +24,7 @@
     const riskModule = requireModule('risk-taxonomy.js','AmanziRiskTaxonomy','createRiskRecord');
     const controls = requireModule('credit-controls.js','AmanziCreditControls','createCovenant');
     const engine = requireModule('financial-engine.js','AmanziFinancialEngine','calculateWorkingCapitalCycle');
+    const interpretationModule = requireModule('financial-interpretation.js','AmanziFinancialInterpretation','interpretFinancialObservation');
 
     const cfadsReconciliation = cfadsModule.createCfadsReconciliation({currency:'KES',periodStart:'2025-07-01',periodEnd:'2026-06-30',startingOperatingCashFlow:950000,adjustments:[{id:'SYN-CFADS-ADJ-01',category:'capital_expenditure',description:'Cash capital expenditure',amount:250000,direction:'subtract',rationale:'Deduct the supplied synthetic cash capital expenditure for this illustrative CFADS definition.',sourceReference:'SYN-CF-01',verificationStatus:'management_declared'}]});
     const analysis = analysisModule.calculateFinancialAnalysis({
@@ -52,6 +53,35 @@
       covenants:[{id:'SYN-COV-01',category:'reporting_information',rationale:'Support periodic monitoring',measurement:'Receipt of management accounts',evidence:'Management accounts',testingFrequency:'Quarterly'}],
       preDrawdownConditions:[{id:'SYN-PD-01',description:'Verify executed buyer contract',requiredEvidence:'Executed buyer contract',verificationOwner:'Independent reviewer'}]
     });
+    const financialInterpretations = [
+      interpretationModule.interpretFinancialObservation({
+        metric:'revenue',value:analysis.incomeStatement.revenue,currency:'KES',unit:'KES',
+        periodStart:'2025-07-01',periodEnd:'2026-06-30',
+        sourceType:'management_accounts',verificationStatus:'management_declared',
+        sourceReference:'SYN-DOC-IS-01',accountingBasis:'accrual'
+      }),
+      interpretationModule.interpretFinancialObservation({
+        metric:'ccc',value:workingCapital.cashConversionCycle,currency:'KES',unit:'days',
+        periodStart:'2025-07-01',periodEnd:'2026-06-30',
+        sourceType:'management_accounts',verificationStatus:'management_declared',
+        sourceReference:'SYN-WC-01',accountingBasis:'accrual',
+        limitations:'Derived from synthetic average balances and annual flow proxies.'
+      }),
+      interpretationModule.interpretFinancialObservation({
+        metric:'cfads',value:cfadsReconciliation.cashAvailableForDebtService,currency:'KES',unit:'KES',
+        periodStart:'2025-07-01',periodEnd:'2026-06-30',
+        sourceType:'analyst_estimate',verificationStatus:'analyst_estimated',
+        sourceReference:'SYN-WP-CFADS-01',accountingBasis:'accrual',
+        limitations:'Illustrative synthetic reconciliation; requires independent review.'
+      }),
+      interpretationModule.interpretFinancialObservation({
+        metric:'dscr',value:analysis.ratios.debtServiceCoverage,currency:'KES',unit:'times',
+        periodStart:'2025-07-01',periodEnd:'2026-06-30',
+        sourceType:'analyst_estimate',verificationStatus:'analyst_estimated',
+        sourceReference:'SYN-WP-DSCR-01',accountingBasis:'accrual',
+        limitations:'Illustrative ratio based on synthetic CFADS and debt-service inputs.'
+      })
+    ];
     const risk = riskModule.createRiskRecord({
       id:'SYN-RISK-01',category:'market_customer_concentration',
       description:'Illustrative dependence on a limited number of buyers may delay collections.',
@@ -88,6 +118,7 @@
         humanReviewRequired:true
       },
       financialAnalysis:analysis,
+      financialInterpretations:Object.freeze(financialInterpretations),
       cfadsReconciliation,
       workingCapital,
       facilityScenarios:facility,
@@ -120,7 +151,7 @@
     report.sections = Object.freeze([
       {number:1,title:'Business and financing overview',status:'synthetic_only',content:{caseReference:assessmentCase.caseId,clientReference:assessmentCase.clientReference,facilityPurpose:'Illustrative working-capital scenario only.'}},
       {number:2,title:'Financial performance and position',status:'calculated_from_synthetic_inputs',content:{incomeStatement:analysis.incomeStatement,balanceSheet:analysis.balanceSheet}},
-      {number:3,title:'Financial computations and explanations',status:'calculated_with_limitations',content:{ratios:analysis.ratios,explanations:analysis.explanations,availability:analysis.availability}},
+      {number:3,title:'Financial computations and explanations',status:'calculated_with_limitations',content:{ratios:analysis.ratios,explanations:analysis.explanations,availability:analysis.availability,financialInterpretations}},
       {number:4,title:'Trends and reconciliations',status:'requires_period_comparatives_and_review',content:{balanceSheetReconciliationDifference:analysis.balanceSheet.balanceSheetReconciliationDifference,cashReconciliationDifference:analysis.cashFlow.cashReconciliationDifference,workingCapital}},
       {number:5,title:'Short- and long-term credit analysis',status:'not_concluded',content:{note:'Requires verified maturity profile, debt schedule, asset quality, operating cycle and repayment source evidence.'}},
       {number:6,title:'Cash flow and repayment analysis',status:'illustrative_inputs_only',content:{cashFlow:analysis.cashFlow,cfadsReconciliation,debtService:analysis.debtService,dscr:analysis.ratios.debtServiceCoverage}},
