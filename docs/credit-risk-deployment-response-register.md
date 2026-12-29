@@ -132,3 +132,15 @@ The current PR head is `c3a4622a1d426fdb671ae43867a97340f25bbd67`. GitHub Action
 ## Current PR-head CI verification — 29 December 2026, 20:06 EAT
 
 PR #31 was checked directly and remains open, draft and unmerged. Its current head is `fa85bf14799d74bde2f6d19427b396ecb31b4bc6`. GitHub Actions pull-request run `52570912490` completed SUCCESS on that exact head; the `node-tests` job completed checkout, Node.js setup and the full `node --test tests/*.test.js` step successfully. This supersedes the earlier current-head entry above for the present PR state. It confirms automated synthetic test execution only. The current-head preview rebuild, interactive desktop/mobile QA, rendered Hasibu Lite letterhead output, independent formula workpapers, Deployment technical acceptance and independent Credit & Risk validation remain unverified/open. PR #31 remains draft and unmerged; no production clearance is implied.
+
+
+## Assessment register entry-shape validation — 29 December 2026
+
+Assessment-case validation now rejects non-object entries within risk, covenant, pre-drawdown and financial-adjustment collections before reading their fields. Risk origin and human-review status now default only when omitted; supplied falsey or malformed values are rejected rather than silently replaced. Regression tests cover null/array/string entries, malformed adjustments, invalid risk-origin and review states, and valid omitted defaults.
+
+- Implementation commit: `b46cd77e5fec548762836e9b1f9cca8d1f502390`.
+- Regression-test / PR head: `3c5749766f79e81d5400f5da7f1a7d1536c64b32`.
+- GitHub Actions push run `52571286275` — SUCCESS; `node-tests` completed the full `node --test tests/*.test.js` step.
+- PR #31 remains open, draft and unmerged.
+
+This confirms synthetic input-validation tests only. It does not establish independent formula verification, rendered report correctness, interactive browser QA, Deployment technical acceptance, independent Credit & Risk validation or production clearance.
