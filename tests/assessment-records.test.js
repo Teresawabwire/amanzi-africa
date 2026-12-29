@@ -178,3 +178,11 @@ test('rejects out-of-range timezone offsets and validates review timestamps', ()
   }));
   assert.equal(accepted.review.reviewedAt, '2026-12-29T12:00:00+03:00');
 });
+
+test('rejects object and array coercion for financial values and source pages', () => {
+  assert.throws(() => createFinancialInputRecord(record({ value: [] })), /number or numeric text/);
+  assert.throws(() => createFinancialInputRecord(record({ value: {} })), /number or numeric text/);
+  assert.throws(() => createFinancialInputRecord(record({ source: { page: true } })), /positive whole number/);
+  assert.throws(() => createFinancialInputRecord(record({ source: { page: ['3'] } })), /positive whole number/);
+  assert.equal(createFinancialInputRecord(record({ source: { page: '3' } })).source.page, 3);
+});
