@@ -1,0 +1,31 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {createCfadsReconciliation}=require('../cfads-reconciliation.js');
+const base={currency:'KES',periodStart:'2025-07-01',periodEnd:'2026-06-30',startingOperatingCashFlow:950000,adjustments:[{id:'ADJ-01',category:'capital_expenditure',description:'Cash capital expenditure',amount:250000,direction:'subtract',rationale:'Deduct cash investment outflow for the stated CFADS definition',sourceReference:'SYN-CF-01',verificationStatus:'management_declared'}]};
+test('reconciles operating cash flow to CFADS using explicit supplied adjustments',()=>{
+ const r=createCfadsReconciliation(base);
+ assert.equal(r.cashAvailableForDebtService,700000);
+ assert.equal(r.totalAdjustments,-250000);
+ assert.equal(r.reconciliationStatus,'calculated_subject_to_source_verification');
+});
+test('does not invent a standard CFADS bridge or adjustments',()=>{
+ assert.throws(()=>createCfadsReconciliation({...base,adjustments:[]}),/no standard bridge is assumed/);
+});
+test('preserves period, currency, source and verification status',()=>{
+ const r=createCfadsReconciliation(base);
+ assert.equal(r.periodStart,'2025-07-01');
+ assert.equal(r.currency,'KES');
+ assert.equal(r.adjustments[0].sourceReference,'SYN-CF-01');
+ assert.equal(r.adjustments[0].verificationStatus,'management_declared');
+});
+test('rejects missing amounts and invalid directions',()=>{
+ assert.throws(()=>createCfadsReconciliation({...base,startingOperatingCashFlow:undefined}),/required/);
+ assert.throws(()=>createCfadsReconciliation({...base,adjustments:[{...base.adjustments[0],direction:'maybe'}]}),/direction/);
+});
+test('rejects duplicate adjustment identifiers',()=>{
+ assert.throws(()=>createCfadsReconciliation({...base,adjustments:[base.adjustments[0],base.adjustments[0]]}),/Duplicate/);
+});
+test('rejects invalid period and currency',()=>{
+ assert.throws(()=>createCfadsReconciliation({...base,periodStart:'2026-07-01'}),/ordered reporting period/);
+ assert.throws(()=>createCfadsReconciliation({...base,currency:'KESX'}),/three-letter/);
+});
