@@ -75,3 +75,17 @@ test('rejects impossible calendar dates instead of normalising them', () => {
     financialRecords: [], createdBy: 'synthetic-test', createdAt: '2026-12-29T12:00:00Z'
   }), /valid calendar date/);
 });
+
+test('rejects invalid source page references', () => {
+  assert.throws(() => createFinancialInputRecord(record({ source: { page: 0 } })), /positive whole number/);
+  assert.throws(() => createFinancialInputRecord(record({ source: { page: 'not-a-page' } })), /positive whole number/);
+  assert.throws(() => createFinancialInputRecord(record({ source: { page: 1.5 } })), /positive whole number/);
+});
+
+test('requires a three-letter reporting currency for assessment cases', () => {
+  assert.throws(() => createAssessmentCase({
+    caseId: 'CASE-BAD-CURRENCY', clientReference: 'SYNTHETIC-CLIENT-04',
+    assessmentDate: '2026-12-29', reportingCurrency: 'KESX',
+    financialRecords: [], createdBy: 'synthetic-test', createdAt: '2026-12-29T12:00:00Z'
+  }), /three-letter ISO currency code/);
+});
