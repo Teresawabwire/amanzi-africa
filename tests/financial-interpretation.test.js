@@ -65,7 +65,7 @@ test('review states other than not reviewed require a reviewer identifier', () =
     ...base, reviewStatus: 'accepted'
   }), /reviewer identifier is required/);
   const reviewed = interpretFinancialObservation({
-    ...base, reviewStatus: 'reviewed', reviewerId: 'CR-REVIEWER-01'
+    ...base, reviewStatus: 'reviewed', reviewerId: 'CR-REVIEWER-01', reviewedAt: '2026-12-29T12:00:00Z'
   });
   assert.equal(reviewed.source.reviewStatus, 'reviewed');
 });
@@ -105,4 +105,22 @@ test('forecast and analyst-generated data are explicitly labelled', () => {
   const estimate = interpretFinancialObservation({ ...base, sourceType: 'analyst_estimate' });
   assert.ok(forecast.flags.includes('forecast_not_historical_actual'));
   assert.ok(estimate.flags.includes('analyst_method_and_rationale_required'));
+});
+
+
+test('reviewed observations require a valid reviewer timestamp',()=>{
+ assert.throws(()=>interpretFinancialObservation({...base,reviewStatus:'reviewed',reviewerId:'reviewer-01'}),/requires reviewer identifier and timestamp/);
+ assert.throws(()=>interpretFinancialObservation({...base,reviewStatus:'reviewed',reviewerId:'reviewer-01',reviewedAt:'2026-02-31T12:00:00Z'}),/valid calendar date/);
+ assert.throws(()=>interpretFinancialObservation({...base,reviewStatus:'reviewed',reviewerId:'reviewer-01',reviewedAt:'2026-12-29T12:00:00'}),/explicit timezone/);
+ const result=interpretFinancialObservation({...base,reviewStatus:'reviewed',reviewerId:'reviewer-01',reviewedAt:'2026-12-29T12:00:00+03:00'});
+ assert.equal(result.source.reviewedAt,'2026-12-29T12:00:00+03:00');
+});
+
+test('rejects object, array and falsey coercion in source metadata',()=>{
+ assert.throws(()=>interpretFinancialObservation({...base,value:[]}),/number or numeric text/);
+ assert.throws(()=>interpretFinancialObservation({...base,value:{amount:1}}),/number or numeric text/);
+ assert.throws(()=>interpretFinancialObservation({...base,reviewStatus:false}),/Review status must be one of/);
+ assert.throws(()=>interpretFinancialObservation({...base,reviewerId:{id:'reviewer'}}),/must be text/);
+ assert.throws(()=>interpretFinancialObservation({...base,sourceReference:['SRC']}),/must be text/);
+ assert.throws(()=>interpretFinancialObservation({...base,accountingBasis:{basis:'accrual'}}),/must be text/);
 });
