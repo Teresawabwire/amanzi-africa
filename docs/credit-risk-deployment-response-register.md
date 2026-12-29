@@ -79,3 +79,8 @@ This is input-validation hardening for synthetic/non-production assessment recor
 ## Assessment record metadata validation — 29 December 2026
 
 The assessment-record model now validates the reporting currency as a three-letter code and validates source document page references as positive whole numbers. Regression tests cover malformed currency codes and missing/non-numeric, zero and fractional page numbers. The full synthetic test suite passed on code head `0269b118738157bd03da3150398e5744b6` (GitHub Actions run `52567315265` — SUCCESS). These checks strengthen record traceability and input integrity only; independent validation and production clearance remain outstanding.
+
+
+## Assessment register identifier integrity — 29 December 2026
+
+The assessment-record constructor now rejects duplicate identifiers in each of the four registers: financial input records, risks, covenants and pre-drawdown conditions. This prevents ambiguous evidence links and register references within a case. Regression tests cover duplicate identifiers in all four registers. GitHub Actions run `52567785683` completed SUCCESS on code head `f1194a7cd8acf3d58f9ace536e0c0fa2f642a10f`; the full `node --test tests/*.test.js` suite passed. This remains synthetic/non-production input integrity work and does not constitute independent Credit & Risk validation or production clearance.
