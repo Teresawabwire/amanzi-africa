@@ -47,3 +47,14 @@ The shared financial computation, statement analysis and facility scenario modul
 - Facility scenario safeguard and corrected boundary regression test: commits `d1c3e76` and `7b91d83`; CI run `52566143557` — SUCCESS.
 
 These are automated synthetic regression results. They do not replace independent formula verification, rendered report inspection, interactive browser QA, or independent Credit & Risk validation. PR #31 remains draft and unmerged; no production clearance is implied.
+
+
+## CFADS derived-value overflow hardening — 29 December 2026
+
+The CFADS reconciliation now rejects non-finite derived adjustment totals and cash-available-for-debt-service outputs. A synthetic regression test covers overflow from individually finite adjustments.
+
+- Implementation commit: `98eb44e222e3cc0972973d9699cafd539bd082e7`.
+- Regression test commit: `9c08ce9d7c6a8d82c70d6ef2687028f2cb99ab6e`.
+- GitHub Actions run `52566462138` — SUCCESS; job `node-tests` completed successfully.
+
+This is automated regression evidence only; it does not replace independent calculation verification or Credit & Risk sign-off.
