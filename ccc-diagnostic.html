@@ -37,7 +37,7 @@
           <label>Average trade receivables (KES)<input name="receivables" type="number" min="0" step="0.01" required placeholder="e.g. 4,000,000"><small>Average unpaid customer invoices.</small></label>
           <label>Average trade payables (KES)<input name="payables" type="number" min="0" step="0.01" required placeholder="e.g. 2,000,000"><small>Average unpaid supplier invoices.</small></label>
         </div>
-        <div class="ccc-form-actions"><button class="button button-gold ccc-calculate" type="submit">CALCULATE MY CCC <span aria-hidden="true">→</span></button><button class="ccc-reset" type="reset">Clear figures</button></div>
+        <div class="ccc-form-actions"><button class="button button-gold ccc-calculate" id="ccc-calculate" type="submit">CALCULATE MY CCC <span aria-hidden="true">→</span></button><button class="ccc-reset" type="reset">Clear figures</button></div>
         <p class="ccc-privacy">This calculator runs in your browser. The figures you enter are not submitted to Amanzi or saved by this tool. Do not enter confidential client, employee or account-identifying information.</p>
         <p class="ccc-error" id="ccc-error" role="alert" hidden>Please enter valid figures greater than or equal to zero. Annual cost of sales, credit sales and credit purchases must be greater than zero to calculate the cycle.</p>
       </form>
