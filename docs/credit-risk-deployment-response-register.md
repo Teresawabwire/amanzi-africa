@@ -181,3 +181,14 @@ Regression tests cover cross-register ID collisions, orphaned mitigation, cross-
 - GitHub Actions pull-request run `52573870460` — SUCCESS; full `node --test tests/*.test.js` step completed successfully on the exact tested head `a0b5f31999d02d27231902e5d9b57a9700a59326`.
 
 This is automated synthetic validation only. It does not confirm source evidence, independent reviewer credentials, lender authority, business effectiveness, rendered report quality, browser QA, independent Credit & Risk acceptance or production clearance. PR #31 remains draft and unmerged.
+## Financial observation and CFADS provenance validation — 29 December 2026
+
+The financial interpretation module now rejects Boolean/array/object numeric coercion and non-text source metadata. Review status defaults only when omitted; a supplied review state requires both reviewer identity and a valid ISO 8601 timestamp with explicit timezone. CFADS reconciliation rejects malformed top-level/adjustment objects and array/object amount coercion; supplied falsey verification states are not silently replaced by `unverified`.
+
+- Financial interpretation implementation and tests: `700468c742dd83de2572ce16481590cc6afe7b3b`, timestamp-expression correction `596784906ea44b56a3f29dad4fb7fbfea6bb3453`, tests `c7c0054adcee482c78dc32160288ebd6ed8ea49b` and Boolean-input correction/test `54b2dc257e807c3f520567b314b8223e0315012a`, `0757dd03623334489c81deaa263781a9118fdcdd`, assertion correction `a9e3851d32b1fffb5cadbc83130a8bcc8bbe2e23`.
+- CFADS validation implementation: `5185bb6a2b6241b578f6796a757b1fe00ec281d3`; regression tests: `acb58221d1612a9b783dc8dfad3b8e4eb4ba030a`.
+- Initial CI on `0757dd03623334489c81deaa263781a9118fdcdd` failed because one existing test still expected the former reviewer-only error text after the control was strengthened to require reviewer and timestamp. The test assertion was corrected; this failure was not treated as a pass.
+- GitHub Actions push run `52574655633` — SUCCESS.
+- GitHub Actions pull-request run `52574666892` — SUCCESS; full `node --test tests/*.test.js` completed successfully on exact tested head `a9e3851d32b1fffb5cadbc83130a8bcc8bbe2e23`.
+
+This is automated synthetic input validation only. It does not prove source authenticity, independent formula verification, rendered report correctness, browser QA, independent Credit & Risk acceptance or production clearance.
