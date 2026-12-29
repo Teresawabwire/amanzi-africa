@@ -83,7 +83,7 @@ test('flags currency and period-length mismatches in comparisons', () => {
   assert.equal(result.comparison.comparable, false);
   assert.ok(result.comparison.flags.includes('currency_mismatch'));
   assert.ok(result.comparison.flags.includes('period_length_mismatch'));
-  assert.ok(result.flags.includes('accounting_basis_not_recorded'));
+  assert.ok(result.comparison.flags.includes('accounting_basis_mismatch'));
 });
 
 test('rejects invalid dates, reversed periods, currencies and source classifications', () => {
