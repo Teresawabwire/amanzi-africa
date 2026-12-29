@@ -1,0 +1,18 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const source = fs.readFileSync(path.join(__dirname, '..', 'hasibu-lite.js'), 'utf8');
+
+test('Hasibu Lite print stylesheet preserves the layout hardening safeguards', () => {
+  assert.match(source, /table-layout:fixed/);
+  assert.match(source, /overflow-wrap:anywhere/);
+  assert.match(source, /break-inside:avoid/);
+  assert.match(source, /page-break-inside:avoid/);
+  assert.match(source, /break-before:page/);
+  assert.match(source, /page-break-before:always/);
+  assert.match(source, /button\{display:none!important\}/);
+  assert.match(source, /print-color-adjust:exact/);
+});
