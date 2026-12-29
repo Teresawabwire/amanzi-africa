@@ -29,7 +29,7 @@ All monetary values are KES. Working-capital inputs are annual flows and average
 | V12 | Closing cash − opening cash − net cash movement = 1,800,000 − 900,000 − 900,000 | KES 0 | Exact |
 | V13 | Free cash flow = 1,200,000 − 400,000 | KES 800,000 | Exact |
 | V14 | Monthly amortising payment, KES 1.2m, 12%, 12 months | KES 106,618.54641401 | Numeric tolerance |
-| V15 | Total interest = payment × 12 − principal | KES 79,942.55696812 | Numeric tolerance |
+| V15 | Total interest = payment × 12 − principal | KES 79,422.55696812 | Numeric tolerance |
 | V16 | Downside DSCR = 144,000 / (108,309.97481419 + 20,000) | 1.1222821936x | Numeric tolerance |
 
 ## Actual-result recording
