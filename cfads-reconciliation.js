@@ -10,18 +10,33 @@
     return value.trim();
   }
   function finiteAmount(value, field, signed) {
-    if (value === undefined || value === null || value === '' || typeof value === 'boolean') throw new TypeError(field + ' is required.');
+    if (value === undefined || value === null || (typeof value === 'string' && value.trim() === '') || typeof value === 'boolean') throw new TypeError(field + ' is required.');
     const n = Number(value);
     if (!Number.isFinite(n) || (!signed && n < 0)) throw new TypeError(field + ' must be a finite ' + (signed ? 'number' : 'non-negative amount') + '.');
     return n;
+  }
+  function validIsoDate(value, field) {
+    const text = requiredText(value, field);
+    const match = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(text);
+    if (!match) throw new TypeError(field + ' must be a valid ISO date (YYYY-MM-DD).');
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    const day = Number(match[3]);
+    const date = new Date(0);
+    date.setUTCHours(0, 0, 0, 0);
+    date.setUTCFullYear(year, month - 1, day);
+    if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
+      throw new TypeError(field + ' must be a valid calendar date.');
+    }
+    return text;
   }
   function createCfadsReconciliation(input) {
     if (!input || typeof input !== 'object') throw new TypeError('CFADS reconciliation inputs are required.');
     const currency = requiredText(input.currency, 'Currency');
     if (!/^[A-Z]{3}$/.test(currency)) throw new TypeError('Currency must be a three-letter uppercase code.');
-    const periodStart = requiredText(input.periodStart, 'Period start');
-    const periodEnd = requiredText(input.periodEnd, 'Period end');
-    if (Number.isNaN(Date.parse(periodStart)) || Number.isNaN(Date.parse(periodEnd)) || periodStart > periodEnd) throw new TypeError('A valid, ordered reporting period is required.');
+    const periodStart = validIsoDate(input.periodStart, 'Period start');
+    const periodEnd = validIsoDate(input.periodEnd, 'Period end');
+    if (periodStart > periodEnd) throw new TypeError('A valid, ordered reporting period is required.');
     const opening = finiteAmount(input.startingOperatingCashFlow, 'Starting operating cash flow', true);
     if (!Array.isArray(input.adjustments) || input.adjustments.length === 0) throw new TypeError('Provide explicit CFADS reconciliation adjustments; no standard bridge is assumed.');
     const ids = new Set();
@@ -43,7 +58,13 @@
         signedAmount,
         rationale: requiredText(item.rationale, 'Adjustment ' + id + ' rationale'),
         sourceReference: requiredText(item.sourceReference, 'Adjustment ' + id + ' source reference'),
-        verificationStatus: item.verificationStatus || 'unverified'
+        verificationStatus: (() => {
+          const status = item.verificationStatus || 'unverified';
+          if (!['unverified','management_declared','analyst_estimated','independently_verified'].includes(status)) {
+            throw new TypeError('Adjustment ' + id + ' has an unsupported verification status.');
+          }
+          return status;
+        })()
       });
     });
     const totalAdjustments = adjustments.reduce((sum, item) => sum + item.signedAmount, 0);
