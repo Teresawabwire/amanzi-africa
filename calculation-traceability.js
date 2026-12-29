@@ -72,6 +72,8 @@
       else {
         if (opening.currency!==cfads.currency) issues.push({code:'CFADS_OPENING_CURRENCY_MISMATCH',sourceRecordId:openingId,severity:'blocking'});
         if (opening.periodStart!==cfads.periodStart || opening.periodEnd!==cfads.periodEnd) issues.push({code:'CFADS_OPENING_PERIOD_MISMATCH',sourceRecordId:openingId,severity:'blocking'});
+        if (opening.value!==cfads.startingOperatingCashFlow) issues.push({code:'CFADS_OPENING_AMOUNT_CONFLICT',sourceRecordId:openingId,severity:'blocking'});
+        if (opening.verificationStatus!=='independently_verified') issues.push({code:'CFADS_OPENING_NOT_INDEPENDENTLY_VERIFIED',sourceRecordId:openingId,verificationStatus:opening.verificationStatus,severity:'review'});
       }
       if (!Array.isArray(cfads.adjustments)) throw new TypeError('CFADS adjustments must be an array.');
       for (const adjustment of cfads.adjustments) {
