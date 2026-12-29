@@ -6,6 +6,9 @@
   'use strict';
   const DAYS_PER_YEAR = 365;
   function finiteNonNegative(value, field) {
+    if (value === undefined || value === null || (typeof value === 'string' && value.trim() === '') || typeof value === 'boolean') {
+      throw new TypeError(field + ' is required; missing values are not assumed to be zero.');
+    }
     const n = Number(value);
     if (!Number.isFinite(n) || n < 0) throw new TypeError(field + ' must be a finite, non-negative number.');
     return n;
