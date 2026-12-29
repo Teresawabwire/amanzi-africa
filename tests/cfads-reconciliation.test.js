@@ -49,3 +49,17 @@ test('rejects finite CFADS inputs whose adjustment total overflows',()=>{
   ]
  }),/outside the supported numeric range/);
 });
+
+
+test('rejects object and array coercion in CFADS inputs and adjustments',()=>{
+ assert.throws(()=>createCfadsReconciliation([]),/must be an object/);
+ assert.throws(()=>createCfadsReconciliation({...base,startingOperatingCashFlow:[]}),/number or numeric text/);
+ assert.throws(()=>createCfadsReconciliation({...base,startingOperatingCashFlow:{amount:950000}}),/number or numeric text/);
+ assert.throws(()=>createCfadsReconciliation({...base,adjustments:[[]]}),/must be an object/);
+ assert.throws(()=>createCfadsReconciliation({...base,adjustments:[{...base.adjustments[0],amount:[250000]}]}),/number or numeric text/);
+});
+
+test('falsey CFADS verification states are not silently defaulted',()=>{
+ assert.throws(()=>createCfadsReconciliation({...base,adjustments:[{...base.adjustments[0],verificationStatus:false}]}),/unsupported verification status/);
+ assert.equal(createCfadsReconciliation({...base,adjustments:[{...base.adjustments[0],verificationStatus:undefined}]}).adjustments[0].verificationStatus,'unverified');
+});
