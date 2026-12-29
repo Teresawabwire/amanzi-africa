@@ -159,3 +159,25 @@ The integrated report validator now checks that the report remains explicitly no
 Vercel preview lookup for this head returned no deployment. The PR also contains Vercel bot notices that the project's deployment API quota has been exceeded (more than 100 deployments in the daily period); preview rebuild is blocked by that platform limit at present. No current-head preview or rendered browser QA is claimed.
 
 These tests strengthen the synthetic report validator only. They do not constitute independent Credit & Risk validation, independent formula sign-off, Deployment acceptance or production clearance.
+
+## Cross-register integrity and control-state audit hardening — 29 December 2026
+
+The assessment workflow now rejects identifier collisions across financial, risk, covenant and pre-drawdown registers. The integrated synthetic report validator checks that case-level and report-level risk, covenant and pre-drawdown records agree; mitigation actions must reference a risk in the same case; monitoring events must reference the same case and known risks. Required register arrays and synthetic fixture completeness are enforced.
+
+Control lifecycle validation now requires:
+- Evidence, reviewer and timestamp before a pre-drawdown condition can be marked verified.
+- Lender authority evidence, authorised reviewer, timestamp and audit note before a pre-drawdown condition can be recorded as waived.
+- Completion evidence, reviewer and timestamp before mitigation can be marked verified-closed.
+- Reviewer, timestamp and resolution note before a monitoring alert can be marked resolved or closed-no-action.
+- Unique monitoring risk links and reviewer identity for timestamped reviews.
+
+Regression tests cover cross-register ID collisions, orphaned mitigation, cross-case monitoring, report/case register mismatches, missing registers, unaudited waivers and alert closures.
+
+- Cross-register assessment identifier implementation: `1a20ab532eb8eb6656dd8943608727e93c0f16b0`.
+- Integrated report validator and synthetic fixture: `aa18a1067c866dbac4cace9bd62ca8468f603579`, with register ID alignment `d80c6b6ded8da8bf6bfac98e3aa59de0bfa7318d` and completeness checks `5d6ae332b1faa4947b1176f017cdced6ec43b83e`.
+- Cross-register regression tests: `040fed86668c9abb0ff7d9d79b998ce8205b4056`, `c6974ab2f46508e8bf7471fe5b9407985096881a`, `f7662d66cb05d0439b4f563222a8645e3ff510cd`.
+- Waiver and alert-closure audit controls: `bffbb964c565d98721acd5a58201cfd2232a3e52`; tests: `a0b5f31999d02d27231902e5d9b57a9700a59326`.
+- GitHub Actions push run `52573858820` — SUCCESS.
+- GitHub Actions pull-request run `52573870460` — SUCCESS; full `node --test tests/*.test.js` step completed successfully on the exact tested head `a0b5f31999d02d27231902e5d9b57a9700a59326`.
+
+This is automated synthetic validation only. It does not confirm source evidence, independent reviewer credentials, lender authority, business effectiveness, rendered report quality, browser QA, independent Credit & Risk acceptance or production clearance. PR #31 remains draft and unmerged.
