@@ -79,7 +79,10 @@
   }
   function assertUniqueIds(items, field) {
     if (!Array.isArray(items)) throw new TypeError(field + ' must be an array.');
-    const ids = items.map((item, index) => requiredText(item && item.id, field + ' ' + (index + 1) + ' identifier'));
+    const ids = items.map((item, index) => {
+      recordObject(item, field + ' ' + (index + 1));
+      return requiredText(item.id, field + ' ' + (index + 1) + ' identifier');
+    });
     if (new Set(ids).size !== ids.length) throw new TypeError(field + ' identifiers must be unique within an assessment case.');
     return ids;
   }
@@ -128,13 +131,16 @@
         location: optionalText(source.location, 'Source location'),
         note: optionalText(source.note, 'Source note')
       }),
-      adjustments: Object.freeze(arrayOrEmpty(input.adjustments, 'Financial adjustments').map((a, index) => Object.freeze({
+      adjustments: Object.freeze(arrayOrEmpty(input.adjustments, 'Financial adjustments').map((a, index) => {
+        recordObject(a, 'Financial adjustment ' + (index + 1));
+        return Object.freeze({
         reason: requiredText(a.reason, 'Adjustment ' + (index + 1) + ' reason'),
         originalValue: amount(a.originalValue, 'Adjustment original value'),
         adjustedValue: amount(a.adjustedValue, 'Adjustment revised value'),
         adjustedBy: requiredText(a.adjustedBy, 'Adjustment author'),
         adjustedAt: timestamp(a.adjustedAt, 'Adjustment timestamp')
-      }))),
+      });
+      })),
       review: Object.freeze({
         status: reviewStatus,
         reviewerId: optionalText(reviewer.id),
@@ -188,8 +194,8 @@
           residualRating: optionalText(r.residualRating, 'Risk residual rating'),
           owner: optionalText(r.owner, 'Risk owner'), monitoringIndicator: optionalText(r.monitoringIndicator, 'Risk monitoring indicator'),
           escalationTrigger: optionalText(r.escalationTrigger, 'Risk escalation trigger'),
-          origin: oneOf(r.origin || 'analyst_observation', ['analyst_observation','ai_generated_observation','client_declared'], 'Risk origin'),
-          humanReviewStatus: oneOf(r.humanReviewStatus || 'not_reviewed', REVIEW_STATES, 'Risk human review status')
+          origin: oneOf(r.origin === undefined ? 'analyst_observation' : r.origin, ['analyst_observation','ai_generated_observation','client_declared'], 'Risk origin'),
+          humanReviewStatus: oneOf(r.humanReviewStatus === undefined ? 'not_reviewed' : r.humanReviewStatus, REVIEW_STATES, 'Risk human review status')
         });
       })),
       covenantRegister: Object.freeze(covenantInputs.map((c, index) => Object.freeze({
