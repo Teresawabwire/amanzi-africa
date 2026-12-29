@@ -6,7 +6,7 @@
   'use strict';
   const VERSION = '0.1.0';
   function amount(value, field, allowNegative) {
-    if (value === undefined || value === null || value === '' || typeof value === 'boolean') {
+    if (value === undefined || value === null || (typeof value === 'string' && value.trim() === '') || typeof value === 'boolean') {
       throw new TypeError(field + ' is required; missing values are not assumed to be zero.');
     }
     const n = Number(value);
