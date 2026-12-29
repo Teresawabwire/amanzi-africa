@@ -65,6 +65,7 @@
     const totalAssets = currentAssets + nonCurrentAssets;
     const totalLiabilities = currentLiabilities + nonCurrentLiabilities;
     const netWorkingCapital = currentAssets - currentLiabilities;
+    const balanceSheetReconciliationDifference = totalAssets - (totalLiabilities + equity);
     const quickAssets = cash + receivables;
     const totalDebtService = principal + scheduledInterest;
     const netCashMovement = operatingCashFlow + investingCashFlow + financingCashFlow;
@@ -106,7 +107,7 @@
     return Object.freeze({
       methodologyVersion: VERSION,
       incomeStatement: Object.freeze({ revenue, costOfSales, grossProfit, operatingExpenses, ebit, depreciationAmortisation, ebitda, interestExpense, profitBeforeTax, taxExpense, netProfit }),
-      balanceSheet: Object.freeze({ currentAssets, quickAssets, nonCurrentAssets, totalAssets, currentLiabilities, nonCurrentLiabilities, totalLiabilities, equity, netWorkingCapital }),
+      balanceSheet: Object.freeze({ currentAssets, quickAssets, nonCurrentAssets, totalAssets, currentLiabilities, nonCurrentLiabilities, totalLiabilities, equity, netWorkingCapital, balanceSheetReconciliationDifference }),
       cashFlow: Object.freeze({ operatingCashFlow, capitalExpenditure, freeCashFlow: operatingCashFlow - capitalExpenditure, investingCashFlow, financingCashFlow, netCashMovement, openingCash, closingCash, cashReconciliationDifference }),
       debtService: Object.freeze({ cashAvailableForDebtService: cfads, scheduledPrincipal: principal, scheduledInterest, totalDebtService }),
       ratios: Object.freeze(ratios),
