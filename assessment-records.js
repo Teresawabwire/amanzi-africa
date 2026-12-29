@@ -52,6 +52,13 @@
     const reviewStatus = oneOf(input.reviewStatus || 'not_reviewed', REVIEW_STATES, 'Review status');
     const source = input.source || {};
     const reviewer = input.reviewer || {};
+    let sourcePage = null;
+    if (source.page !== undefined && source.page !== null) {
+      sourcePage = Number(source.page);
+      if (!Number.isSafeInteger(sourcePage) || sourcePage < 1) {
+        throw new TypeError('Source page must be a positive whole number.');
+      }
+    }
     const value = amount(input.value, 'Financial value');
     const currency = requiredText(input.currency, 'Currency').toUpperCase();
     if (!/^[A-Z]{3}$/.test(currency)) throw new TypeError('Currency must be a three-letter ISO currency code.');
@@ -70,7 +77,7 @@
       source: Object.freeze({
         documentName: optionalText(source.documentName),
         reference: optionalText(source.reference),
-        page: source.page === undefined || source.page === null ? null : Number(source.page),
+        page: sourcePage,
         location: optionalText(source.location),
         note: optionalText(source.note)
       }),
@@ -96,6 +103,8 @@
     if (!input || typeof input !== 'object') throw new TypeError('Assessment case details are required.');
     const caseId = requiredText(input.caseId, 'Case identifier');
     const assessmentDate = date(input.assessmentDate, 'Assessment date');
+    const reportingCurrency = requiredText(input.reportingCurrency, 'Reporting currency').toUpperCase();
+    if (!/^[A-Z]{3}$/.test(reportingCurrency)) throw new TypeError('Reporting currency must be a three-letter ISO currency code.');
     const records = (input.financialRecords || []).map(createFinancialInputRecord);
     const ids = (input.financialRecords || []).map(r => requiredText(r.id, 'Financial record identifier'));
     if (new Set(ids).size !== ids.length) throw new TypeError('Financial record identifiers must be unique within an assessment case.');
@@ -105,7 +114,7 @@
       caseId,
       clientReference: requiredText(input.clientReference, 'Client reference'),
       assessmentDate,
-      reportingCurrency: requiredText(input.reportingCurrency, 'Reporting currency').toUpperCase(),
+      reportingCurrency,
       status: 'development_test_record',
       financialRecords: Object.freeze(recordSet),
       riskRegister: Object.freeze((input.riskRegister || []).map((r, index) => {
