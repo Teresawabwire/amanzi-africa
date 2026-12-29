@@ -5,7 +5,7 @@
 **Authority:** Credit & Risk Methodology Clearance AA-CR-MC-001 v1.0, dated 29 December 2026  
 **Development branch:** `feature/shared-financial-engine-foundation`  
 **Pull request:** https://github.com/Teresawabwire/amanzi-africa/pull/31  
-**Current head:** `346e5c919fc034d2dd0470fa16da2ff972b66c97`  
+**Latest calculation-code baseline:** `e77cc639d7d361bd2a49470cc7dee9b2ba44e24c` (subsequent commits are documentation-only).  
 **Status:** APPROVED WITH CONDITIONS — CONTROLLED DEVELOPMENT AND INTEGRATION TESTING ONLY
 
 ## 1. Purpose of this review pack
@@ -27,6 +27,7 @@ Credit & Risk is requested to review the implementation against AA-CR-MC-001 v1.
 - `assessment-records.js` — evidence lineage, source types, verification/review states, analyst adjustments and assessment case records.
 - `risk-taxonomy.js` — twelve risk categories and descriptive likelihood/impact scales; no calibrated aggregate score.
 - `credit-controls.js` — proposed covenant records, pre-drawdown verification records and monitoring/early-warning observations.
+- `hasibu-guidance.js` — purpose-led, evidence-dependent guidance; no DSO/DIO cut-offs or prescribed tenor.
 - `integrated-credit-assessment.js` — synthetic integration of the modules into a 16-section assessment object.
 
 ## 3. Methodology and control documentation
@@ -37,6 +38,8 @@ Credit & Risk is requested to review the implementation against AA-CR-MC-001 v1.
 - `docs/financial-interpretation-library.md`
 - `docs/assessment-record-model.md`
 - `docs/risk-taxonomy-and-classification.md`
+- `docs/credit-controls-registers.md`
+- `docs/credit-risk-deployment-response-register.md`
 - `docs/independent-calculation-verification-register.md`
 - `docs/integrated-credit-assessment-synthetic-fixture.md`
 - `docs/financial-engine-exception-register.md`
@@ -46,7 +49,7 @@ Credit & Risk is requested to review the implementation against AA-CR-MC-001 v1.
 
 The repository workflow is `.github/workflows/financial-engine-tests.yml`; it executes `node --test tests/*.test.js` using Node.js 20.
 
-The latest completed test run for the current calculation-code state is GitHub Actions run **52516913034**, with the `node-tests` job and “Run synthetic calculation tests” step successful. The tested code commit is `191ca3e89bc5b3cb33095a4745068506e9923ec9`. Subsequent commits through current head `346e5c9` updated documentation only; no calculation code changed after the successful test run.
+The latest completed test run for the current calculation-code baseline is GitHub Actions run **52519765600** (run 108), with the `node-tests` job and “Run synthetic calculation tests” step successful. The tested commit is `e77cc639d7d361bd2a49470cc7dee9b2ba44e24c`. This run includes the new `hasibu-guidance` tests. Subsequent commits after `e77cc63` are documentation-only; no calculation code changed after this successful run. [Workflow run](https://github.com/Teresawabwire/amanzi-africa/actions/runs/52519765600).
 
 Test files include:
 - `tests/financial-engine.test.js`
@@ -59,6 +62,7 @@ Test files include:
 - `tests/credit-controls.test.js`
 - `tests/integrated-credit-assessment.test.js`
 - `tests/independent-calculation-verification.test.js`
+- `tests/hasibu-guidance.test.js`
 
 The independent calculation pack contains 16 reference cases (V01–V16). Additional boundary tests cover missing/blank/boolean inputs, zero denominators, impossible dates, unsupported verification states, negative cash-flow observations, and invalid facility assumptions.
 
@@ -117,12 +121,20 @@ Until separate written production-use clearance and Founder release approval:
 
 ## 9. Development preview
 
-Latest preview deployment is READY for the current documentation head:
-https://amanzi-africa-mx71fwi4n-teresagaudensiaabongowabwire-1496.vercel.app
+Latest verified preview for the tested calculation-code baseline `e77cc639d7d361bd2a49470cc7dee9b2ba44e24c` is READY (deployment `dpl_4HxG7n4dnr97EE4uQDzT1QHSkyCV`):
+https://amanzi-africa-7jnfu9ljc-teresagaudensiaabongowabwire-1496.vercel.app
 
-Preview readiness is not rendered browser QA, Credit & Risk approval or production-use clearance.
+Static HTTP smoke checks on this preview returned 200 for `ccc-diagnostic.html`, `ccc-diagnostic.js`, `hasibu-lite.js` and `hasibu-guidance.js`; source checks confirmed the previous hard-coded DSO/DIO/CCC cut-offs are absent. This is not interactive browser QA. Desktop/mobile interaction, report print layout and end-to-end acceptance remain open. Preview readiness is not Credit & Risk approval or production-use clearance.
 
-## 10. Reviewer sign-off record
+## 10. Deployment response and current QA findings
+
+- Formal validation request: [GitHub Issue #32](https://github.com/Teresawabwire/amanzi-africa/issues/32).
+- Finding-by-finding response register: `docs/credit-risk-deployment-response-register.md`.
+- CR-001: fixed DSO/DIO cut-offs and fixed CCC interpretation band were removed from Hasibu/CCC guidance. The facility pathway now follows the client's stated financing purpose; no fixed tenor is prescribed. Automated tests passed on `e77cc63`; independent Credit & Risk review remains required.
+- CR-010: Hasibu Lite's generated print report currently uses a custom HTML header/footer rather than the exact official Amanzi letterhead. Treat report output as not cleared for issue until the approved stationery template is selected and applied without altering its artwork, followed by page-by-page visual QA.
+- No real client documents, uploads, OCR or third-party AI processing were used.
+
+## 11. Reviewer sign-off record
 
 | Field | Credit & Risk completion |
 |---|---|
