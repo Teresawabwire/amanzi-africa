@@ -43,7 +43,7 @@ test('traces CFADS opening cash flow and each adjustment to matching source reco
   record({id:'FIN-CF',metric:'Operating cash flow',value:950000,source:{reference:'DOC-CF'}}),
   record({id:'FIN-CAPEX',metric:'Cash capital expenditure',value:250000,source:{reference:'DOC-CAPEX'}})
  ];
- const cfads={currency:'KES',periodStart:'2025-07-01',periodEnd:'2026-06-30',startingOperatingCashFlowSourceRecordId:'FIN-CF',
+ const cfads={currency:'KES',periodStart:'2025-07-01',periodEnd:'2026-06-30',startingOperatingCashFlow:950000,startingOperatingCashFlowSourceRecordId:'FIN-CF',
   adjustments:[{id:'ADJ-01',amount:250000,sourceRecordId:'FIN-CAPEX',sourceReference:'DOC-CAPEX'}]};
  const result=validateCalculationTraceability({assessmentCase:{reportingCurrency:'KES',financialRecords:records},calculationLinks:[],cfadsReconciliation:cfads});
  assert.equal(result.blockingIssueCount,0);
@@ -55,7 +55,7 @@ test('flags CFADS missing, mismatched, conflicting and period/currency source ev
   record({id:'FIN-CAPEX',value:260000,currency:'USD',periodEnd:'2025-12-31',source:{reference:'OTHER-DOC'}})
  ];
  const result=validateCalculationTraceability({assessmentCase:{reportingCurrency:'KES',financialRecords:records},calculationLinks:[],
-  cfadsReconciliation:{currency:'KES',periodStart:'2025-07-01',periodEnd:'2026-06-30',startingOperatingCashFlowSourceRecordId:'UNKNOWN',
+  cfadsReconciliation:{currency:'KES',periodStart:'2025-07-01',periodEnd:'2026-06-30',startingOperatingCashFlow:950000,startingOperatingCashFlowSourceRecordId:'UNKNOWN',
    adjustments:[{id:'ADJ-01',amount:250000,sourceRecordId:'FIN-CAPEX',sourceReference:'DOC-CAPEX'}]}});
  for (const code of ['CFADS_OPENING_SOURCE_MISSING','CFADS_ADJUSTMENT_CURRENCY_MISMATCH','CFADS_ADJUSTMENT_PERIOD_MISMATCH','CFADS_ADJUSTMENT_REFERENCE_CONFLICT','CFADS_ADJUSTMENT_AMOUNT_CONFLICT']) {
   assert.ok(result.issues.some(x=>x.code===code),code);
