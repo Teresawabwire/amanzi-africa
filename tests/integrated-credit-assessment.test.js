@@ -92,3 +92,17 @@ test('validator requires complete case and report registers',()=>{
  assert.throws(()=>validateReport({...report,monitoringRegister:[]}),/register completeness/);
  assert.throws(()=>validateReport({...report,case:{...report.case,riskRegister:[]}}),/register completeness/);
 });
+
+test('integrated sample exposes source traceability and CFADS source evidence',()=>{
+ const report=createSyntheticAssessment();
+ assert.equal(report.calculationTraceability.requiredCalculationFields,3);
+ assert.equal(report.calculationTraceability.blockingIssueCount,0);
+ assert.equal(report.calculationTraceability.reviewIssueCount,5);
+ assert.equal(report.calculationTraceability.status,'linked_pending_independent_verification');
+ assert.equal(validateReport(report).valid,true);
+});
+test('validator rejects a synthetic report with blocking source traceability defects',()=>{
+ const report=createSyntheticAssessment();
+ const altered={...report,calculationTraceability:{...report.calculationTraceability,blockingIssueCount:1,status:'incomplete_or_conflicted'}};
+ assert.throws(()=>validateReport(altered),/source traceability/);
+});
