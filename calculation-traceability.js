@@ -45,6 +45,7 @@
       const record=records.get(sourceId);
       if (!record) { issues.push({code:'SOURCE_RECORD_MISSING',field,sourceRecordId:sourceId,severity:'blocking'}); continue; }
       if (record.currency !== reportingCurrency) issues.push({code:'CURRENCY_MISMATCH',field,sourceRecordId:sourceId,expected:reportingCurrency,actual:record.currency,severity:'blocking'});
+      if (raw.expectedValue !== undefined && record.value !== raw.expectedValue) issues.push({code:'SOURCE_VALUE_MISMATCH',field,sourceRecordId:sourceId,expected:raw.expectedValue,actual:record.value,severity:'blocking'});
       if (raw.periodStart !== undefined && date(raw.periodStart,'Calculation period start') !== record.periodStart) {
         issues.push({code:'PERIOD_START_MISMATCH',field,sourceRecordId:sourceId,expected:raw.periodStart,actual:record.periodStart,severity:'blocking'});
       }
