@@ -29,7 +29,7 @@
     <div class="ccc-input-panel">
       <div class="ccc-panel-heading"><span>01 / YOUR BUSINESS FIGURES</span><h2 id="ccc-input-title">Enter your operating information</h2><p>Use average balances and annual totals for the same 12-month period. Enter figures in KES, excluding VAT where possible.</p></div>
       <form id="ccc-form" novalidate>
-        <div class="ccc-field-grid">
+        <div class="ccc-entry-progress" aria-live="polite"><div class="ccc-entry-progress-top"><strong id="ccc-entry-status">Your figures are ready when you are</strong><span id="ccc-entry-count">0 of 6 entered</span></div><div class="ccc-entry-track"><i id="ccc-entry-bar"></i></div></div><div class="ccc-field-grid">
           <label>Annual cost of sales (KES)<input name="cogs" type="number" min="0" step="0.01" required placeholder="e.g. 24,000,000"><small>Direct costs of goods sold or services delivered.</small></label>
           <label>Annual credit sales (KES)<input name="sales" type="number" min="0" step="0.01" required placeholder="e.g. 36,000,000"><small>Sales made on credit, not cash sales.</small></label>
           <label>Annual credit purchases (KES)<input name="purchases" type="number" min="0" step="0.01" required placeholder="e.g. 20,000,000"><small>Purchases made on supplier credit.</small></label>
@@ -44,9 +44,9 @@
     </div>
     <aside class="ccc-results" id="ccc-results" aria-live="polite">
       <div class="ccc-result-top"><span>02 / YOUR DIAGNOSTIC</span><span class="ccc-result-status">AWAITING FIGURES</span></div>
-      <div class="ccc-empty-state"><div class="ccc-empty-symbol" aria-hidden="true">CCC</div><h2>Your working-capital picture</h2><p>Complete the six fields and calculate. Your cycle and the areas tying up operating cash will appear here.</p></div>
+      <div class="ccc-empty-state"><div class="ccc-empty-symbol" aria-hidden="true">AA</div><h2>Your Cash Conversion Cycle report</h2><p>As you enter your figures, we will prepare a clear picture of how long cash is tied up and where working capital is concentrated.</p></div>
       <div class="ccc-result-content" hidden>
-        <div class="ccc-big-number"><strong id="ccc-days">—</strong><span>days<br>cash conversion cycle</span></div>
+        <div class="ccc-report-heading"><span>YOUR CASH CONVERSION CYCLE</span><div class="ccc-big-number"><strong id="ccc-days">—</strong><span>days<br>cash conversion cycle</span></div><p id="ccc-cycle-verdict">Your operating cycle report</p></div>
         <p class="ccc-formula">Inventory days + Receivable days − Payable days</p>
         <div class="ccc-days-grid">
           <div><span>INVENTORY DAYS</span><strong id="dio">—</strong></div>
@@ -60,8 +60,8 @@
           <div><span>Unpaid customer invoices</span><strong id="ccc-receivables">—</strong><i><b id="bar-receivables"></b></i></div>
           <div><span>Supplier credit available</span><strong id="ccc-payables">—</strong><i><b id="bar-payables"></b></i></div>
         </div>
-        <div class="ccc-insight"><span>AMANZI'S INITIAL READ</span><p id="ccc-insight-text"></p></div>
-        <a class="button button-gold ccc-next" id="ccc-next" href="apply.html?service=Amanzi%20Working%20Capital%20Solutions">DISCUSS MY WORKING-CAPITAL POSITION <span aria-hidden="true">→</span></a>
+        <div class="ccc-insight"><span>WHAT YOUR RESULT MEANS</span><p id="ccc-insight-text"></p></div><div class="ccc-actions-insight"><span>WAYS TO RELEASE CASH FROM THE CYCLE</span><ul id="ccc-actions-list"></ul></div><div class="ccc-funding-read"><span>INDICATIVE WORKING CAPITAL TIED UP</span><strong id="ccc-funding-read">—</strong><small>This is net operating working capital from the figures supplied, before considering available cash, existing facilities, seasonal peaks or other funding sources. It is not automatically the amount you need to borrow.</small></div>
+        <a class="button button-gold ccc-next" id="ccc-next" href="apply.html?service=Amanzi%20Working%20Capital%20Solutions">START A CONVERSATION WITH AMANZI <span aria-hidden="true">→</span></a>
         <p class="ccc-disclaimer">This is an indicative management diagnostic, not an audit, valuation, credit score or financing decision. Results depend on the accuracy and consistency of the figures supplied. Seasonality, VAT, cash sales, stock write-offs, bad debts and non-trade balances may affect interpretation. Amanzi will validate the underlying information before making any financing recommendation.</p>
       </div>
     </aside>
