@@ -19,6 +19,9 @@ test('integrated sample validates governance guardrails',()=>{
  assert.equal(report.audit.productionUseCleared,false);
  assert.equal(report.audit.realClientDataUsed,false);
  assert.equal(report.executiveSummary.creditDecision,'NOT_MADE');
+ assert.equal(report.sections.length,16);
+ assert.deepEqual(report.sections.map(s=>s.number),Array.from({length:16},(_,i)=>i+1));
+ assert.equal(report.sections[15].status,'required_before_operational_use');
 });
 test('does not label synthetic sample as client-ready',()=>{
  const report=createSyntheticAssessment();
