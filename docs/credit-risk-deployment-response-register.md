@@ -127,3 +127,8 @@ This correction is limited to synthetic/non-production assessment-record timesta
 ## Current-head CI and preview lookup — 29 December 2026
 
 The current PR head is `c3a4622a1d426fdb671ae43867a97340f25bbd67`. GitHub Actions push run `52570787874` and pull-request run `52570799219` both completed SUCCESS; the `node-tests` job completed the full synthetic test command. A Vercel preview lookup for this exact commit returned no deployment record at the time checked. No preview URL or rendered browser QA is therefore claimed for this head. PR #31 remains open, draft and unmerged.
+
+
+## Current PR-head CI verification — 29 December 2026, 20:06 EAT
+
+PR #31 was checked directly and remains open, draft and unmerged. Its current head is `fa85bf14799d74bde2f6d19427b396ecb31b4bc6`. GitHub Actions pull-request run `52570912490` completed SUCCESS on that exact head; the `node-tests` job completed checkout, Node.js setup and the full `node --test tests/*.test.js` step successfully. This supersedes the earlier current-head entry above for the present PR state. It confirms automated synthetic test execution only. The current-head preview rebuild, interactive desktop/mobile QA, rendered Hasibu Lite letterhead output, independent formula workpapers, Deployment technical acceptance and independent Credit & Risk validation remain unverified/open. PR #31 remains draft and unmerged; no production clearance is implied.
