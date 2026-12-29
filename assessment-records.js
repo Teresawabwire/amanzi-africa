@@ -147,7 +147,7 @@
     });
   }
   function createAssessmentCase(input) {
-    if (!input || typeof input !== 'object') throw new TypeError('Assessment case details are required.');
+    recordObject(input, 'Assessment case');
     const caseId = requiredText(input.caseId, 'Case identifier');
     const assessmentDate = date(input.assessmentDate, 'Assessment date');
     const reportingCurrency = requiredText(input.reportingCurrency, 'Reporting currency').toUpperCase();
