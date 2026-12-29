@@ -43,6 +43,18 @@
       </form>
     </div>
     <aside class="ccc-results" id="ccc-results" aria-live="polite">
+      <section class="financial-upload-card" aria-labelledby="financial-upload-title">
+        <div class="financial-upload-heading"><span>DOCUMENT-ASSISTED DIAGNOSTIC</span><span class="financial-upload-status">IN PREPARATION</span></div>
+        <h2 id="financial-upload-title">Prefer to use your accounts?</h2>
+        <p>We are preparing a secure way to use audited or management accounts to help populate your business figures, with your review before anything is used in a diagnostic.</p>
+        <label class="financial-upload-dropzone" for="financial-accounts-pdf">
+          <span class="financial-upload-icon" aria-hidden="true">PDF</span>
+          <strong>PDF accounts upload is not yet available</strong>
+          <span>Audited accounts · Management accounts</span>
+          <input id="financial-accounts-pdf" type="file" accept="application/pdf,.pdf" disabled aria-describedby="financial-upload-note">
+        </label>
+        <p class="financial-upload-note" id="financial-upload-note">Client uploads remain disabled while secure storage, access controls and processing approvals are completed. Please continue with manual entry. Do not email or upload confidential financial documents through this preview.</p>
+      </section>
       <div class="ccc-result-top"><span>02 / YOUR DIAGNOSTIC</span><span class="ccc-result-status">AWAITING FIGURES</span></div>
       <div class="ccc-empty-state"><div class="ccc-empty-symbol" aria-hidden="true">AA</div><h2>Your Cash Conversion Cycle report</h2><p>As you enter your figures, we will prepare a clear picture of how long cash is tied up and where working capital is concentrated.</p></div>
       <div class="ccc-result-content" hidden>
