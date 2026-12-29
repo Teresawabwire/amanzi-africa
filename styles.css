@@ -420,3 +420,59 @@
 .ccc-close .button{background:var(--forest);color:#fff;min-height:56px}
 @media(max-width:900px){.ccc-calculator{grid-template-columns:1fr}.ccc-input-panel{padding:40px 28px}.ccc-results{padding:32px 28px}.ccc-close{align-items:flex-start;flex-direction:column}}
 @media(max-width:560px){.ccc-hero{padding:55px 22px 38px}.ccc-hero h1{font-size:39px}.ccc-hero-note{align-items:flex-start;flex-direction:column;gap:6px}.ccc-input-panel{padding:32px 20px}.ccc-field-grid{grid-template-columns:1fr}.ccc-results{padding:27px 20px}.ccc-days-grid strong{font-size:18px}.ccc-explainer{padding:48px 22px}.ccc-explainer-grid{grid-template-columns:1fr;gap:0}.ccc-close{padding:42px 22px}.ccc-close .button{width:100%}}
+
+/* Founder feedback: premium gold emphasis and simpler visual communication */
+.editorial-hero h1 .hero-clear{color:#b8860b;font-weight:700;font-style:normal}
+.editorial-hero .text-link{font-size:15px;font-weight:700;color:#003820;border-bottom:2px solid #b8860b;padding:9px 0}
+.editorial-hero .hero-signoff{font:700 17px/1.6 var(--serif);color:#b8860b;margin-top:35px}
+.editorial-hero .visual-caption span{color:#d4b65e;font-weight:800;letter-spacing:.14em}
+.editorial-hero .visual-caption{font-size:13px;line-height:1.7}
+.editorial-hero .hero-actions{gap:30px}
+.editorial-hero .button{min-height:60px}
+.result-photo-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:27px 0 30px;min-height:0}
+.result-photo-strip figure{margin:0;min-width:0;background:#174c34;border:1px solid #547762}
+.result-photo-strip img{display:block;width:100%;height:94px;object-fit:cover}
+.result-photo-strip figcaption{padding:9px 6px;text-align:center;color:#f5f5ed;font-size:8px;letter-spacing:.06em;text-transform:uppercase}
+.intro-editorial-grid{grid-template-columns:.9fr 1.1fr;gap:48px}
+.intro-market-image{grid-column:1/-1;margin:14px 0 0;position:relative;max-height:300px;overflow:hidden}
+.intro-market-image img{width:100%;height:300px;object-fit:cover;display:block}
+.intro-market-image figcaption{position:absolute;left:20px;bottom:18px;padding:12px 16px;background:#003820;color:#fff;font:italic 14px var(--serif);border-left:3px solid #b8860b}
+.capital-intro-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:58px;align-items:center}
+.capital-intro-copy h2{font:400 clamp(30px,3.5vw,44px)/1.25 var(--serif);color:var(--forest);margin:15px 0 20px}
+.capital-intro-copy p{font-size:14px;line-height:1.8;color:#59665d;max-width:540px}
+.capital-intro-copy .underlined-link{display:inline-block;margin:13px 22px 0 0;font-size:12px;font-weight:700}
+.capital-process{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.capital-process>div{background:#f5f6f1;border:1px solid #dce5dc;border-top:3px solid #b8860b;padding:19px 18px;min-height:138px;display:flex;flex-direction:column}
+.capital-process span{font:italic 19px var(--serif);color:#b8860b}
+.capital-process strong{font:700 17px var(--serif);color:var(--forest);margin:8px 0}
+.capital-process small{font-size:11px;line-height:1.6;color:#5c6b60}
+.capital-journey{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;list-style:none;padding:0;margin:24px 0 32px;counter-reset:journey}
+.capital-journey li{padding:17px;background:#f4f6f1;border-top:3px solid #b8860b;counter-increment:journey}
+.capital-journey li:before{content:"0" counter(journey);display:block;color:#b8860b;font:italic 19px var(--serif);margin-bottom:8px}
+.capital-journey strong,.capital-journey span{display:block}
+.capital-journey strong{font:700 16px var(--serif);color:#003820;margin-bottom:7px}
+.capital-journey span{font-size:11px;line-height:1.65;color:#59665d}
+.ccc-entry-progress{margin:0 0 23px;padding:14px 16px;background:#f3f6f1;border:1px solid #e0e8df}
+.ccc-entry-progress-top{display:flex;justify-content:space-between;gap:12px;font-size:10px;color:#34503d}
+.ccc-entry-progress-top span{color:#8a7136;font-weight:700}
+.ccc-entry-track{height:5px;background:#dce6dd;margin-top:11px;overflow:hidden}
+.ccc-entry-track i{display:block;height:100%;width:0;background:#b8860b;transition:width .25s ease}
+.ccc-entry-track i.is-calculating{width:100%!important;background:linear-gradient(90deg,#b8860b,#e1cf98,#b8860b);background-size:200% 100%;animation:ccc-progress 1s linear infinite}
+@keyframes ccc-progress{from{background-position:100% 0}to{background-position:-100% 0}}
+.ccc-report-heading{padding:22px;background:#174c34;border-left:3px solid #d5bd79;margin:25px 0 20px}
+.ccc-report-heading>span{font-size:9px;letter-spacing:.15em;color:#e1cc91;font-weight:700}
+.ccc-report-heading .ccc-big-number{margin:14px 0 8px}
+.ccc-report-heading .ccc-big-number strong{font-size:clamp(64px,7vw,82px);font-weight:700}
+.ccc-report-heading>p{font:italic 13px/1.7 var(--serif);color:#f2f2e9;margin:0}
+.ccc-actions-insight{margin:22px 0;padding:18px 18px 14px;background:#f4f1e6;color:#193f2b;border-left:3px solid #b8860b}
+.ccc-actions-insight>span{font-size:9px;letter-spacing:.12em;font-weight:800;color:#8b6c28}
+.ccc-actions-insight ul{margin:12px 0 0;padding-left:18px}
+.ccc-actions-insight li{font-size:11px;line-height:1.7;color:#344b3b;margin:0 0 10px}
+.ccc-funding-read{margin:18px 0;padding:17px;border:1px solid #64806d;background:#174c34}
+.ccc-funding-read span,.ccc-funding-read strong,.ccc-funding-read small{display:block}
+.ccc-funding-read span{font-size:8px;letter-spacing:.12em;color:#dfc982;font-weight:800}
+.ccc-funding-read strong{font:700 27px var(--serif);color:#fff;margin:8px 0}
+.ccc-funding-read small{font-size:9px;line-height:1.65;color:#d3e0d7}
+.ccc-next{font-weight:800;letter-spacing:.06em;padding:18px 22px;justify-content:center;align-items:center}
+@media(max-width:900px){.capital-intro-grid{grid-template-columns:1fr;gap:28px}.intro-market-image img{height:250px}.capital-journey{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.intro-editorial-grid{grid-template-columns:1fr;gap:20px}.intro-market-image{grid-column:auto}.intro-market-image img{height:220px}.intro-market-image figcaption{left:10px;bottom:10px;font-size:12px}.capital-process{grid-template-columns:1fr 1fr;gap:8px}.capital-process>div{padding:14px 12px;min-height:145px}.result-photo-strip img{height:72px}.result-photo-strip figcaption{font-size:7px}.ccc-entry-progress-top{font-size:9px}.ccc-report-heading{padding:17px}.ccc-actions-insight{padding:15px}.capital-journey{grid-template-columns:1fr 1fr;gap:8px}}
