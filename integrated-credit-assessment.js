@@ -170,11 +170,26 @@
   }
   function validateReport(report) {
     if (!report || report.reportType !== 'INTERNAL_SYNTHETIC_DEVELOPMENT_SAMPLE') throw new TypeError('Only the synthetic internal sample is supported.');
-    if (report.audit?.productionUseCleared !== false || report.audit?.automatedCreditDecision !== false) throw new Error('Synthetic report safety controls have been altered.');
+    if (report.reportStatus !== 'NOT_FOR_CLIENT_OR_LENDER_USE') throw new Error('Synthetic report use restriction has been altered.');
+    if (report.audit?.productionUseCleared !== false || report.audit?.automatedCreditDecision !== false || report.audit?.realClientDataUsed !== false) {
+      throw new Error('Synthetic report safety controls have been altered.');
+    }
     if (!report.case || report.case.status !== 'development_test_record') throw new Error('Assessment case is not a development test record.');
-    if (report.preDrawdownRegister.some(x=>x.status!=='unverified')) throw new Error('Synthetic pre-drawdown conditions must remain unverified.');
-    if (report.covenantRegister.some(x=>x.status!=='proposed_not_approved')) throw new Error('Synthetic covenants must remain proposed.');
-    return Object.freeze({valid:true,checks:Object.freeze(['synthetic-only fixture','no automated credit decision','production use blocked','pre-drawdown unverified','covenants proposed'])});
+    if (report.executiveSummary?.creditDecision !== 'NOT_MADE' || report.executiveSummary?.humanReviewRequired !== true) {
+      throw new Error('Synthetic report decision and human-review controls have been altered.');
+    }
+    if (!Array.isArray(report.preDrawdownRegister) || report.preDrawdownRegister.some(x => !x || x.status !== 'unverified')) {
+      throw new Error('Synthetic pre-drawdown conditions must remain unverified.');
+    }
+    if (!Array.isArray(report.covenantRegister) || report.covenantRegister.some(x => !x || x.status !== 'proposed_not_approved')) {
+      throw new Error('Synthetic covenants must remain proposed.');
+    }
+    if (!Array.isArray(report.sections) || report.sections.length !== 16 ||
+        report.sections.some((section, index) => !section || section.number !== index + 1) ||
+        report.sections[15].status !== 'required_before_operational_use') {
+      throw new Error('Synthetic integrated report must retain all 16 controlled sections.');
+    }
+    return Object.freeze({valid:true,checks:Object.freeze(['synthetic-only fixture','no real client data','no automated credit decision','production use blocked','human review required','pre-drawdown unverified','covenants proposed','16 controlled sections'])});
   }
   return Object.freeze({createSyntheticAssessment,validateReport});
 });
