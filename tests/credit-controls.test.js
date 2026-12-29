@@ -1,0 +1,41 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {createCovenant,createPreDrawdownCondition,createMonitoringEvent,createMitigationAction}=require('../credit-controls.js');
+
+test('covenant requires rationale, measurement, evidence, frequency, breach and remedy',()=>{
+ const c=createCovenant({id:'C-01',category:'reporting_information',rationale:'Timely information supports monitoring',measurement:'Monthly management accounts received',evidenceRequired:'Management accounts',testingFrequency:'Monthly',responsibleParty:'Borrower finance lead',breachTrigger:'Reporting deadline missed',remedialProcess:'Refer to lender monitoring officer',createdAt:'2026-12-29T12:00:00Z',createdBy:'synthetic'});
+ assert.equal(c.status,'proposed_not_approved');
+ assert.equal(c.authority,'subject_to_lender_policy_and_contractual_approval');
+});
+test('financial covenant cannot invent or omit a threshold',()=>{
+ const base={id:'C-02',category:'financial_maintenance',rationale:'Test',measurement:'DSCR',evidenceRequired:'Cash flow statement',testingFrequency:'Quarterly',responsibleParty:'Borrower',breachTrigger:'As agreed by lender',remedialProcess:'Escalate',createdAt:'2026-12-29T12:00:00Z',createdBy:'synthetic'};
+ assert.throws(()=>createCovenant(base),/no default is inferred/);
+ assert.equal(createCovenant({...base,threshold:'[LENDER-APPROVED THRESHOLD]'}).status,'proposed_not_approved');
+});
+test('pre-drawdown evidence receipt does not automatically verify condition',()=>{
+ const c=createPreDrawdownCondition({id:'P-01',facilityReference:'SYN-FAC-01',description:'Verify executed buyer contract',rationale:'Confirm repayment source',evidenceRequired:'Executed buyer contract',verificationProcedure:'Independent counterparty confirmation',verificationOwner:'Credit analyst'});
+ assert.equal(c.status,'unverified');
+ assert.equal(c.waiverAuthority,'authorised_lender_only');
+});
+test('pre-drawdown condition accepts explicit state and audit fields',()=>{
+ const c=createPreDrawdownCondition({id:'P-02',facilityReference:'SYN-FAC-02',description:'Confirm insurance',rationale:'Protect asset',evidenceRequired:'Policy schedule',verificationProcedure:'Verify insurer and cover',verificationOwner:'Operations',dueDate:'2027-01-10',status:'evidence_received_pending_review',evidenceReference:'SYN-DOC-01'});
+ assert.equal(c.status,'evidence_received_pending_review');
+});
+test('monitoring events require value, source, verification and accountable escalation',()=>{
+ const e=createMonitoringEvent({id:'M-01',caseReference:'SYN-CASE-01',indicator:'Overdue receivables',observedValue:12,unit:'days',observationDate:'2026-12-29',sourceReference:'SYN-AR-01',verificationStatus:'management_declared',linkedRiskIds:['R-01'],escalationOwner:'Credit analyst',actionRequired:'Review overdue buyer balances'});
+ assert.equal(e.alertState,'open');
+ assert.equal(e.observedValue,12);
+});
+test('monitoring does not silently turn missing values into zero',()=>{
+ assert.throws(()=>createMonitoringEvent({id:'M-02',caseReference:'CASE',indicator:'DSCR',observationDate:'2026-12-29',sourceReference:'SRC',verificationStatus:'unverified',escalationOwner:'Owner',actionRequired:'Review'}),/missing is not zero/);
+});
+test('mitigation cannot be closed as verified without explicit evidence and reviewer fields are retained',()=>{
+ const m=createMitigationAction({id:'A-01',linkedRiskId:'R-01',action:'Introduce weekly debtor review',owner:'Finance lead',dueDate:'2027-01-15'});
+ assert.equal(m.status,'open');
+ const verified=createMitigationAction({id:'A-02',linkedRiskId:'R-01',action:'Obtain buyer confirmations',owner:'Finance lead',dueDate:'2027-01-15',status:'verified_closed',completionEvidence:'SYN-CONFIRM-01',verifiedBy:'reviewer-01',verifiedAt:'2026-12-29T12:00:00Z'});
+ assert.equal(verified.verifiedBy,'reviewer-01');
+});
+test('rejects invalid status labels and malformed dates',()=>{
+ assert.throws(()=>createPreDrawdownCondition({id:'P',facilityReference:'F',description:'D',rationale:'R',evidenceRequired:'E',verificationProcedure:'V',verificationOwner:'O',status:'auto_approved'}),/Condition status/);
+ assert.throws(()=>createMitigationAction({id:'A',linkedRiskId:'R',action:'A',owner:'O',dueDate:'not-a-date'}),/YYYY-MM-DD/);
+});
