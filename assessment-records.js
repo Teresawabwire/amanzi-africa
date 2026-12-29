@@ -42,6 +42,12 @@
     if (!choices.includes(value)) throw new TypeError(field + ' must be one of: ' + choices.join(', ') + '.');
     return value;
   }
+  function assertUniqueIds(items, field) {
+    if (!Array.isArray(items)) throw new TypeError(field + ' must be an array.');
+    const ids = items.map((item, index) => requiredText(item && item.id, field + ' ' + (index + 1) + ' identifier'));
+    if (new Set(ids).size !== ids.length) throw new TypeError(field + ' identifiers must be unique within an assessment case.');
+    return ids;
+  }
   function createFinancialInputRecord(input) {
     if (!input || typeof input !== 'object') throw new TypeError('Financial input record is required.');
     const periodStart = date(input.periodStart, 'Period start');
@@ -105,9 +111,15 @@
     const assessmentDate = date(input.assessmentDate, 'Assessment date');
     const reportingCurrency = requiredText(input.reportingCurrency, 'Reporting currency').toUpperCase();
     if (!/^[A-Z]{3}$/.test(reportingCurrency)) throw new TypeError('Reporting currency must be a three-letter ISO currency code.');
-    const records = (input.financialRecords || []).map(createFinancialInputRecord);
-    const ids = (input.financialRecords || []).map(r => requiredText(r.id, 'Financial record identifier'));
-    if (new Set(ids).size !== ids.length) throw new TypeError('Financial record identifiers must be unique within an assessment case.');
+    const financialInputs = input.financialRecords || [];
+    const riskInputs = input.riskRegister || [];
+    const covenantInputs = input.covenants || [];
+    const conditionInputs = input.preDrawdownConditions || [];
+    const ids = assertUniqueIds(financialInputs, 'Financial record');
+    assertUniqueIds(riskInputs, 'Risk');
+    assertUniqueIds(covenantInputs, 'Covenant');
+    assertUniqueIds(conditionInputs, 'Pre-drawdown condition');
+    const records = financialInputs.map(createFinancialInputRecord);
     const recordSet = records.map((r, index) => Object.freeze({ id: ids[index], ...r }));
     return Object.freeze({
       schemaVersion: VERSION,
@@ -117,7 +129,7 @@
       reportingCurrency,
       status: 'development_test_record',
       financialRecords: Object.freeze(recordSet),
-      riskRegister: Object.freeze((input.riskRegister || []).map((r, index) => {
+      riskRegister: Object.freeze(riskInputs.map((r, index) => {
         const id = requiredText(r.id, 'Risk ' + (index + 1) + ' identifier');
         const linked = (r.evidenceRecordIds || []).map(x => requiredText(x, 'Risk evidence record identifier'));
         linked.forEach(x => { if (!ids.includes(x)) throw new TypeError('Risk ' + id + ' references an unknown financial record: ' + x); });
@@ -138,7 +150,7 @@
           humanReviewStatus: oneOf(r.humanReviewStatus || 'not_reviewed', REVIEW_STATES, 'Risk human review status')
         });
       })),
-      covenantRegister: Object.freeze((input.covenants || []).map((c, index) => Object.freeze({
+      covenantRegister: Object.freeze(covenantInputs.map((c, index) => Object.freeze({
         id: requiredText(c.id, 'Covenant ' + (index + 1) + ' identifier'),
         category: requiredText(c.category, 'Covenant category'),
         rationale: requiredText(c.rationale, 'Covenant rationale'),
@@ -151,7 +163,7 @@
         remedialProcess: optionalText(c.remedialProcess),
         approvalStatus: 'proposed_not_approved'
       }))),
-      preDrawdownConditions: Object.freeze((input.preDrawdownConditions || []).map((c, index) => Object.freeze({
+      preDrawdownConditions: Object.freeze(conditionInputs.map((c, index) => Object.freeze({
         id: requiredText(c.id, 'Pre-drawdown condition ' + (index + 1) + ' identifier'),
         description: requiredText(c.description, 'Pre-drawdown condition description'),
         requiredEvidence: requiredText(c.requiredEvidence, 'Required evidence'),
