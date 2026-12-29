@@ -196,3 +196,13 @@ test('rejects arrays and malformed nested metadata objects', () => {
   assert.throws(() => createFinancialInputRecord(record({ reviewStatus: false })), /Review status must be one of/);
   assert.equal(createFinancialInputRecord(record({ source: { page: 2 } })).source.page, 2);
 });
+
+
+test('accepts valid fractional ISO timestamp seconds and rejects excess precision', () => {
+  const value = '2026-12-29T12:00:00.123456789Z';
+  const result = createFinancialInputRecord(record({ capturedAt: value }));
+  assert.equal(result.capturedAt, value);
+  assert.throws(() => createFinancialInputRecord(record({
+    capturedAt: '2026-12-29T12:00:00.1234567890Z'
+  })), /ISO 8601 timestamp with an explicit timezone/);
+});
