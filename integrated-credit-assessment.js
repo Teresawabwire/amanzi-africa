@@ -35,6 +35,28 @@
       debtService:{cashAvailableForDebtService:cfadsReconciliation.cashAvailableForDebtService,scheduledPrincipal:250000,scheduledInterest:90000}
     });
     const workingCapital = engine.calculateWorkingCapitalCycle({cogs:7800000,sales:12000000,purchases:7200000,inventory:2100000,receivables:1600000,payables:1450000});
+    const annualPeriod = {periodStart:'2025-07-01',periodEnd:'2026-06-30'};
+    const closingPeriod = {periodStart:'2026-06-30',periodEnd:'2026-06-30'};
+    const statementInputs = [
+      ...Object.entries(analysis.incomeStatement).filter(([key])=>['revenue','costOfSales','operatingExpenses','depreciationAmortisation','interestExpense','taxExpense'].includes(key)).map(([key,value])=>({field:'incomeStatement.'+key,value,...annualPeriod,reference:'SYN-DOC-INCOME-STATEMENT'})),
+      ...Object.entries(analysis.balanceSheet).filter(([key])=>['cash','tradeReceivables','inventory','otherCurrentAssets','nonCurrentAssets','currentLiabilities','nonCurrentLiabilities','equity'].includes(key)).map(([key,value])=>({field:'balanceSheet.'+key,value,...closingPeriod,reference:'SYN-DOC-BALANCE-SHEET'})),
+      ...Object.entries(analysis.cashFlow).filter(([key])=>['operatingCashFlow','capitalExpenditure','investingCashFlow','financingCashFlow','openingCash','closingCash'].includes(key)).map(([key,value])=>({field:'cashFlow.'+key,value,...annualPeriod,reference:'SYN-DOC-CASH-FLOW'})),
+      ...Object.entries(analysis.debtService).filter(([key])=>['cashAvailableForDebtService','scheduledPrincipal','scheduledInterest'].includes(key)).map(([key,value])=>({field:'debtService.'+key,value,...annualPeriod,reference:'SYN-DOC-DEBT-SERVICE'}))
+    ];
+    const existingSourceIds = {
+      'incomeStatement.revenue':'FIN-IS-01',
+      'balanceSheet.inventory':'FIN-BS-01',
+      'debtService.cashAvailableForDebtService':'FIN-CF-01',
+      'cashFlow.operatingCashFlow':'FIN-OCF-01',
+      'cashFlow.capitalExpenditure':'FIN-CAPEX-01'
+    };
+    const supplementalFinancialRecords = statementInputs.filter(x=>!existingSourceIds[x.field]).map((x,index)=>({
+      id:'FIN-INPUT-'+String(index+1).padStart(2,'0'),metric:x.field,value:x.value,currency:'KES',
+      periodStart:x.periodStart,periodEnd:x.periodEnd,sourceType:'management_accounts',
+      verificationStatus:'management_declared',source:{reference:x.reference},
+      capturedAt:'2026-12-29T12:00:00Z',methodologyVersion:'0.1.0'
+    }));
+
     const facility = facilityModule.calculateFacilityScenarios({
       principal:1500000,annualInterestRatePercent:18,tenorMonths:12,
       monthlyCashAvailableForDebtService:700000/12,existingMonthlyDebtService:340000/12,
@@ -51,7 +73,8 @@
         {id:'FIN-BS-01',metric:'Closing inventory',value:2100000,currency:'KES',periodStart:'2026-06-30',periodEnd:'2026-06-30',sourceType:'management_accounts',verificationStatus:'management_declared',source:{reference:'SYN-DOC-BS-01'},capturedAt:'2026-12-29T12:00:00Z',methodologyVersion:'0.1.0'},
         {id:'FIN-CF-01',metric:'Cash available for debt service',value:700000,currency:'KES',periodStart:'2025-07-01',periodEnd:'2026-06-30',sourceType:'analyst_estimate',verificationStatus:'analyst_estimated',source:{reference:'SYN-WP-CFADS-01',note:'Illustrative synthetic estimate'},limitations:'Requires independent reconciliation and verification.',capturedAt:'2026-12-29T12:00:00Z',methodologyVersion:'0.1.0'},
         {id:'FIN-OCF-01',metric:'Net cash from operating activities',value:950000,currency:'KES',periodStart:'2025-07-01',periodEnd:'2026-06-30',sourceType:'management_accounts',verificationStatus:'management_declared',source:{reference:'SYN-DOC-OCF-01'},capturedAt:'2026-12-29T12:00:00Z',methodologyVersion:'0.1.0'},
-        {id:'FIN-CAPEX-01',metric:'Cash capital expenditure',value:250000,currency:'KES',periodStart:'2025-07-01',periodEnd:'2026-06-30',sourceType:'management_accounts',verificationStatus:'management_declared',source:{reference:'SYN-DOC-CAPEX-01'},capturedAt:'2026-12-29T12:00:00Z',methodologyVersion:'0.1.0'}
+        {id:'FIN-CAPEX-01',metric:'Cash capital expenditure',value:250000,currency:'KES',periodStart:'2025-07-01',periodEnd:'2026-06-30',sourceType:'management_accounts',verificationStatus:'management_declared',source:{reference:'SYN-DOC-CAPEX-01'},capturedAt:'2026-12-29T12:00:00Z',methodologyVersion:'0.1.0'},
+        ...supplementalFinancialRecords
       ],
       riskRegister:[{id:'SYN-RISK-01',category:'market_customer_concentration',description:'Illustrative buyer concentration risk',evidenceRecordIds:['FIN-BS-01']}],
       covenants:[{id:'SYN-COV-02',category:'reporting_information',rationale:'Support periodic monitoring',measurement:'Receipt of management accounts',evidence:'Management accounts',testingFrequency:'Quarterly'}],
@@ -59,12 +82,14 @@
     });
     const calculationTraceability = traceabilityModule.validateCalculationTraceability({
       assessmentCase,
-      requiredCalculationFields:['revenue','closingInventory','cashAvailableForDebtService'],
-      calculationLinks:[
-        {calculationField:'revenue',sourceRecordId:'FIN-IS-01',periodStart:'2025-07-01',periodEnd:'2026-06-30'},
-        {calculationField:'closingInventory',sourceRecordId:'FIN-BS-01',periodStart:'2026-06-30',periodEnd:'2026-06-30'},
-        {calculationField:'cashAvailableForDebtService',sourceRecordId:'FIN-CF-01',periodStart:'2025-07-01',periodEnd:'2026-06-30'}
-      ],
+      requiredCalculationFields:statementInputs.map(x=>x.field),
+      calculationLinks:statementInputs.map(x=>({
+        calculationField:x.field,
+        sourceRecordId:existingSourceIds[x.field] || supplementalFinancialRecords.find(r=>r.metric===x.field).id,
+        expectedValue:x.value,
+        periodStart:x.periodStart,
+        periodEnd:x.periodEnd
+      })),
       cfadsReconciliation:{
         ...cfadsReconciliation,
         startingOperatingCashFlowSourceRecordId:'FIN-OCF-01',
@@ -225,7 +250,7 @@
     const monitoring = report.monitoringRegister;
     const covenants = report.covenantRegister;
     const conditions = report.preDrawdownRegister;
-    if (report.case.financialRecords.length !== 5 || caseRisks.length !== 1 || caseCovenants.length !== 1 || caseConditions.length !== 1 ||
+    if (report.case.financialRecords.length !== 23 || caseRisks.length !== 1 || caseCovenants.length !== 1 || caseConditions.length !== 1 ||
         risks.length !== 1 || mitigations.length !== 1 || monitoring.length !== 1 || covenants.length !== 1 || conditions.length !== 1) {
       throw new Error('Synthetic assessment register completeness has been altered.');
     }
