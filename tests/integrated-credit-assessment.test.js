@@ -84,3 +84,11 @@ test('validator rejects duplicate identifiers across separate synthetic register
  const report=createSyntheticAssessment();
  assert.throws(()=>validateReport({...report,mitigationRegister:[{...report.mitigationRegister[0],id:report.case.financialRecords[0].id}]}),/unique across registers/);
 });
+
+
+test('validator requires complete case and report registers',()=>{
+ const report=createSyntheticAssessment();
+ assert.throws(()=>validateReport({...report,mitigationRegister:undefined}),/registers must be arrays/);
+ assert.throws(()=>validateReport({...report,monitoringRegister:[]}),/register completeness/);
+ assert.throws(()=>validateReport({...report,case:{...report.case,riskRegister:[]}}),/register completeness/);
+});
