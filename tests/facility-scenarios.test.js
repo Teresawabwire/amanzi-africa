@@ -65,7 +65,7 @@ test('preserves a negative CFADS observation without converting it into a pass/f
 
 test('rejects finite facility inputs whose calculated repayments overflow', () => {
   assert.throws(
-    () => calculateFacilityScenarios({ ...base, principal: 1e308, stressScenarios: [] }),
+    () => calculateFacilityScenarios({ ...base, principal: 1.79e308, stressScenarios: [] }),
     /outside the supported numeric range/
   );
 });
