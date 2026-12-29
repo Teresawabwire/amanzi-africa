@@ -1,0 +1,113 @@
+# Master Financial Computation Register — development baseline
+
+**Reference:** AA-CR-MC-001 v1.0  
+**Status:** Controlled development and synthetic testing only; independent Credit & Risk review outstanding.  
+**Currency convention:** All amounts in a calculation must use one consistently identified currency.  
+**Period convention:** Flow and balance inputs must be period-aligned and their dates/source basis recorded.  
+**Important:** This register documents implemented formulas and required review controls. It does not approve methodology for production use.
+
+## A. Working-capital computation engine
+
+**Module:** `financial-engine.js` — methodology version 1.0.0  
+**Day-count:** 365 days.  
+**Period:** Annual flow inputs and average balance inputs must represent a consistent period.
+
+| ID | Computation | Formula | Required inputs | Key controls / limitations | Test |
+|---|---|---|---|---|---|
+| WC-01 | Days inventory outstanding (DIO) | Average inventory ÷ annual cost of sales × 365 | Average inventory; annual cost of sales | Cost of sales must be greater than zero; use average inventory where available; confirm cost of sales is appropriate | V01 |
+| WC-02 | Days sales outstanding (DSO) | Average trade receivables ÷ annual credit sales × 365 | Average trade receivables; annual credit sales | Credit sales preferred; total revenue proxy must be disclosed and justified; denominator must be greater than zero | V02 |
+| WC-03 | Days payable outstanding (DPO) | Average trade payables ÷ annual credit purchases × 365 | Average trade payables; annual credit purchases | Credit purchases preferred; cost of sales proxy must be disclosed and justified; denominator must be greater than zero | V03 |
+| WC-04 | Cash conversion cycle (CCC) | DIO + DSO − DPO | DIO; DSO; DPO | Do not force CCC on business models where inventory, receivables or payables are not meaningful; assess seasonality | V04 |
+| WC-05 | Net operating working capital (NOWC) | Average inventory + average trade receivables − average trade payables | Three average balances | Scope must be consistent; distinguish operating balances from other current assets/liabilities | V05 |
+| WC-06 | Five-day inventory release illustration | Annual cost of sales ÷ 365 × 5 | Annual cost of sales | Illustrative sensitivity only; not a forecast, realised saving or guaranteed cash release | Existing working-capital engine tests |
+| WC-07 | Five-day receivables release illustration | Annual credit sales ÷ 365 × 5 | Annual credit sales | Illustrative sensitivity only; collection improvement is not assured | Existing working-capital engine tests |
+| WC-08 | Five-day payables preservation illustration | Annual credit purchases ÷ 365 × 5 | Annual credit purchases | Illustrative sensitivity only; must not imply supplier terms can be extended without agreement | Existing working-capital engine tests |
+
+## B. Financial statement computations
+
+**Module:** `financial-analysis.js` — methodology version 0.1.0  
+**Required statement inputs:** income statement, balance sheet, cash flow statement and debt-service inputs. The module rejects missing required values rather than assuming zero.
+
+| ID | Computation | Formula | Key controls / limitations | Test coverage |
+|---|---|---|---|---|
+| FS-01 | Gross profit | Revenue − cost of sales | Confirm revenue and cost-of-sales classifications and matching period | V06 |
+| FS-02 | EBIT | Gross profit − operating expenses | Classification and non-recurring items require review | Indirectly asserted in financial-analysis tests |
+| FS-03 | EBITDA | EBIT + depreciation and amortisation | EBITDA is not operating cash flow or CFADS | V07 |
+| FS-04 | Profit before tax | EBIT − interest expense | Depends on supplied interest and EBIT classifications | Financial-analysis tests |
+| FS-05 | Net profit | Profit before tax − tax expense | Tax expense may be signed; accounting/tax basis requires review | V08 |
+| FS-06 | Current assets | Cash + trade receivables + inventory + other current assets | Assess asset quality, ageing, restrictions and realisability | Financial-analysis tests |
+| FS-07 | Total assets | Current assets + non-current assets | Check completeness and classification | Financial-analysis tests |
+| FS-08 | Total liabilities | Current liabilities + non-current liabilities | Total liabilities are not equivalent to interest-bearing debt | Financial-analysis tests |
+| FS-09 | Net working capital (balance-sheet measure) | Current assets − current liabilities | Distinct from operating NOWC | Financial-analysis tests |
+| FS-10 | Balance-sheet reconciliation difference | Total assets − total liabilities − equity | A non-zero difference requires investigation; not automatically adjusted | V11 |
+| FS-11 | Quick assets | Cash + trade receivables | Review restrictions, ageing and collectability | Financial-analysis tests |
+| FS-12 | Total debt service | Scheduled principal + scheduled interest | Match the same period and include relevant debt obligations in the case definition | V10 inputs |
+| FS-13 | Net cash movement | Operating cash flow + investing cash flow + financing cash flow | Review classification and non-cash movements | V12 |
+| FS-14 | Cash reconciliation difference | Closing cash − opening cash − net cash movement | Differences require investigation, including FX and non-cash movements | V12 |
+| FS-15 | Free cash flow | Operating cash flow − capital expenditure | Definition is the module's simple FCF measure; further adjustments require explicit methodology | V13 |
+
+## C. Financial ratios
+
+**Module:** `financial-analysis.js`  
+Ratios are descriptive calculations only. A zero denominator returns unavailable (`null`); no automatic pass/fail thresholds are applied.
+
+| ID | Ratio | Formula | Interpretation / limitations |
+|---|---|---|---|
+| FR-01 | Gross profit margin | Gross profit ÷ revenue × 100 | Review product/customer mix, pricing, input costs and accounting consistency |
+| FR-02 | Operating profit margin | EBIT ÷ revenue × 100 | Review operating expense classification and scale |
+| FR-03 | EBITDA margin | EBITDA ÷ revenue × 100 | EBITDA adjustments must be transparent; not a cash measure |
+| FR-04 | Net profit margin | Net profit ÷ revenue × 100 | Consider finance costs, tax and one-off items |
+| FR-05 | Current ratio | Current assets ÷ current liabilities | Asset quality and liability timing matter; zero denominator unavailable |
+| FR-06 | Quick ratio | (Cash + trade receivables) ÷ current liabilities | Review cash restrictions and receivable quality |
+| FR-07 | Total liabilities to equity | Total liabilities ÷ equity | Negative or near-zero equity makes the ratio difficult to interpret |
+| FR-08 | Total liabilities to assets | Total liabilities ÷ total assets × 100 | Broad solvency measure; not interest-bearing debt alone |
+| FR-09 | Interest coverage | EBIT ÷ interest expense | Zero interest expense returns unavailable; confirm interest completeness |
+| FR-10 | Return on assets | Net profit ÷ closing total assets × 100 | Closing balances are used; average assets are preferable for period return |
+| FR-11 | Return on equity | Net profit ÷ closing equity × 100 | Closing balance used; consider average and negative equity |
+| FR-12 | Debt service coverage | CFADS ÷ (scheduled principal + scheduled interest) | Periods must match; CFADS must be explicitly defined and reconciled; no threshold is approved |
+
+## D. CFADS reconciliation
+
+**Module:** `cfads-reconciliation.js` — methodology version 1.0.0
+
+| ID | Computation | Formula | Required controls |
+|---|---|---|---|
+| CF-01 | Signed adjustment | Add = +amount; subtract = −amount | Unique ID, category, description, rationale, source reference and verification status required |
+| CF-02 | Total adjustments | Sum of signed adjustments | No duplicate adjustment IDs; review double counting |
+| CF-03 | CFADS | Starting operating cash flow + total signed adjustments | No default bridge or inferred tax, capex, working-capital or non-recurring adjustments; source verification is not automatic |
+
+The CFADS definition is case-specific and must be reconciled to the applicable lender/analyst definition. A calculated bridge is not a credit decision or affordability conclusion.
+
+## E. Facility repayment and stress scenarios
+
+**Module:** `facility-scenarios.js` — methodology version 0.1.0
+
+| ID | Computation | Formula | Required controls |
+|---|---|---|---|
+| FAC-01 | Monthly payment, zero rate | Principal ÷ tenor months | Positive principal; positive whole-month tenor |
+| FAC-02 | Monthly payment, non-zero rate | (P × r × (1+r)^n ÷ ((1+r)^n − 1)), where monthly rate (r) = nominal annual rate ÷ 12 and (n) = months | Equal monthly amortisation assumption; fees, insurance, taxes, grace periods, balloon payments and irregular dates excluded |
+| FAC-03 | Total proposed repayments | Monthly payment × tenor months | Illustrative equal instalments |
+| FAC-04 | Total interest | Total proposed repayments − principal | Excludes fees and other charges |
+| FAC-05 | Base DSCR | Monthly CFADS ÷ (proposed monthly payment + existing monthly debt service) | Inputs must be monthly and period-aligned |
+| FAC-06 | Stressed CFADS | Base CFADS × (1 − CFADS reduction %) | Scenario reduction explicitly supplied; no silent stress assumption |
+| FAC-07 | Stressed payment | FAC-02 using annual rate plus supplied rate increase | Scenario-specific rate shock explicitly supplied |
+| FAC-08 | Stressed DSCR | Stressed CFADS ÷ (stressed proposed payment + existing monthly debt service) | Existing debt service is held constant by the current model; this assumption must be reviewed for each case |
+
+The model has no default facility size, rate, tenor, DSCR threshold or policy limit. Results are scenarios, not a facility recommendation or lending approval.
+
+## F. Evidence, interpretation and review requirements
+
+- Every input used in a live assessment must retain metric, value, currency, unit, reporting period, source type, source reference, verification status, capture details and methodology version.
+- Distinguish audited statements, management accounts, bank-verified transactions, client-declared information, analyst adjustments/estimates, forecasts, extracted-unverified data and AI-generated observations.
+- An audited source label does not infer the audit opinion or scope. A bank-verified transaction does not verify the entire business.
+- Disclose proxies, estimates, analyst adjustments and limitations.
+- Compare like periods, currency and accounting basis; investigate seasonality and changes in business model.
+- Missing values remain unavailable and cannot imply zero or low risk.
+- Independently verified values require a source reference and human review.
+- All calculations and interpretations remain subject to independent human review and Credit & Risk validation.
+
+## G. Test and validation status
+
+The current automated independent verification pack contains sixteen synthetic cases V01–V16. It does not cover every formula, proxy, source class, period mismatch, accounting treatment or exception branch. Credit & Risk must independently recalculate material formulas, sign off the register, identify additional edge cases and document reviewer name/date/workpaper references.
+
+**Production status:** Not cleared. This register is an implementation inventory and review aid only.
