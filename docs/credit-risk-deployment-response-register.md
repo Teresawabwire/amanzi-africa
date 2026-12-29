@@ -192,3 +192,16 @@ The financial interpretation module now rejects Boolean/array/object numeric coe
 - GitHub Actions pull-request run `52574666892` — SUCCESS; full `node --test tests/*.test.js` completed successfully on exact tested head `a9e3851d32b1fffb5cadbc83130a8bcc8bbe2e23`.
 
 This is automated synthetic input validation only. It does not prove source authenticity, independent formula verification, rendered report correctness, browser QA, independent Credit & Risk acceptance or production clearance.
+
+## Calculation-to-source traceability — 29 December 2026
+
+**Status: synthetic implementation and automated tests completed; independent validation remains open.** Added a calculation-to-source traceability validator and connected it to the integrated synthetic assessment. Material calculation fields link to financial record IDs; currency, period, source-reference presence and verification status are checked. CFADS opening cash flow and individual adjustments are traced to source records, with amount/reference conflicts, missing sources and period/currency mismatches flagged.
+
+The synthetic test fixture deliberately retains management-declared and analyst-estimated evidence, so the result is **linked pending independent verification**, not independently verified. The validator does not authenticate source documents or replace signed reviewer workpapers.
+
+- Implementation and integration: commits `5ba092c`, `ae2a08c`, `ebcc84d`, `8e2a613`, `dc6f3b8`, `9820699`.
+- Regression tests: commit `7af4b18222dd2c86c66fd2ade4e002c07d4a3b5c`.
+- Push run `52576213574` — SUCCESS.
+- Pull-request run `52576222578` — SUCCESS.
+
+This closes the code/test portion of this batch only. Independent Credit & Risk validation, rendered report inspection, browser QA, Deployment acceptance and separate Founder production release remain outstanding. PR #31 remains draft and unmerged.
