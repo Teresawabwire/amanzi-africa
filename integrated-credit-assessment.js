@@ -51,8 +51,8 @@
         {id:'FIN-CF-01',metric:'Cash available for debt service',value:700000,currency:'KES',periodStart:'2025-07-01',periodEnd:'2026-06-30',sourceType:'analyst_estimate',verificationStatus:'analyst_estimated',source:{reference:'SYN-WP-CFADS-01',note:'Illustrative synthetic estimate'},limitations:'Requires independent reconciliation and verification.',capturedAt:'2026-12-29T12:00:00Z',methodologyVersion:'0.1.0'}
       ],
       riskRegister:[{id:'SYN-RISK-01',category:'market_customer_concentration',description:'Illustrative buyer concentration risk',evidenceRecordIds:['FIN-BS-01']}],
-      covenants:[{id:'SYN-COV-01',category:'reporting_information',rationale:'Support periodic monitoring',measurement:'Receipt of management accounts',evidence:'Management accounts',testingFrequency:'Quarterly'}],
-      preDrawdownConditions:[{id:'SYN-PD-01',description:'Verify executed buyer contract',requiredEvidence:'Executed buyer contract',verificationOwner:'Independent reviewer'}]
+      covenants:[{id:'SYN-COV-02',category:'reporting_information',rationale:'Support periodic monitoring',measurement:'Receipt of management accounts',evidence:'Management accounts',testingFrequency:'Quarterly'}],
+      preDrawdownConditions:[{id:'SYN-PD-02',description:'Verify executed buyer contract',requiredEvidence:'Executed buyer contract',verificationOwner:'Independent reviewer'}]
     });
     const financialInterpretations = [
       interpretationModule.interpretFinancialObservation({
