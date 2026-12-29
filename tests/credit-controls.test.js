@@ -39,3 +39,18 @@ test('rejects invalid status labels and malformed dates',()=>{
  assert.throws(()=>createPreDrawdownCondition({id:'P',facilityReference:'F',description:'D',rationale:'R',evidenceRequired:'E',verificationProcedure:'V',verificationOwner:'O',status:'auto_approved'}),/Condition status/);
  assert.throws(()=>createMitigationAction({id:'A',linkedRiskId:'R',action:'A',owner:'O',dueDate:'not-a-date'}),/YYYY-MM-DD/);
 });
+
+
+test('rejects malformed control records, non-text optional values and impossible dates',()=>{
+ const covenant={id:'C-03',category:'reporting_information',rationale:'Test',measurement:'Monthly',evidenceRequired:'Accounts',testingFrequency:'Monthly',responsibleParty:'Borrower',breachTrigger:'Late',remedialProcess:'Escalate',createdAt:'2026-12-29T12:00:00Z',createdBy:'synthetic'};
+ assert.throws(()=>createCovenant([]),/Covenant must be an object/);
+ assert.throws(()=>createCovenant({...covenant,threshold:{value:3}}),/Optional value must be text/);
+ assert.throws(()=>createPreDrawdownCondition({id:'P',facilityReference:'F',description:'D',rationale:'R',evidenceRequired:'E',verificationProcedure:'V',verificationOwner:'O',dueDate:'2026-02-31'}),/valid calendar date/);
+ assert.throws(()=>createPreDrawdownCondition({id:'P',facilityReference:'F',description:'D',rationale:'R',evidenceRequired:'E',verificationProcedure:'V',verificationOwner:'O',status:false}),/Condition status/);
+ const event={id:'M',caseReference:'CASE',indicator:'DSCR',observedValue:1,observationDate:'2026-12-29',sourceReference:'SRC',verificationStatus:'unverified',escalationOwner:'Owner',actionRequired:'Review'};
+ assert.throws(()=>createMonitoringEvent({...event,observedValue:{value:1}}),/finite number or text/);
+ assert.throws(()=>createMonitoringEvent({...event,linkedRiskIds:'R-01'}),/must be an array/);
+ assert.throws(()=>createMonitoringEvent({...event,unit:{name:'days'}}),/must be text/);
+ assert.throws(()=>createMitigationAction({id:'A',linkedRiskId:'R',action:'Act',owner:'Owner',dueDate:'2026-02-31'}),/valid calendar date/);
+ assert.throws(()=>createMitigationAction({id:'A',linkedRiskId:'R',action:'Act',owner:'Owner',dueDate:'2027-01-01',status:false}),/Mitigation status/);
+});
