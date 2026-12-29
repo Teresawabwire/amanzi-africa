@@ -118,6 +118,7 @@ test('reviewed observations require a valid reviewer timestamp',()=>{
 
 test('rejects object, array and falsey coercion in source metadata',()=>{
  assert.throws(()=>interpretFinancialObservation({...base,value:[]}),/number or numeric text/);
+ assert.throws(()=>interpretFinancialObservation({...base,value:true}),/not a Boolean/);
  assert.throws(()=>interpretFinancialObservation({...base,value:{amount:1}}),/number or numeric text/);
  assert.throws(()=>interpretFinancialObservation({...base,reviewStatus:false}),/Review status must be one of/);
  assert.throws(()=>interpretFinancialObservation({...base,reviewerId:{id:'reviewer'}}),/must be text/);
