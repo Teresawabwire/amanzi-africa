@@ -41,7 +41,7 @@
     const statementInputs = [
       ...Object.entries(financialStatements.incomeStatement).filter(([key])=>['revenue','costOfSales','operatingExpenses','depreciationAmortisation','interestExpense','taxExpense'].includes(key)).map(([key,value])=>({field:'incomeStatement.'+key,value,...annualPeriod,reference:'SYN-DOC-INCOME-STATEMENT'})),
       ...Object.entries(financialStatements.balanceSheet).filter(([key])=>['cash','tradeReceivables','inventory','otherCurrentAssets','nonCurrentAssets','currentLiabilities','nonCurrentLiabilities','equity'].includes(key)).map(([key,value])=>({field:'balanceSheet.'+key,value,...closingPeriod,reference:'SYN-DOC-BALANCE-SHEET'})),
-      ...Object.entries(financialStatements.cashFlow).map(([key,value])=>({key:key==='netCashFromOperatingActivities'?'operatingCashFlow':key==='netCashFromInvestingActivities'?'investingCashFlow':key==='netCashFromFinancingActivities'?'financingCashFlow':key,value})).map(([key,value])=>({field:'cashFlow.'+key,value,...annualPeriod,reference:'SYN-DOC-CASH-FLOW'})),
+      ...Object.entries(financialStatements.cashFlow).map(([key,value])=>({field:'cashFlow.'+(key==='netCashFromOperatingActivities'?'operatingCashFlow':key==='netCashFromInvestingActivities'?'investingCashFlow':key==='netCashFromFinancingActivities'?'financingCashFlow':key),value,...annualPeriod,reference:'SYN-DOC-CASH-FLOW'})).map(([key,value])=>({field:'cashFlow.'+key,value,...annualPeriod,reference:'SYN-DOC-CASH-FLOW'})),
       ...Object.entries(financialStatements.debtService).filter(([key])=>['cashAvailableForDebtService','scheduledPrincipal','scheduledInterest'].includes(key)).map(([key,value])=>({field:'debtService.'+key,value,...annualPeriod,reference:'SYN-DOC-DEBT-SERVICE'}))
     ];
     const existingSourceIds = {
