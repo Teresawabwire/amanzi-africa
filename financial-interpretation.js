@@ -116,9 +116,8 @@
     return v;
   }
   function validAmount(value, field) {
-    if (value === undefined || value === null || (typeof value === 'string' && value.trim() === '') || typeof value === 'boolean') {
-      return null;
-    }
+    if (value === undefined || value === null || (typeof value === 'string' && value.trim() === '')) return null;
+    if (typeof value === 'boolean') throw new TypeError(field + ' must be a number or numeric text, not a Boolean.');
     if (typeof value !== 'number' && typeof value !== 'string') throw new TypeError(field + ' must be supplied as a number or numeric text.');
     const n = Number(value);
     if (!Number.isFinite(n)) throw new TypeError(field + ' must be a finite number.');
