@@ -25,8 +25,9 @@
     status.textContent='Checking the operating cycle and preparing your report…';
     bar.classList.add('is-calculating');
     window.setTimeout(()=>{
-      const dio=v.inventory/v.cogs*365, dso=v.receivables/v.sales*365, dpo=v.payables/v.purchases*365, ccc=dio+dso-dpo;
-      const net=v.inventory+v.receivables-v.payables;
+      const result=window.AmanziFinancialEngine.calculateWorkingCapitalCycle(v);
+      const dio=result.inventoryDays, dso=result.receivableDays, dpo=result.payableDays, ccc=result.cashConversionCycle;
+      const net=result.netOperatingWorkingCapital;
       $('ccc-days').textContent=ccc.toFixed(1);
       $('dio').textContent=dio.toFixed(1)+' days';$('dso').textContent=dso.toFixed(1)+' days';$('dpo').textContent=dpo.toFixed(1)+' days';
       $('ccc-net').textContent=fmt(net);
