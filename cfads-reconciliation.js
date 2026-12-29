@@ -17,7 +17,7 @@
   }
   function validIsoDate(value, field) {
     const text = requiredText(value, field);
-    const match = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(text);
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
     if (!match) throw new TypeError(field + ' must be a valid ISO date (YYYY-MM-DD).');
     const year = Number(match[1]);
     const month = Number(match[2]);
