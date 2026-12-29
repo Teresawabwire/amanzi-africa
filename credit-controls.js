@@ -87,7 +87,7 @@
       status: oneOf(input.status === undefined ? 'unverified' : input.status, CONDITION_STATES, 'Condition status'),
       evidenceReference: optional(input.evidenceReference),
       verifiedBy: optional(input.verifiedBy),
-      verifiedAt: input.verifiedAt == null ? null : timestamp(input.verifiedAt, 'Mitigation verification timestamp'),
+      verifiedAt: input.verifiedAt == null ? null : timestamp(input.verifiedAt, 'Condition verification timestamp'),
       waiverAuthority: 'authorised_lender_only',
       auditNote: optional(input.auditNote)
     });
@@ -138,7 +138,7 @@
       status: oneOf(input.status === undefined ? 'open' : input.status, MITIGATION_STATES, 'Mitigation status'),
       completionEvidence: optional(input.completionEvidence),
       verifiedBy: optional(input.verifiedBy),
-      verifiedAt: optional(input.verifiedAt),
+      verifiedAt: input.verifiedAt == null ? null : timestamp(input.verifiedAt, 'Mitigation verification timestamp'),
       closureNote: optional(input.closureNote)
     });
     if (result.status === 'verified_closed' && (!result.completionEvidence || !result.verifiedBy || !result.verifiedAt)) throw new TypeError('A verified mitigation closure requires completion evidence, reviewer and timestamp.');
