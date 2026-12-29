@@ -238,3 +238,18 @@ test('falsey risk origin and human-review states are not silently defaulted', ()
   }), /Risk human review status must be one of/);
   assert.equal(createAssessmentCase(base).riskRegister[0].origin, 'analyst_observation');
 });
+
+
+test('rejects identifiers reused across different assessment registers',()=>{
+ const base={
+  caseId:'CASE-CROSS-ID',clientReference:'SYNTHETIC-CROSS-ID',
+  assessmentDate:'2026-12-29',reportingCurrency:'KES',
+  financialRecords:[record({id:'SHARED-ID'})],
+  riskRegister:[{id:'R-CROSS',category:'liquidity',description:'Risk'}],
+  covenants:[{id:'SHARED-ID',category:'reporting',rationale:'Reason',measurement:'Monthly'}],
+  preDrawdownConditions:[{id:'P-CROSS',description:'Condition',requiredEvidence:'Evidence'}],
+  createdBy:'synthetic-test',createdAt:'2026-12-29T12:00:00Z'
+ };
+ assert.throws(()=>createAssessmentCase(base),/unique across all assessment registers/);
+ assert.throws(()=>createAssessmentCase({...base,financialRecords:[record({id:'FIN-UNIQUE'})],covenants:[{id:'R-CROSS',category:'reporting',rationale:'Reason',measurement:'Monthly'}]}),/unique across all assessment registers/);
+});
