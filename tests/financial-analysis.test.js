@@ -70,3 +70,22 @@ test('exposes formula interpretation notes and methodology version', () => {
   assert.match(r.explanations.quickRatio, /excludes inventory/);
   assert.match(r.explanations.debtServiceCoverage, /principal plus interest/);
 });
+
+test('keeps zero-denominator profitability and coverage ratios unavailable', () => {
+  const zero = structuredClone(sample);
+  zero.incomeStatement.revenue = 0;
+  zero.incomeStatement.interestExpense = 0;
+  zero.balanceSheet.equity = 0;
+  const r = calculateFinancialAnalysis(zero);
+  assert.equal(r.ratios.grossProfitMargin, null);
+  assert.equal(r.ratios.netProfitMargin, null);
+  assert.equal(r.ratios.interestCoverage, null);
+  assert.equal(r.ratios.returnOnEquity, null);
+});
+test('rejects null, blank and boolean values rather than coercing them to zero', () => {
+  for (const missing of [null, '', '   ', false]) {
+    const input = structuredClone(sample);
+    input.incomeStatement.revenue = missing;
+    assert.throws(() => calculateFinancialAnalysis(input), /required/);
+  }
+});
