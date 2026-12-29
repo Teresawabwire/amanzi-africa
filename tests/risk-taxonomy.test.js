@@ -53,3 +53,17 @@ test('rejects unsupported categories and control-effectiveness labels',()=>{
   assert.throws(()=>createRiskRecord(risk({category:'credit_score'})),/Risk category/);
   assert.throws(()=>createRiskRecord(risk({controls:[{description:'Control',owner:'Owner',effectiveness:'guaranteed'}]})),/Control effectiveness/);
 });
+
+
+test('rejects malformed risk objects, nested records and non-numeric levels',()=>{
+ assert.throws(()=>createRiskRecord([]),/Risk record must be an object/);
+ assert.throws(()=>createRiskRecord(risk({inherent:[]})),/Inherent risk must be an object/);
+ assert.throws(()=>createRiskRecord(risk({evidence:[null]})),/Evidence 1 must be an object/);
+ assert.throws(()=>createRiskRecord(risk({controls:[[]]})),/Control 1 must be an object/);
+ assert.throws(()=>createRiskRecord(risk({proposedMitigations:[null]})),/Mitigation 1 must be an object/);
+ assert.throws(()=>createRiskRecord(risk({inherent:{likelihood:true,impact:3}})),/numeric level/);
+ assert.throws(()=>createRiskRecord(risk({inherent:{likelihood:[4],impact:3}})),/numeric level/);
+ assert.throws(()=>createRiskRecord(risk({humanReviewStatus:false})),/Human review status/);
+ assert.throws(()=>createRiskRecord(risk({escalationLevel:false})),/Escalation level/);
+ assert.throws(()=>createRiskRecord(risk({proposedMitigations:[{action:'Act',owner:'Owner',status:false}]})),/Mitigation status/);
+});
