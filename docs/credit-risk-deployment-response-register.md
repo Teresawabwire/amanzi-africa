@@ -122,3 +122,8 @@ A focused review of the assessment-record timestamp validator found that the fra
 - GitHub Actions pull-request run `52570661914` — SUCCESS; job `node-tests` completed the full `node --test tests/*.test.js` step successfully.
 
 This correction is limited to synthetic/non-production assessment-record timestamp validation. It does not constitute independent Credit & Risk validation or production clearance.
+
+
+## Current-head CI and preview lookup — 29 December 2026
+
+The current PR head is `c3a4622a1d426fdb671ae43867a97340f25bbd67`. GitHub Actions push run `52570787874` and pull-request run `52570799219` both completed SUCCESS; the `node-tests` job completed the full synthetic test command. A Vercel preview lookup for this exact commit returned no deployment record at the time checked. No preview URL or rendered browser QA is therefore claimed for this head. PR #31 remains open, draft and unmerged.
