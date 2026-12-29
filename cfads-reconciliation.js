@@ -30,6 +30,10 @@
     }
     return text;
   }
+  function finiteDerived(value, field) {
+    if (!Number.isFinite(value)) throw new RangeError(field + ' is outside the supported numeric range.');
+    return value;
+  }
   function createCfadsReconciliation(input) {
     if (!input || typeof input !== 'object') throw new TypeError('CFADS reconciliation inputs are required.');
     const currency = requiredText(input.currency, 'Currency');
@@ -67,7 +71,8 @@
         })()
       });
     });
-    const totalAdjustments = adjustments.reduce((sum, item) => sum + item.signedAmount, 0);
+    const totalAdjustments = finiteDerived(adjustments.reduce((sum, item) => sum + item.signedAmount, 0), 'Total CFADS adjustments');
+    const cashAvailableForDebtService = finiteDerived(opening + totalAdjustments, 'Cash available for debt service');
     return Object.freeze({
       methodologyVersion: VERSION,
       currency,
@@ -76,7 +81,7 @@
       startingOperatingCashFlow: opening,
       adjustments: Object.freeze(adjustments),
       totalAdjustments,
-      cashAvailableForDebtService: opening + totalAdjustments,
+      cashAvailableForDebtService,
       reconciliationStatus: 'calculated_subject_to_source_verification',
       limitations: Object.freeze([
         'The bridge is specific to the supplied lender or analyst CFADS definition; no universal CFADS formula is imposed.',
