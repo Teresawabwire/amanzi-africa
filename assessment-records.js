@@ -12,8 +12,11 @@
     if (typeof value !== 'string' || !value.trim()) throw new TypeError(field + ' is required.');
     return value.trim();
   }
-  function optionalText(value) {
-    return value === undefined || value === null || value === '' ? null : String(value).trim();
+  function optionalText(value, field = 'Optional text') {
+    if (value === undefined || value === null || value === '') return null;
+    if (typeof value !== 'string') throw new TypeError(field + ' must be text when supplied.');
+    const trimmed = value.trim();
+    return trimmed || null;
   }
   function date(value, field) {
     const v = requiredText(value, field);
@@ -28,6 +31,23 @@
     if (parsed.getUTCFullYear() !== year || parsed.getUTCMonth() !== month - 1 || parsed.getUTCDate() !== day) {
       throw new TypeError(field + ' must be a valid calendar date.');
     }
+    return v;
+  }
+  function timestamp(value, field) {
+    const v = requiredText(value, field);
+    const match = /^([0-9]{4}-[0-9]{2}-[0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(?:\\.([0-9]{1,9}))?(Z|[+-][0-9]{2}:[0-9]{2})$/.exec(v);
+    if (!match) throw new TypeError(field + ' must be an ISO 8601 timestamp with an explicit timezone.');
+    date(match[1], field + ' date');
+    const hour = Number(match[2]), minute = Number(match[3]), second = Number(match[4]);
+    if (hour > 23 || minute > 59 || second > 59) throw new TypeError(field + ' contains an invalid time.');
+    if (match[6] !== 'Z') {
+      const offsetHour = Number(match[6].slice(1, 3));
+      const offsetMinute = Number(match[6].slice(4, 6));
+      if (offsetHour > 14 || offsetMinute > 59 || (offsetHour === 14 && offsetMinute !== 0)) {
+        throw new TypeError(field + ' contains an invalid timezone offset.');
+      }
+    }
+    if (!Number.isFinite(Date.parse(v))) throw new TypeError(field + ' must be a valid ISO 8601 timestamp.');
     return v;
   }
   function amount(value, field) {
@@ -73,10 +93,10 @@
     const value = amount(input.value, 'Financial value');
     const currency = requiredText(input.currency, 'Currency').toUpperCase();
     if (!/^[A-Z]{3}$/.test(currency)) throw new TypeError('Currency must be a three-letter ISO currency code.');
-    if (verificationStatus === 'independently_verified' && !optionalText(source.reference)) {
+    if (verificationStatus === 'independently_verified' && !optionalText(source.reference, 'Source reference')) {
       throw new TypeError('Independently verified information requires a source reference.');
     }
-    if (reviewStatus !== 'not_reviewed' && !optionalText(reviewer.id)) {
+    if (reviewStatus !== 'not_reviewed' && !optionalText(reviewer.id, 'Reviewer identifier')) {
       throw new TypeError('A reviewer identifier is required when a review status is recorded.');
     }
     return Object.freeze({
@@ -86,27 +106,27 @@
       periodStart, periodEnd,
       sourceType, verificationStatus,
       source: Object.freeze({
-        documentName: optionalText(source.documentName),
+        documentName: optionalText(source.documentName, 'Source document name'),
         reference: optionalText(source.reference),
         page: sourcePage,
-        location: optionalText(source.location),
-        note: optionalText(source.note)
+        location: optionalText(source.location, 'Source location'),
+        note: optionalText(source.note, 'Source note')
       }),
       adjustments: Object.freeze(arrayOrEmpty(input.adjustments, 'Financial adjustments').map((a, index) => Object.freeze({
         reason: requiredText(a.reason, 'Adjustment ' + (index + 1) + ' reason'),
         originalValue: amount(a.originalValue, 'Adjustment original value'),
         adjustedValue: amount(a.adjustedValue, 'Adjustment revised value'),
         adjustedBy: requiredText(a.adjustedBy, 'Adjustment author'),
-        adjustedAt: requiredText(a.adjustedAt, 'Adjustment timestamp')
+        adjustedAt: timestamp(a.adjustedAt, 'Adjustment timestamp')
       }))),
       review: Object.freeze({
         status: reviewStatus,
         reviewerId: optionalText(reviewer.id),
-        reviewedAt: optionalText(reviewer.reviewedAt),
+        reviewedAt: reviewer.reviewedAt === undefined || reviewer.reviewedAt === null || reviewer.reviewedAt === '' ? null : timestamp(reviewer.reviewedAt, 'Review timestamp'),
         note: optionalText(reviewer.note)
       }),
-      limitations: optionalText(input.limitations),
-      capturedAt: requiredText(input.capturedAt, 'Capture timestamp'),
+      limitations: optionalText(input.limitations, 'Limitations'),
+      capturedAt: timestamp(input.capturedAt, 'Capture timestamp'),
       methodologyVersion: requiredText(input.methodologyVersion, 'Methodology version')
     });
   }
@@ -142,16 +162,16 @@
         return Object.freeze({
           id, category: requiredText(r.category, 'Risk category'),
           description: requiredText(r.description, 'Risk description'),
-          rootCause: optionalText(r.rootCause),
+          rootCause: optionalText(r.rootCause, 'Risk root cause'),
           evidenceRecordIds: Object.freeze(linked),
-          likelihood: optionalText(r.likelihood), impact: optionalText(r.impact),
-          inherentRating: optionalText(r.inherentRating),
-          existingControls: optionalText(r.existingControls),
-          controlEffectiveness: optionalText(r.controlEffectiveness),
-          mitigation: optionalText(r.mitigation),
-          residualRating: optionalText(r.residualRating),
-          owner: optionalText(r.owner), monitoringIndicator: optionalText(r.monitoringIndicator),
-          escalationTrigger: optionalText(r.escalationTrigger),
+          likelihood: optionalText(r.likelihood, 'Risk likelihood'), impact: optionalText(r.impact, 'Risk impact'),
+          inherentRating: optionalText(r.inherentRating, 'Risk inherent rating'),
+          existingControls: optionalText(r.existingControls, 'Existing controls'),
+          controlEffectiveness: optionalText(r.controlEffectiveness, 'Control effectiveness'),
+          mitigation: optionalText(r.mitigation, 'Risk mitigation'),
+          residualRating: optionalText(r.residualRating, 'Risk residual rating'),
+          owner: optionalText(r.owner, 'Risk owner'), monitoringIndicator: optionalText(r.monitoringIndicator, 'Risk monitoring indicator'),
+          escalationTrigger: optionalText(r.escalationTrigger, 'Risk escalation trigger'),
           origin: oneOf(r.origin || 'analyst_observation', ['analyst_observation','ai_generated_observation','client_declared'], 'Risk origin'),
           humanReviewStatus: oneOf(r.humanReviewStatus || 'not_reviewed', REVIEW_STATES, 'Risk human review status')
         });
@@ -161,24 +181,24 @@
         category: requiredText(c.category, 'Covenant category'),
         rationale: requiredText(c.rationale, 'Covenant rationale'),
         measurement: requiredText(c.measurement, 'Covenant measurement'),
-        threshold: optionalText(c.threshold),
-        evidence: optionalText(c.evidence),
-        testingFrequency: optionalText(c.testingFrequency),
-        reportingDeadline: optionalText(c.reportingDeadline),
-        breachTrigger: optionalText(c.breachTrigger),
-        remedialProcess: optionalText(c.remedialProcess),
+        threshold: optionalText(c.threshold, 'Covenant threshold'),
+        evidence: optionalText(c.evidence, 'Covenant evidence'),
+        testingFrequency: optionalText(c.testingFrequency, 'Covenant testing frequency'),
+        reportingDeadline: optionalText(c.reportingDeadline, 'Covenant reporting deadline'),
+        breachTrigger: optionalText(c.breachTrigger, 'Covenant breach trigger'),
+        remedialProcess: optionalText(c.remedialProcess, 'Covenant remedial process'),
         approvalStatus: 'proposed_not_approved'
       }))),
       preDrawdownConditions: Object.freeze(conditionInputs.map((c, index) => Object.freeze({
         id: requiredText(c.id, 'Pre-drawdown condition ' + (index + 1) + ' identifier'),
         description: requiredText(c.description, 'Pre-drawdown condition description'),
         requiredEvidence: requiredText(c.requiredEvidence, 'Required evidence'),
-        verificationOwner: optionalText(c.verificationOwner),
+        verificationOwner: optionalText(c.verificationOwner, 'Verification owner'),
         status: 'unverified'
       }))),
       audit: Object.freeze({
         createdBy: requiredText(input.createdBy, 'Case creator'),
-        createdAt: requiredText(input.createdAt, 'Case creation timestamp'),
+        createdAt: timestamp(input.createdAt, 'Case creation timestamp'),
         methodologyClearance: 'conditional_development_testing_only',
         productionUseCleared: false
       })
