@@ -25,8 +25,9 @@
     const controls = requireModule('credit-controls.js','AmanziCreditControls','createCovenant');
     const engine = requireModule('financial-engine.js','AmanziFinancialEngine','calculateWorkingCapitalCycle');
     const interpretationModule = requireModule('financial-interpretation.js','AmanziFinancialInterpretation','interpretFinancialObservation');
+    const traceabilityModule = requireModule('calculation-traceability.js','AmanziCalculationTraceability','validateCalculationTraceability');
 
-    const cfadsReconciliation = cfadsModule.createCfadsReconciliation({currency:'KES',periodStart:'2025-07-01',periodEnd:'2026-06-30',startingOperatingCashFlow:950000,adjustments:[{id:'SYN-CFADS-ADJ-01',category:'capital_expenditure',description:'Cash capital expenditure',amount:250000,direction:'subtract',rationale:'Deduct the supplied synthetic cash capital expenditure for this illustrative CFADS definition.',sourceReference:'SYN-CF-01',verificationStatus:'management_declared'}]});
+    const cfadsReconciliation = cfadsModule.createCfadsReconciliation({currency:'KES',periodStart:'2025-07-01',periodEnd:'2026-06-30',startingOperatingCashFlow:950000,adjustments:[{id:'SYN-CFADS-ADJ-01',category:'capital_expenditure',description:'Cash capital expenditure',amount:250000,direction:'subtract',rationale:'Deduct the supplied synthetic cash capital expenditure for this illustrative CFADS definition.',sourceReference:'SYN-DOC-CAPEX-01',verificationStatus:'management_declared'}]});
     const analysis = analysisModule.calculateFinancialAnalysis({
       incomeStatement:{revenue:12000000,costOfSales:7800000,operatingExpenses:2600000,depreciationAmortisation:300000,interestExpense:240000,taxExpense:180000},
       balanceSheet:{cash:450000,tradeReceivables:1600000,inventory:2100000,otherCurrentAssets:250000,nonCurrentAssets:3400000,currentLiabilities:2300000,nonCurrentLiabilities:1700000,equity:4050000},
@@ -48,11 +49,27 @@
       financialRecords:[
         {id:'FIN-IS-01',metric:'Annual revenue',value:12000000,currency:'KES',periodStart:'2025-07-01',periodEnd:'2026-06-30',sourceType:'management_accounts',verificationStatus:'management_declared',source:{reference:'SYN-DOC-IS-01'},capturedAt:'2026-12-29T12:00:00Z',methodologyVersion:'0.1.0'},
         {id:'FIN-BS-01',metric:'Closing inventory',value:2100000,currency:'KES',periodStart:'2026-06-30',periodEnd:'2026-06-30',sourceType:'management_accounts',verificationStatus:'management_declared',source:{reference:'SYN-DOC-BS-01'},capturedAt:'2026-12-29T12:00:00Z',methodologyVersion:'0.1.0'},
-        {id:'FIN-CF-01',metric:'Cash available for debt service',value:700000,currency:'KES',periodStart:'2025-07-01',periodEnd:'2026-06-30',sourceType:'analyst_estimate',verificationStatus:'analyst_estimated',source:{reference:'SYN-WP-CFADS-01',note:'Illustrative synthetic estimate'},limitations:'Requires independent reconciliation and verification.',capturedAt:'2026-12-29T12:00:00Z',methodologyVersion:'0.1.0'}
+        {id:'FIN-CF-01',metric:'Cash available for debt service',value:700000,currency:'KES',periodStart:'2025-07-01',periodEnd:'2026-06-30',sourceType:'analyst_estimate',verificationStatus:'analyst_estimated',source:{reference:'SYN-WP-CFADS-01',note:'Illustrative synthetic estimate'},limitations:'Requires independent reconciliation and verification.',capturedAt:'2026-12-29T12:00:00Z',methodologyVersion:'0.1.0'},
+        {id:'FIN-OCF-01',metric:'Net cash from operating activities',value:950000,currency:'KES',periodStart:'2025-07-01',periodEnd:'2026-06-30',sourceType:'management_accounts',verificationStatus:'management_declared',source:{reference:'SYN-DOC-OCF-01'},capturedAt:'2026-12-29T12:00:00Z',methodologyVersion:'0.1.0'},
+        {id:'FIN-CAPEX-01',metric:'Cash capital expenditure',value:250000,currency:'KES',periodStart:'2025-07-01',periodEnd:'2026-06-30',sourceType:'management_accounts',verificationStatus:'management_declared',source:{reference:'SYN-DOC-CAPEX-01'},capturedAt:'2026-12-29T12:00:00Z',methodologyVersion:'0.1.0'}
       ],
       riskRegister:[{id:'SYN-RISK-01',category:'market_customer_concentration',description:'Illustrative buyer concentration risk',evidenceRecordIds:['FIN-BS-01']}],
       covenants:[{id:'SYN-COV-02',category:'reporting_information',rationale:'Support periodic monitoring',measurement:'Receipt of management accounts',evidence:'Management accounts',testingFrequency:'Quarterly'}],
       preDrawdownConditions:[{id:'SYN-PD-02',description:'Verify executed buyer contract',requiredEvidence:'Executed buyer contract',verificationOwner:'Independent reviewer'}]
+    });
+    const calculationTraceability = traceabilityModule.validateCalculationTraceability({
+      assessmentCase,
+      requiredCalculationFields:['revenue','closingInventory','cashAvailableForDebtService'],
+      calculationLinks:[
+        {calculationField:'revenue',sourceRecordId:'FIN-IS-01',periodStart:'2025-07-01',periodEnd:'2026-06-30'},
+        {calculationField:'closingInventory',sourceRecordId:'FIN-BS-01',periodStart:'2026-06-30',periodEnd:'2026-06-30'},
+        {calculationField:'cashAvailableForDebtService',sourceRecordId:'FIN-CF-01',periodStart:'2025-07-01',periodEnd:'2026-06-30'}
+      ],
+      cfadsReconciliation:{
+        ...cfadsReconciliation,
+        startingOperatingCashFlowSourceRecordId:'FIN-OCF-01',
+        adjustments:cfadsReconciliation.adjustments.map(x=>({...x,sourceRecordId:'FIN-CAPEX-01'}))
+      }
     });
     const financialInterpretations = [
       interpretationModule.interpretFinancialObservation({
@@ -129,6 +146,7 @@
         humanReviewRequired:true
       },
       financialAnalysis:analysis,
+      calculationTraceability,
       financialInterpretations:Object.freeze(financialInterpretations),
       cfadsReconciliation,
       workingCapital,
@@ -207,7 +225,7 @@
     const monitoring = report.monitoringRegister;
     const covenants = report.covenantRegister;
     const conditions = report.preDrawdownRegister;
-    if (report.case.financialRecords.length !== 3 || caseRisks.length !== 1 || caseCovenants.length !== 1 || caseConditions.length !== 1 ||
+    if (report.case.financialRecords.length !== 5 || caseRisks.length !== 1 || caseCovenants.length !== 1 || caseConditions.length !== 1 ||
         risks.length !== 1 || mitigations.length !== 1 || monitoring.length !== 1 || covenants.length !== 1 || conditions.length !== 1) {
       throw new Error('Synthetic assessment register completeness has been altered.');
     }
@@ -224,7 +242,7 @@
         report.sections[15].status !== 'required_before_operational_use') {
       throw new Error('Synthetic integrated report must retain all 16 controlled sections.');
     }
-    return Object.freeze({valid:true,checks:Object.freeze(['synthetic-only fixture','no real client data','no automated credit decision','production use blocked','human review required','pre-drawdown unverified','covenants proposed','cross-register identifiers unique','risk and case links valid','monitoring linked to case','16 controlled sections'])});
+    return Object.freeze({valid:true,checks:Object.freeze(['synthetic-only fixture','no real client data','no automated credit decision','production use blocked','human review required','pre-drawdown unverified','covenants proposed','cross-register identifiers unique','risk and case links valid','monitoring linked to case','calculation source traceability recorded','16 controlled sections'])});
   }
   return Object.freeze({createSyntheticAssessment,validateReport});
 });
