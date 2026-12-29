@@ -1,0 +1,71 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { calculateFinancialAnalysis } = require('../financial-analysis');
+
+const sample = {
+  incomeStatement: { revenue: 10000000, costOfSales: 6000000, operatingExpenses: 2000000, depreciationAmortisation: 300000, interestExpense: 200000, taxExpense: 450000 },
+  balanceSheet: { cash: 500000, tradeReceivables: 1500000, inventory: 2000000, otherCurrentAssets: 100000, nonCurrentAssets: 3900000, currentLiabilities: 1800000, nonCurrentLiabilities: 2500000, equity: 3700000 },
+  cashFlow: { netCashFromOperatingActivities: 1200000, capitalExpenditure: 400000, netCashFromInvestingActivities: -400000, netCashFromFinancingActivities: 100000, openingCash: 900000, closingCash: 1800000 },
+  debtService: { cashAvailableForDebtService: 1500000, scheduledPrincipal: 600000, scheduledInterest: 200000 }
+};
+
+test('calculates statement subtotals and core ratios', () => {
+  const r = calculateFinancialAnalysis(sample);
+  assert.equal(r.incomeStatement.grossProfit, 4000000);
+  assert.equal(r.incomeStatement.ebit, 2000000);
+  assert.equal(r.incomeStatement.ebitda, 2300000);
+  assert.equal(r.incomeStatement.netProfit, 1350000);
+  assert.equal(r.balanceSheet.currentAssets, 4100000);
+  assert.equal(r.balanceSheet.totalAssets, 8000000);
+  assert.equal(r.balanceSheet.totalLiabilities, 4300000);
+  assert.equal(r.ratios.currentRatio, 4100000 / 1800000);
+  assert.equal(r.ratios.debtServiceCoverage, 1.875);
+});
+
+test('calculates free cash flow and cash reconciliation', () => {
+  const r = calculateFinancialAnalysis(sample);
+  assert.equal(r.cashFlow.freeCashFlow, 800000);
+  assert.equal(r.cashFlow.netCashMovement, 900000);
+  assert.equal(r.cashFlow.cashReconciliationDifference, 0);
+});
+
+test('reports zero-denominator ratios as unavailable, not infinity', () => {
+  const zero = structuredClone(sample);
+  zero.balanceSheet.currentLiabilities = 0;
+  zero.debtService.scheduledPrincipal = 0;
+  zero.debtService.scheduledInterest = 0;
+  const r = calculateFinancialAnalysis(zero);
+  assert.equal(r.ratios.currentRatio, null);
+  assert.equal(r.ratios.debtServiceCoverage, null);
+  assert.match(r.availability.currentRatio, /Unavailable/);
+});
+
+test('rejects missing and invalid financial figures', () => {
+  const missing = structuredClone(sample);
+  delete missing.incomeStatement.revenue;
+  assert.throws(() => calculateFinancialAnalysis(missing), /required/);
+  const invalid = structuredClone(sample);
+  invalid.balanceSheet.cash = -10;
+  assert.throws(() => calculateFinancialAnalysis(invalid), /non-negative/);
+  const notFinite = structuredClone(sample);
+  notFinite.cashFlow.openingCash = Infinity;
+  assert.throws(() => calculateFinancialAnalysis(notFinite), /finite/);
+});
+
+test('allows signed equity and cash flow values but preserves limitations', () => {
+  const caseData = structuredClone(sample);
+  caseData.balanceSheet.equity = -100000;
+  caseData.cashFlow.netCashFromOperatingActivities = -200000;
+  const r = calculateFinancialAnalysis(caseData);
+  assert.equal(r.balanceSheet.equity, -100000);
+  assert.equal(r.cashFlow.operatingCashFlow, -200000);
+  assert.ok(r.limitations.some(x => x.includes('not the same as interest-bearing')));
+});
+
+test('exposes formula interpretation notes and methodology version', () => {
+  const r = calculateFinancialAnalysis(sample);
+  assert.equal(r.methodologyVersion, '0.1.0');
+  assert.match(r.explanations.quickRatio, /excludes inventory/);
+  assert.match(r.explanations.debtServiceCoverage, /principal plus interest/);
+});
