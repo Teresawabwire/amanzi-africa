@@ -54,6 +54,9 @@
     if (value === null || value === undefined || (typeof value === 'string' && value.trim() === '') || typeof value === 'boolean') {
       throw new TypeError(field + ' is required; missing values must remain missing, not be entered as zero.');
     }
+    if (typeof value !== 'number' && typeof value !== 'string') {
+      throw new TypeError(field + ' must be supplied as a number or numeric text.');
+    }
     const n = Number(value);
     if (!Number.isFinite(n)) throw new TypeError(field + ' must be a finite number.');
     return n;
@@ -85,6 +88,12 @@
     const reviewer = input.reviewer || {};
     let sourcePage = null;
     if (source.page !== undefined && source.page !== null) {
+      if (typeof source.page !== 'number' && typeof source.page !== 'string') {
+        throw new TypeError('Source page must be a positive whole number.');
+      }
+      if (typeof source.page === 'string' && !/^[0-9]+$/.test(source.page.trim())) {
+        throw new TypeError('Source page must be a positive whole number.');
+      }
       sourcePage = Number(source.page);
       if (!Number.isSafeInteger(sourcePage) || sourcePage < 1) {
         throw new TypeError('Source page must be a positive whole number.');
