@@ -144,3 +144,18 @@ Assessment-case validation now rejects non-object entries within risk, covenant,
 - PR #31 remains open, draft and unmerged.
 
 This confirms synthetic input-validation tests only. It does not establish independent formula verification, rendered report correctness, interactive browser QA, Deployment technical acceptance, independent Credit & Risk validation or production clearance.
+
+
+## Integrated synthetic report validator hardening — 29 December 2026
+
+The integrated report validator now checks that the report remains explicitly not for client/lender use, contains no real client data, makes no automated credit decision, blocks production use, and requires human review. It also enforces the 16 ordered report sections and the unverified pre-drawdown / proposed covenant states. Regression tests attempt to tamper with each of these guardrails and confirm rejection.
+
+- Validator implementation commit: `2c82ca1a014ab87a59417e3e3b3e58024c6ffa0b`.
+- Regression tests / current PR head: `898986cfc5064cf9a23995b026c7869295f3af6d`.
+- GitHub Actions push run `52572102698` — SUCCESS.
+- GitHub Actions pull-request run `52572114965` — SUCCESS; `node-tests` completed the full `node --test tests/*.test.js` step.
+- PR #31 remains open, draft and unmerged.
+
+Vercel preview lookup for this head returned no deployment. The PR also contains Vercel bot notices that the project's deployment API quota has been exceeded (more than 100 deployments in the daily period); preview rebuild is blocked by that platform limit at present. No current-head preview or rendered browser QA is claimed.
+
+These tests strengthen the synthetic report validator only. They do not constitute independent Credit & Risk validation, independent formula sign-off, Deployment acceptance or production clearance.
