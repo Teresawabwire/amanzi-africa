@@ -89,3 +89,13 @@ test('rejects null, blank and boolean values rather than coercing them to zero',
     assert.throws(() => calculateFinancialAnalysis(input), /required/);
   }
 });
+
+test('rejects finite statement inputs whose derived totals overflow', () => {
+  const extreme = structuredClone(sample);
+  extreme.balanceSheet.cash = 1e308;
+  extreme.balanceSheet.tradeReceivables = 1e308;
+  assert.throws(
+    () => calculateFinancialAnalysis(extreme),
+    /outside the supported numeric range/
+  );
+});
