@@ -22,7 +22,6 @@
     if (typeof v !== 'string' || !v.trim()) throw new TypeError(field + ' is required.');
     return v.trim();
   }
-  function optional(v) { return v === undefined || v === null || v === '' ? null : String(v).trim(); }
   function oneOf(v, list, field) {
     if (!list.includes(v)) throw new TypeError(field + ' must be one of: ' + list.join(', '));
     return v;
