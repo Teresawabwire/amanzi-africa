@@ -88,8 +88,14 @@
   }
   function validDate(value, field) {
     const v = requiredText(value, field);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || Number.isNaN(Date.parse(v + 'T00:00:00Z'))) {
-      throw new TypeError(field + ' must be an ISO date (YYYY-MM-DD).');
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+    if (!match) throw new TypeError(field + ' must be an ISO date (YYYY-MM-DD).');
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    const day = Number(match[3]);
+    const date = new Date(Date.UTC(year, month - 1, day));
+    if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
+      throw new TypeError(field + ' must be a valid calendar date.');
     }
     return v;
   }
