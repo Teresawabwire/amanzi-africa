@@ -89,3 +89,8 @@ The assessment-record constructor now rejects duplicate identifiers in each of t
 ## Assessment collection and evidence-link integrity — 29 December 2026
 
 Assessment-case inputs now reject malformed collection shapes for financial records, risks, covenants, pre-drawdown conditions, and financial adjustments. Risk evidence references must be supplied as an array, must not contain duplicate record IDs, and continue to be checked against existing financial-record IDs. Regression tests cover malformed collections and duplicate evidence references. GitHub Actions run `52568134702` completed SUCCESS on code head `1817210552745114b8c3d9d28553f516f491dfba`; the full `node --test tests/*.test.js` suite passed. This is synthetic/non-production input validation only; independent Credit & Risk validation and production clearance remain outstanding.
+
+
+## Assessment timestamp and metadata type validation — 29 December 2026
+
+Assessment records now require explicit-timezone ISO 8601 timestamps for capture, adjustment, review (when supplied), and case creation metadata. Validation rejects malformed dates, impossible calendar dates, invalid clock times and invalid timezone offsets. Optional text metadata is no longer silently coerced from objects or other non-text values. Regression tests cover malformed timestamps and non-text optional metadata. GitHub Actions run `52568548259` completed SUCCESS on code head `cefd61eede11b2e675e944285e153cbb68bd680c`; the full `node --test tests/*.test.js` suite passed. These are synthetic input-integrity controls only; they do not constitute independent Credit & Risk validation or production clearance.
