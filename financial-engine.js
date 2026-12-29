@@ -13,6 +13,10 @@
     if (!Number.isFinite(n) || n < 0) throw new TypeError(field + ' must be a finite, non-negative number.');
     return n;
   }
+  function finiteResult(value, field) {
+    if (!Number.isFinite(value)) throw new RangeError(field + ' is outside the supported numeric range.');
+    return value;
+  }
   function calculateWorkingCapitalCycle(input) {
     if (!input || typeof input !== 'object') throw new TypeError('Financial inputs are required.');
     const cogs = finiteNonNegative(input.cogs, 'Cost of sales');
@@ -29,12 +33,23 @@
     const payableDays = payables / purchases * DAYS_PER_YEAR;
     const cashConversionCycle = inventoryDays + receivableDays - payableDays;
     const netOperatingWorkingCapital = inventory + receivables - payables;
+    finiteResult(inventoryDays, 'Inventory days');
+    finiteResult(receivableDays, 'Receivable days');
+    finiteResult(payableDays, 'Payable days');
+    finiteResult(cashConversionCycle, 'Cash conversion cycle');
+    finiteResult(netOperatingWorkingCapital, 'Net operating working capital');
+    const fiveDayInventoryRelease = cogs / DAYS_PER_YEAR * 5;
+    const fiveDayReceivablesRelease = sales / DAYS_PER_YEAR * 5;
+    const fiveDayPayablesPreservation = purchases / DAYS_PER_YEAR * 5;
+    finiteResult(fiveDayInventoryRelease, 'Five-day inventory release');
+    finiteResult(fiveDayReceivablesRelease, 'Five-day receivables release');
+    finiteResult(fiveDayPayablesPreservation, 'Five-day payables preservation');
     return Object.freeze({
       inventoryDays, receivableDays, payableDays, cashConversionCycle,
       netOperatingWorkingCapital,
-      fiveDayInventoryRelease: cogs / DAYS_PER_YEAR * 5,
-      fiveDayReceivablesRelease: sales / DAYS_PER_YEAR * 5,
-      fiveDayPayablesPreservation: purchases / DAYS_PER_YEAR * 5,
+      fiveDayInventoryRelease,
+      fiveDayReceivablesRelease,
+      fiveDayPayablesPreservation,
       methodology: Object.freeze({
         version: '1.0.0',
         daysPerYear: DAYS_PER_YEAR,
