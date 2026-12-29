@@ -206,3 +206,35 @@ test('accepts valid fractional ISO timestamp seconds and rejects excess precisio
     capturedAt: '2026-12-29T12:00:00.1234567890Z'
   })), /ISO 8601 timestamp with an explicit timezone/);
 });
+
+
+test('rejects non-object register entries and adjustment records', () => {
+  const base = {
+    caseId: 'CASE-ENTRY-SHAPES', clientReference: 'SYNTHETIC-CLIENT-08',
+    assessmentDate: '2026-12-29', reportingCurrency: 'KES',
+    financialRecords: [record()], createdBy: 'synthetic-test',
+    createdAt: '2026-12-29T12:00:00Z'
+  };
+  assert.throws(() => createAssessmentCase({ ...base, riskRegister: [null] }), /Risk 1 must be an object/);
+  assert.throws(() => createAssessmentCase({ ...base, covenants: [['C-01']] }), /Covenant 1 must be an object/);
+  assert.throws(() => createAssessmentCase({ ...base, preDrawdownConditions: ['condition'] }), /Pre-drawdown condition 1 must be an object/);
+  assert.throws(() => createFinancialInputRecord(record({ adjustments: [null] })), /Financial adjustment 1 must be an object/);
+  assert.throws(() => createFinancialInputRecord(record({ adjustments: [['adjustment']] })), /Financial adjustment 1 must be an object/);
+});
+
+test('falsey risk origin and human-review states are not silently defaulted', () => {
+  const base = {
+    caseId: 'CASE-RISK-ENUMS', clientReference: 'SYNTHETIC-CLIENT-09',
+    assessmentDate: '2026-12-29', reportingCurrency: 'KES',
+    financialRecords: [record()], createdBy: 'synthetic-test',
+    createdAt: '2026-12-29T12:00:00Z',
+    riskRegister: [{ id: 'R-ENUM', category: 'liquidity', description: 'Test enum defaults' }]
+  };
+  assert.throws(() => createAssessmentCase({
+    ...base, riskRegister: [{ ...base.riskRegister[0], origin: false }]
+  }), /Risk origin must be one of/);
+  assert.throws(() => createAssessmentCase({
+    ...base, riskRegister: [{ ...base.riskRegister[0], humanReviewStatus: false }]
+  }), /Risk human review status must be one of/);
+  assert.equal(createAssessmentCase(base).riskRegister[0].origin, 'analyst_observation');
+});
