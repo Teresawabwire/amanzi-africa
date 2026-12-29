@@ -9,6 +9,15 @@
   const CONDITION_STATES = Object.freeze(['unverified','evidence_received_pending_review','verified','queried','not_satisfied','waived_by_authorised_lender']);
   const MITIGATION_STATES = Object.freeze(['open','in_progress','implemented_pending_verification','verified_closed','overdue']);
   const ALERT_STATES = Object.freeze(['open','under_review','escalated','resolved','closed_no_action']);
+  function recordObject(v, field) {
+    if (!v || typeof v !== 'object' || Array.isArray(v)) throw new TypeError(field + ' must be an object.');
+    return v;
+  }
+  function optional(v, field = 'Optional value') {
+    if (v === undefined || v === null || v === '') return null;
+    if (typeof v !== 'string') throw new TypeError(field + ' must be text when supplied.');
+    return v.trim() || null;
+  }
   function required(v, field) {
     if (typeof v !== 'string' || !v.trim()) throw new TypeError(field + ' is required.');
     return v.trim();
@@ -20,11 +29,17 @@
   }
   function date(v, field) {
     const s = required(v, field);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(s) || Number.isNaN(Date.parse(s + 'T00:00:00Z'))) throw new TypeError(field + ' must be YYYY-MM-DD.');
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+    if (!match) throw new TypeError(field + ' must be YYYY-MM-DD.');
+    const year = Number(match[1]), month = Number(match[2]), day = Number(match[3]);
+    const parsed = new Date(0);
+    parsed.setUTCHours(0, 0, 0, 0);
+    parsed.setUTCFullYear(year, month - 1, day);
+    if (parsed.getUTCFullYear() !== year || parsed.getUTCMonth() !== month - 1 || parsed.getUTCDate() !== day) throw new TypeError(field + ' must be a valid calendar date.');
     return s;
   }
   function createCovenant(input) {
-    if (!input || typeof input !== 'object') throw new TypeError('Covenant is required.');
+    recordObject(input, 'Covenant');
     const threshold = optional(input.threshold);
     if (input.category === 'financial_maintenance' && !threshold) throw new TypeError('Financial maintenance covenant requires an explicitly supplied threshold; no default is inferred.');
     return Object.freeze({
@@ -48,7 +63,7 @@
     });
   }
   function createPreDrawdownCondition(input) {
-    if (!input || typeof input !== 'object') throw new TypeError('Pre-drawdown condition is required.');
+    recordObject(input, 'Pre-drawdown condition');
     return Object.freeze({
       schemaVersion: VERSION,
       id: required(input.id, 'Condition identifier'),
@@ -59,7 +74,7 @@
       verificationProcedure: required(input.verificationProcedure, 'Verification procedure'),
       verificationOwner: required(input.verificationOwner, 'Verification owner'),
       dueDate: input.dueDate == null ? null : date(input.dueDate, 'Condition due date'),
-      status: oneOf(input.status || 'unverified', CONDITION_STATES, 'Condition status'),
+      status: oneOf(input.status === undefined ? 'unverified' : input.status, CONDITION_STATES, 'Condition status'),
       evidenceReference: optional(input.evidenceReference),
       verifiedBy: optional(input.verifiedBy),
       verifiedAt: optional(input.verifiedAt),
@@ -68,10 +83,13 @@
     });
   }
   function createMonitoringEvent(input) {
-    if (!input || typeof input !== 'object') throw new TypeError('Monitoring event is required.');
+    recordObject(input, 'Monitoring event');
     const value = input.observedValue;
     if (value === undefined || value === null || (typeof value === 'string' && !value.trim())) throw new TypeError('Observed value must be explicitly supplied; missing is not zero.');
     if (typeof value === 'number' && !Number.isFinite(value)) throw new TypeError('Observed numeric value must be finite.');
+    if (typeof value !== 'number' && typeof value !== 'string') throw new TypeError('Observed value must be a finite number or text.');
+    const linkedRiskIds = input.linkedRiskIds === undefined ? [] : input.linkedRiskIds;
+    if (!Array.isArray(linkedRiskIds)) throw new TypeError('Linked risk identifiers must be an array.');
     return Object.freeze({
       schemaVersion: VERSION,
       id: required(input.id, 'Monitoring event identifier'),
@@ -83,8 +101,8 @@
       sourceReference: required(input.sourceReference, 'Monitoring source reference'),
       verificationStatus: oneOf(input.verificationStatus, ['unverified','management_declared','analyst_estimated','independently_verified'], 'Monitoring verification status'),
       varianceExplanation: optional(input.varianceExplanation),
-      linkedRiskIds: Object.freeze((input.linkedRiskIds || []).map((x,i)=>required(x,'Linked risk '+(i+1)))),
-      alertState: oneOf(input.alertState || 'open', ALERT_STATES, 'Alert state'),
+      linkedRiskIds: Object.freeze(linkedRiskIds.map((x,i)=>required(x,'Linked risk '+(i+1)))),
+      alertState: oneOf(input.alertState === undefined ? 'open' : input.alertState, ALERT_STATES, 'Alert state'),
       escalationOwner: required(input.escalationOwner, 'Escalation owner'),
       actionRequired: required(input.actionRequired, 'Required action'),
       reviewedBy: optional(input.reviewedBy),
@@ -93,7 +111,7 @@
     });
   }
   function createMitigationAction(input) {
-    if (!input || typeof input !== 'object') throw new TypeError('Mitigation action is required.');
+    recordObject(input, 'Mitigation action');
     return Object.freeze({
       schemaVersion: VERSION,
       id: required(input.id, 'Mitigation identifier'),
@@ -101,7 +119,7 @@
       action: required(input.action, 'Mitigation action'),
       owner: required(input.owner, 'Mitigation owner'),
       dueDate: date(input.dueDate, 'Mitigation due date'),
-      status: oneOf(input.status || 'open', MITIGATION_STATES, 'Mitigation status'),
+      status: oneOf(input.status === undefined ? 'open' : input.status, MITIGATION_STATES, 'Mitigation status'),
       completionEvidence: optional(input.completionEvidence),
       verifiedBy: optional(input.verifiedBy),
       verifiedAt: optional(input.verifiedAt),
