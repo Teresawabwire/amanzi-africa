@@ -83,8 +83,24 @@
     if (typeof value !== 'string' || !value.trim()) throw new TypeError(field + ' is required.');
     return value.trim();
   }
-  function optionalText(value) {
-    return value === undefined || value === null || value === '' ? null : String(value).trim();
+  function optionalText(value, field = 'Optional text') {
+    if (value === undefined || value === null || value === '') return null;
+    if (typeof value !== 'string') throw new TypeError(field + ' must be text when supplied.');
+    return value.trim() || null;
+  }
+  function validTimestamp(value, field) {
+    const v = requiredText(value, field);
+    const match = /^(\\d{4}-\\d{2}-\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})(?:\\.([0-9]{1,9}))?(Z|[+-][0-9]{2}:[0-9]{2})$/.exec(v);
+    if (!match) throw new TypeError(field + ' must be an ISO 8601 timestamp with an explicit timezone.');
+    validDate(match[1], field + ' date');
+    const hour=Number(match[2]), minute=Number(match[3]), second=Number(match[4]);
+    if (hour>23 || minute>59 || second>59) throw new TypeError(field + ' contains an invalid time.');
+    if (match[6] !== 'Z') {
+      const offsetHour=Number(match[6].slice(1,3)), offsetMinute=Number(match[6].slice(4,6));
+      if (offsetHour>14 || offsetMinute>59 || (offsetHour===14 && offsetMinute!==0)) throw new TypeError(field + ' contains an invalid timezone offset.');
+    }
+    if (!Number.isFinite(Date.parse(v))) throw new TypeError(field + ' must be a valid ISO 8601 timestamp.');
+    return v;
   }
   function validDate(value, field) {
     const v = requiredText(value, field);
@@ -103,6 +119,7 @@
     if (value === undefined || value === null || (typeof value === 'string' && value.trim() === '') || typeof value === 'boolean') {
       return null;
     }
+    if (typeof value !== 'number' && typeof value !== 'string') throw new TypeError(field + ' must be supplied as a number or numeric text.');
     const n = Number(value);
     if (!Number.isFinite(n)) throw new TypeError(field + ' must be a finite number.');
     return n;
@@ -156,14 +173,15 @@
     if (periodEnd < periodStart) throw new RangeError('Period end cannot precede period start.');
     const sourceType = oneOf(input.sourceType, SOURCE_TYPES, 'Source type');
     const verificationStatus = oneOf(input.verificationStatus, VERIFICATION_STATES, 'Verification status');
-    const reviewStatus = oneOf(input.reviewStatus || 'not_reviewed', REVIEW_STATES, 'Review status');
-    const reviewerId = optionalText(input.reviewerId);
+    const reviewStatus = oneOf(input.reviewStatus === undefined ? 'not_reviewed' : input.reviewStatus, REVIEW_STATES, 'Review status');
+    const reviewerId = optionalText(input.reviewerId, 'Reviewer identifier');
+    const reviewedAt = input.reviewedAt === undefined || input.reviewedAt === null || input.reviewedAt === '' ? null : validTimestamp(input.reviewedAt, 'Review timestamp');
     const sourceReference = optionalText(input.sourceReference);
     if (verificationStatus === 'independently_verified' && !sourceReference) {
       throw new TypeError('Independently verified information requires a source reference.');
     }
-    if (reviewStatus !== 'not_reviewed' && !reviewerId) {
-      throw new TypeError('A reviewer identifier is required when a review status is recorded.');
+    if (reviewStatus !== 'not_reviewed' && (!reviewerId || !reviewedAt)) {
+      throw new TypeError('A reviewed observation requires reviewer identifier and timestamp.');
     }
     const guidance = METRIC_GUIDANCE[metric] || {
       meaning: 'No metric-specific interpretation guidance is registered; confirm the definition, calculation basis and business relevance.',
@@ -190,7 +208,7 @@
       metric,
       value,
       currency,
-      unit: optionalText(input.unit),
+      unit: optionalText(input.unit, 'Unit'),
       period: Object.freeze({ start: periodStart, end: periodEnd, days: periodDays(periodStart, periodEnd) }),
       source: Object.freeze({
         type: sourceType,
@@ -199,8 +217,9 @@
         verificationStatus,
         reviewStatus,
         reviewerId,
-        accountingBasis: optionalText(input.accountingBasis),
-        limitations: optionalText(input.limitations)
+        reviewedAt,
+        accountingBasis: optionalText(input.accountingBasis, 'Accounting basis'),
+        limitations: optionalText(input.limitations, 'Limitations')
       }),
       status: value === null ? 'unavailable_pending_evidence' : 'descriptive_review_required',
       metricMeaning: guidance.meaning,
