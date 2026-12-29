@@ -1,0 +1,77 @@
+# Amanzi financial computation methodology — development baseline
+
+**Status:** Development baseline; Credit & Risk methodology validation outstanding.  
+**Financial analysis module:** 0.1.0  
+**Working-capital engine:** 1.0.0
+
+## Working-capital calculations
+
+- Inventory days = average inventory / annual cost of sales × 365.
+- Receivable days = average trade receivables / annual credit sales × 365.
+- Payable days = average trade payables / annual credit purchases × 365.
+- Cash Conversion Cycle = inventory days + receivable days − payable days.
+- Net operating working capital = average inventory + average trade receivables − average trade payables.
+
+The annual sales and purchases inputs must be credit-based for receivable and payable days. All inputs must cover a consistent 12-month period. Cost of sales, credit sales and credit purchases must be greater than zero. Zero average balances are allowed.
+
+## Financial statement analysis inputs
+
+The `calculateFinancialAnalysis` function accepts four objects:
+
+- `incomeStatement`: revenue, costOfSales, operatingExpenses, depreciationAmortisation, interestExpense and taxExpense.
+- `balanceSheet`: cash, tradeReceivables, inventory, otherCurrentAssets, nonCurrentAssets, currentLiabilities, nonCurrentLiabilities and equity.
+- `cashFlow`: netCashFromOperatingActivities, capitalExpenditure, netCashFromInvestingActivities, netCashFromFinancingActivities, openingCash and closingCash.
+- `debtService`: cashAvailableForDebtService, scheduledPrincipal and scheduledInterest.
+
+Every field is required. Missing values are rejected; the engine does not assume that missing values are zero. Cash-flow values and equity may be negative. Capital expenditure is entered as a non-negative amount; free cash flow is calculated as operating cash flow less capital expenditure.
+
+## Financial statement formulas
+
+- Gross profit = revenue − cost of sales.
+- EBIT = gross profit − operating expenses.
+- EBITDA = EBIT + depreciation and amortisation.
+- Profit before tax = EBIT − interest expense.
+- Net profit = profit before tax − tax expense.
+- Current assets = cash + trade receivables + inventory + other current assets.
+- Total assets = current assets + non-current assets.
+- Total liabilities = current liabilities + non-current liabilities.
+- Net working capital = current assets − current liabilities.
+- Free cash flow = net cash from operating activities − capital expenditure.
+- Net cash movement = operating + investing + financing cash flows.
+- Cash reconciliation difference = (closing cash − opening cash) − net cash movement.
+
+## Ratios
+
+- Gross profit margin = gross profit / revenue × 100.
+- Operating profit margin = EBIT / revenue × 100.
+- EBITDA margin = EBITDA / revenue × 100.
+- Net profit margin = net profit / revenue × 100.
+- Current ratio = current assets / current liabilities.
+- Quick ratio = (cash + trade receivables) / current liabilities.
+- Total liabilities to equity = total liabilities / equity.
+- Total liabilities to assets = total liabilities / total assets × 100.
+- Interest coverage = EBIT / interest expense.
+- Return on assets = net profit / closing total assets × 100.
+- Return on equity = net profit / closing equity × 100.
+- DSCR = cash available for debt service / (scheduled principal + scheduled interest).
+
+A zero denominator returns `null` and an explanatory unavailable status, not infinity or an assumed result.
+
+## Interpretation and control limitations
+
+1. Ratios are descriptive measures, not universal pass/fail thresholds or credit decisions.
+2. Total liabilities are not the same as interest-bearing debt.
+3. DSCR depends on a separately defined and reconciled cash-available-for-debt-service figure; it must not be assumed to equal EBITDA or operating cash flow.
+4. Return on assets and return on equity currently use closing balances. Average balances are preferable for period-return analysis.
+5. A cash reconciliation difference must be investigated for non-cash movements, FX, acquisitions, disposals and classification differences.
+6. All figures must use a consistent reporting period, currency and accounting basis.
+7. Source provenance, reporting period, verification status, preparer, reviewer and audit history must be captured in the wider assessment workflow before operational credit reliance.
+8. No lending thresholds, automated credit decisions or production use are authorised by this development baseline.
+
+## Synthetic tests
+
+The tests are written using Node's built-in test runner. From the repository root, run:
+
+`node --test tests/*.test.js`
+
+Test files cover calculation outputs, zero denominators, invalid and missing inputs, signed cash-flow/equity cases, cash reconciliation and methodology explanations. Writing tests is not the same as executing them; record actual execution output before marking the test gate passed.
