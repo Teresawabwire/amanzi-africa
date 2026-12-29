@@ -58,7 +58,7 @@ test('V14 monthly amortising payment at 12% nominal annual rate over 12 months',
  close(calculateFacilityScenarios(facilityInput).base.proposedMonthlyPayment,106618.54641401001,'monthly payment');
 });
 test('V15 total interest: monthly payment x 12 - principal',()=>{
- close(calculateFacilityScenarios(facilityInput).base.totalInterestOverTenor,79942.55696812012,'total interest');
+ close(calculateFacilityScenarios(facilityInput).base.totalInterestOverTenor,79422.55696812016,'total interest');
 });
 test('V16 combined downside DSCR: reduced CFADS / stressed proposed payment plus existing debt service',()=>{
  close(calculateFacilityScenarios(facilityInput).stressScenarios[1].dscr,1.122282193637188,'combined downside DSCR');
