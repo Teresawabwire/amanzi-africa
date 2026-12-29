@@ -75,3 +75,16 @@ The tests are written using Node's built-in test runner. From the repository roo
 `node --test tests/*.test.js`
 
 Test files cover calculation outputs, zero denominators, invalid and missing inputs, signed cash-flow/equity cases, cash reconciliation and methodology explanations. Writing tests is not the same as executing them; record actual execution output before marking the test gate passed.
+
+## Facility repayment and stress scenarios (development module 0.1.0)
+
+The `calculateFacilityScenarios` function is an illustrative equal-monthly-amortisation calculator. Inputs include proposed principal, nominal annual interest rate, tenor in months, monthly cash available for debt service (CFADS), existing monthly debt service and an explicit list of stress scenarios.
+
+- Monthly interest rate = nominal annual rate / 12.
+- Monthly repayment = principal × monthly rate × (1 + monthly rate)^months / ((1 + monthly rate)^months − 1).
+- At a zero interest rate, monthly repayment = principal / months.
+- Total monthly debt service = proposed monthly repayment + existing monthly debt service.
+- DSCR = monthly CFADS / total monthly debt service.
+- Each stress case applies a user-supplied CFADS reduction percentage and annual interest-rate increase in percentage points.
+
+No stress assumptions are silently applied. A scenario must be explicitly supplied. This model excludes fees, insurance premiums, taxes, balloon payments, grace periods and irregular repayment dates. Existing debt service is held constant under stress. CFADS and debt service must use the same monthly period. Lender-specific repayment conventions must be checked before use. No DSCR threshold or pass/fail decision is embedded.
