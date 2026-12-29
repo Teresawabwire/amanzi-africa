@@ -54,3 +54,25 @@ test('rejects malformed control records, non-text optional values and impossible
  assert.throws(()=>createMitigationAction({id:'A',linkedRiskId:'R',action:'Act',owner:'Owner',dueDate:'2026-02-31'}),/valid calendar date/);
  assert.throws(()=>createMitigationAction({id:'A',linkedRiskId:'R',action:'Act',owner:'Owner',dueDate:'2027-01-01',status:false}),/Mitigation status/);
 });
+
+
+test('verified pre-drawdown conditions require evidence, reviewer and valid timestamp',()=>{
+ const base={id:'P-VER',facilityReference:'F',description:'Verify contract',rationale:'Repayment source',evidenceRequired:'Executed contract',verificationProcedure:'Independent confirmation',verificationOwner:'Credit reviewer',status:'verified'};
+ assert.throws(()=>createPreDrawdownCondition(base),/requires evidence, reviewer and timestamp/);
+ assert.throws(()=>createPreDrawdownCondition({...base,evidenceReference:'DOC-1',verifiedBy:'reviewer',verifiedAt:'2026-02-31T10:00:00Z'}),/valid calendar date/);
+ const ok=createPreDrawdownCondition({...base,evidenceReference:'DOC-1',verifiedBy:'reviewer',verifiedAt:'2026-12-29T10:00:00Z'});
+ assert.equal(ok.status,'verified');
+});
+
+test('verified mitigation closure requires evidence, reviewer and valid timestamp',()=>{
+ const base={id:'A-VER',linkedRiskId:'R-01',action:'Complete mitigation',owner:'Owner',dueDate:'2027-01-15',status:'verified_closed'};
+ assert.throws(()=>createMitigationAction(base),/requires completion evidence, reviewer and timestamp/);
+ assert.throws(()=>createMitigationAction({...base,completionEvidence:'DOC-1',verifiedBy:'reviewer',verifiedAt:'bad'}),/ISO 8601 timestamp/);
+ assert.equal(createMitigationAction({...base,completionEvidence:'DOC-1',verifiedBy:'reviewer',verifiedAt:'2026-12-29T10:00:00Z'}).status,'verified_closed');
+});
+
+test('monitoring risk links are unique and reviewer timestamps require reviewer identity',()=>{
+ const base={id:'M-UNIQ',caseReference:'CASE',indicator:'DSCR',observedValue:1,observationDate:'2026-12-29',sourceReference:'SRC',verificationStatus:'unverified',escalationOwner:'Owner',actionRequired:'Review'};
+ assert.throws(()=>createMonitoringEvent({...base,linkedRiskIds:['R-1','R-1']}),/must be unique/);
+ assert.throws(()=>createMonitoringEvent({...base,reviewedAt:'2026-12-29T10:00:00Z'}),/requires a reviewer identifier/);
+});
