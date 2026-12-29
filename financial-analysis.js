@@ -15,6 +15,16 @@
     }
     return n;
   }
+  function assertFiniteDerivedValues(value, path) {
+    if (typeof value === 'number' && !Number.isFinite(value)) {
+      throw new RangeError(path + ' is outside the supported numeric range.');
+    }
+    if (value && typeof value === 'object') {
+      for (const [key, child] of Object.entries(value)) {
+        assertFiniteDerivedValues(child, path ? path + '.' + key : key);
+      }
+    }
+  }
   function ratio(numerator, denominator) {
     return denominator === 0 ? null : numerator / denominator;
   }
@@ -104,7 +114,7 @@
       key, value === null ? 'Unavailable: denominator is zero; obtain the missing denominator or assess qualitatively.' : 'Calculated; interpretation requires period, sector, accounting policy and verified source data.'
     ]));
 
-    return Object.freeze({
+    const result = Object.freeze({
       methodologyVersion: VERSION,
       incomeStatement: Object.freeze({ revenue, costOfSales, grossProfit, operatingExpenses, ebit, depreciationAmortisation, ebitda, interestExpense, profitBeforeTax, taxExpense, netProfit }),
       balanceSheet: Object.freeze({ currentAssets, quickAssets, nonCurrentAssets, totalAssets, currentLiabilities, nonCurrentLiabilities, totalLiabilities, equity, netWorkingCapital, balanceSheetReconciliationDifference }),
@@ -122,6 +132,8 @@
         'Cash reconciliation differences require investigation of non-cash movements, foreign exchange, acquisitions, disposals and classification.'
       ])
     });
+    assertFiniteDerivedValues(result, 'Financial analysis output');
+    return result;
   }
   return Object.freeze({ calculateFinancialAnalysis, methodologyVersion: VERSION });
 });
