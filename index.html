@@ -184,33 +184,54 @@
       <div class="hero-rule"></div>
     </section>
 
-    <section class="financing-challenge section" id="financing-challenge">
-      <div class="section-kicker">THE REALITY OF AGRIBUSINESS FINANCING</div>
-      <div class="challenge-intro">
-        <h2>Good businesses can still struggle to make their case for finance.</h2>
-        <p>Commercial activity may be real, yet the information needed to understand it is often scattered. The result is a gap between the capital a business needs and the evidence a financier can assess.</p>
+    <section class="finance-explorer section" id="financing-challenge" aria-labelledby="explorer-title">
+      <div class="explorer-heading">
+        <div>
+          <div class="section-kicker">START WITH YOUR REALITY</div>
+          <h2 id="explorer-title">What is your business trying to move forward?</h2>
+          <p>Choose the situation closest to yours. Then tell us what is making it difficult. We will show you what a more structured financing conversation could look at.</p>
+        </div>
+        <div class="explorer-mark" aria-hidden="true"><span>AA</span><small>FINANCING<br>INTELLIGENCE</small></div>
       </div>
-      <div class="challenge-grid">
-        <article>
-          <span class="challenge-index">01 / PRACTICAL</span>
-          <h3>Cash is needed before the opportunity passes.</h3>
-          <p>Stock must be purchased, suppliers paid, orders fulfilled and produce moved — often while buyers take time to pay.</p>
-        </article>
-        <article>
-          <span class="challenge-index">02 / LOGICAL</span>
-          <h3>The business story is spread across many records.</h3>
-          <p>Invoices, bank statements, contracts, buyers, suppliers and transactions may not yet form one clear picture of cash flow, execution and repayment.</p>
-        </article>
-        <article>
-          <span class="challenge-index">03 / HUMAN</span>
-          <h3>It can feel difficult to know what a financier needs.</h3>
-          <p>Previous setbacks and unclear requirements can leave business owners uncertain about what is missing or what to do next.</p>
-        </article>
+
+      <div class="explorer-workspace">
+        <div class="explorer-steps">
+          <div class="explorer-step">
+            <div class="explorer-step-heading"><span>01</span><div><strong>THE BUSINESS NEED</strong><small>What are you looking to finance?</small></div></div>
+            <div class="explorer-options" role="group" aria-label="Choose your business financing need">
+              <button type="button" class="explorer-choice is-selected" data-need="stock" aria-pressed="true"><span class="choice-icon" aria-hidden="true">▤</span><span>Stock &amp; supplies</span><i>→</i></button>
+              <button type="button" class="explorer-choice" data-need="order" aria-pressed="false"><span class="choice-icon" aria-hidden="true">↗</span><span>Fulfil an order or contract</span><i>→</i></button>
+              <button type="button" class="explorer-choice" data-need="receivables" aria-pressed="false"><span class="choice-icon" aria-hidden="true">◷</span><span>Wait for buyers to pay</span><i>→</i></button>
+              <button type="button" class="explorer-choice" data-need="equipment" aria-pressed="false"><span class="choice-icon" aria-hidden="true">⚙</span><span>Equipment &amp; machinery</span><i>→</i></button>
+              <button type="button" class="explorer-choice" data-need="production" aria-pressed="false"><span class="choice-icon" aria-hidden="true">✳</span><span>Production &amp; processing</span><i>→</i></button>
+              <button type="button" class="explorer-choice" data-need="growth" aria-pressed="false"><span class="choice-icon" aria-hidden="true">⌁</span><span>Expand the business</span><i>→</i></button>
+            </div>
+          </div>
+          <div class="explorer-step">
+            <div class="explorer-step-heading"><span>02</span><div><strong>THE FRICTION</strong><small>What makes the financing difficult?</small></div></div>
+            <div class="explorer-options explorer-frictions" role="group" aria-label="Choose your main financing challenge">
+              <button type="button" class="friction-choice is-selected" data-friction="timing" aria-pressed="true">Cash is needed before money comes in</button>
+              <button type="button" class="friction-choice" data-friction="evidence" aria-pressed="false">My records do not tell one clear story</button>
+              <button type="button" class="friction-choice" data-friction="repayment" aria-pressed="false">Repayment and cash flow are hard to demonstrate</button>
+              <button type="button" class="friction-choice" data-friction="uncertainty" aria-pressed="false">I am unsure what a financier expects</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="explorer-result" aria-live="polite" aria-atomic="true">
+          <div class="result-topline"><span>YOUR FINANCING PICTURE</span><span class="result-live"><i></i> LIVE EXPLORER</span></div>
+          <div class="result-illustration" aria-hidden="true">
+            <div class="flow-node node-business">BUSINESS<br>ACTIVITY</div><div class="flow-line"></div><div class="flow-node node-evidence">EVIDENCE</div><div class="flow-line"></div><div class="flow-node node-capital">CAPITAL<br>PATHWAY</div>
+          </div>
+          <p class="result-label">A POSSIBLE PLACE TO START</p>
+          <h3 id="result-title">Understand the timing of your working-capital cycle.</h3>
+          <p id="result-copy">Map when suppliers need to be paid, when stock converts into sales and when customer payments are expected. This helps clarify the amount and timing of the cash requirement.</p>
+          <div class="result-focus"><span>WHAT TO EXAMINE</span><strong id="result-focus">Supplier terms · Stock cycle · Expected sales · Buyer payment timing</strong></div>
+          <a id="explorer-cta" class="button button-gold" href="apply.html?pathway=stock">Explore this with Amanzi <span>→</span></a>
+          <p class="result-note">This is an educational starting point, not a credit assessment, eligibility decision or promise of funding. Any financing remains subject to the relevant provider's assessment.</p>
+        </aside>
       </div>
-      <div class="challenge-resolution">
-        <p>AMANZI'S ROLE</p>
-        <h3>We help connect the commercial reality of your business with the evidence and financing structure needed for a stronger funding conversation.</h3>
-      </div>
+      <div class="explorer-foot"><span>DIAGNOSE THE NEED</span><i></i><span>MAKE THE EVIDENCE VISIBLE</span><i></i><span>EXPLORE A SUITABLE CAPITAL ROUTE</span></div>
     </section>
 
     <section class="audience-pathways section" aria-labelledby="pathways-title">
