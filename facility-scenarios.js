@@ -13,6 +13,16 @@
     if (!Number.isFinite(n) || (!allowNegative && n < 0)) throw new TypeError(field + ' must be a finite ' + (allowNegative ? 'number' : 'non-negative number') + '.');
     return n;
   }
+  function assertFiniteDerivedValues(value, path) {
+    if (typeof value === 'number' && !Number.isFinite(value)) {
+      throw new RangeError(path + ' is outside the supported numeric range.');
+    }
+    if (value && typeof value === 'object') {
+      for (const [key, child] of Object.entries(value)) {
+        assertFiniteDerivedValues(child, path ? path + '.' + key : key);
+      }
+    }
+  }
   function monthlyPayment(principal, annualRatePercent, months) {
     const monthlyRate = annualRatePercent / 100 / 12;
     if (monthlyRate === 0) return principal / months;
@@ -51,7 +61,7 @@
         dscr: stressedTotalService === 0 ? null : stressedCfads / stressedTotalService
       });
     });
-    return Object.freeze({
+    const result = Object.freeze({
       methodologyVersion: VERSION,
       assumptions: Object.freeze([
         'Equal monthly amortising repayments.',
@@ -72,6 +82,8 @@
       }),
       stressScenarios: Object.freeze(stressResults)
     });
+    assertFiniteDerivedValues(result, 'Facility scenario output');
+    return result;
   }
   return Object.freeze({ calculateFacilityScenarios, methodologyVersion: VERSION });
 });
