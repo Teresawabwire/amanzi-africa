@@ -110,3 +110,15 @@ The assessment-record constructors now reject arrays and malformed top-level or 
 - PR #31 remains open, draft and unmerged.
 
 This confirms automated synthetic regression tests only. It does not constitute independent formula verification, rendered report inspection, interactive browser QA, independent Credit & Risk validation or production clearance.
+
+
+## Fractional ISO timestamp validation correction — 29 December 2026
+
+A focused review of the assessment-record timestamp validator found that the fractional-second separator was over-escaped, so otherwise valid timestamps containing fractional seconds were not accepted. The pattern now accepts the ISO decimal point and permits one to nine fractional digits. Regression tests confirm acceptance of a nine-digit fractional timestamp and rejection of excess precision.
+
+- Corrective implementation commit: `c8f03b74214386f66ebdbb954aa77311e51cd52e`.
+- Regression test commit / current PR head: `8e8bd3615a02c90fd087a21a95557da41f1a8247`.
+- GitHub Actions push run `52570651078` — SUCCESS.
+- GitHub Actions pull-request run `52570661914` — SUCCESS; job `node-tests` completed the full `node --test tests/*.test.js` step successfully.
+
+This correction is limited to synthetic/non-production assessment-record timestamp validation. It does not constitute independent Credit & Risk validation or production clearance.
