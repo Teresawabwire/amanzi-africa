@@ -45,3 +45,20 @@ test('validator rejects altered pre-drawdown or covenant approval states',()=>{
  assert.throws(()=>validateReport({...report,preDrawdownRegister:[{...report.preDrawdownRegister[0],status:'verified'}]}),/unverified/);
  assert.throws(()=>validateReport({...report,covenantRegister:[{...report.covenantRegister[0],status:'approved'}]}),/proposed/);
 });
+
+
+test('validator rejects altered synthetic-use, client-data and human-review guardrails',()=>{
+ const report=createSyntheticAssessment();
+ assert.throws(()=>validateReport({...report,reportStatus:'CLIENT_READY'}),/use restriction/);
+ assert.throws(()=>validateReport({...report,audit:{...report.audit,realClientDataUsed:true}}),/safety controls/);
+ assert.throws(()=>validateReport({...report,executiveSummary:{...report.executiveSummary,creditDecision:'APPROVED'}}),/decision and human-review/);
+ assert.throws(()=>validateReport({...report,executiveSummary:{...report.executiveSummary,humanReviewRequired:false}}),/decision and human-review/);
+});
+
+test('validator requires all sixteen ordered report sections and controlled registers',()=>{
+ const report=createSyntheticAssessment();
+ assert.throws(()=>validateReport({...report,sections:report.sections.slice(0,15)}),/16 controlled sections/);
+ assert.throws(()=>validateReport({...report,sections:report.sections.map((s,i)=>i===4?{...s,number:99}:s)}),/16 controlled sections/);
+ assert.throws(()=>validateReport({...report,preDrawdownRegister:[null]}),/pre-drawdown conditions must remain unverified/);
+ assert.throws(()=>validateReport({...report,covenantRegister:[null]}),/covenants must remain proposed/);
+});
