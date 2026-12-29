@@ -120,3 +120,23 @@ test('rejects duplicate identifiers in every assessment register', () => {
     ]
   }), /Pre-drawdown condition identifiers must be unique/);
 });
+
+test('rejects malformed register collections and duplicate evidence links', () => {
+  const base = {
+    caseId: 'CASE-BAD-SHAPES', clientReference: 'SYNTHETIC-CLIENT-06',
+    assessmentDate: '2026-12-29', reportingCurrency: 'KES',
+    financialRecords: [record()], createdBy: 'synthetic-test',
+    createdAt: '2026-12-29T12:00:00Z'
+  };
+  assert.throws(() => createAssessmentCase({ ...base, riskRegister: {} }), /Risk register must be an array/);
+  assert.throws(() => createAssessmentCase({ ...base, covenants: 'not-an-array' }), /Covenant register must be an array/);
+  assert.throws(() => createAssessmentCase({ ...base, preDrawdownConditions: {} }), /Pre-drawdown conditions must be an array/);
+  assert.throws(() => createAssessmentCase({
+    ...base,
+    riskRegister: [{
+      id: 'R-DUP-EVIDENCE', category: 'liquidity', description: 'Duplicate source links',
+      evidenceRecordIds: ['fin-001', 'fin-001']
+    }]
+  }), /duplicate evidence record references/);
+  assert.throws(() => createFinancialInputRecord(record({ adjustments: {} })), /Financial adjustments must be an array/);
+});
