@@ -49,3 +49,16 @@ test('does not introduce an unapproved DSCR pass or fail threshold', () => {
   assert.ok(!Object.keys(r.base).some(k => /approved|pass|fail|decision/i.test(k)));
   assert.ok(r.assumptions.some(x => x.includes('fees')));
 });
+
+test('rejects negative rates, fractional tenors and incomplete stress observations', () => {
+  assert.throws(() => calculateFacilityScenarios({ ...base, annualInterestRatePercent: -0.01 }), /non-negative/);
+  assert.throws(() => calculateFacilityScenarios({ ...base, tenorMonths: 12.5 }), /positive whole number/);
+  assert.throws(() => calculateFacilityScenarios({ ...base, stressScenarios: [{ name: 'Missing reduction', annualRateIncreasePercentagePoints: 0 }] }), /required/);
+  assert.throws(() => calculateFacilityScenarios({ ...base, stressScenarios: [{ name: 'Negative shock', cfadsReductionPercent: -1, annualRateIncreasePercentagePoints: 0 }] }), /non-negative/);
+});
+test('preserves a negative CFADS observation without converting it into a pass/fail decision', () => {
+  const r = calculateFacilityScenarios({ ...base, monthlyCashAvailableForDebtService: -10000, stressScenarios: [] });
+  assert.equal(r.base.monthlyCashAvailableForDebtService, -10000);
+  assert.ok(r.base.dscr < 0);
+  assert.ok(!Object.keys(r.base).some(k => /decision|approved|rejected/i.test(k)));
+});
