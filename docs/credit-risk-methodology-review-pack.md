@@ -5,7 +5,7 @@
 **Authority:** Credit & Risk Methodology Clearance AA-CR-MC-001 v1.0, dated 29 December 2026  
 **Development branch:** `feature/shared-financial-engine-foundation`  
 **Pull request:** https://github.com/Teresawabwire/amanzi-africa/pull/31  
-**Latest calculation-code baseline:** `e77cc639d7d361bd2a49470cc7dee9b2ba44e24c` (subsequent commits are documentation-only).  
+**Latest calculation-code baseline:** `b5ce387e0f519a59f1081b4c6e4bd58a2b726fa4` (subsequent changes to this review pack and response register are documentation-only).  
 **Status:** APPROVED WITH CONDITIONS — CONTROLLED DEVELOPMENT AND INTEGRATION TESTING ONLY
 
 ## 1. Purpose of this review pack
@@ -49,7 +49,7 @@ Credit & Risk is requested to review the implementation against AA-CR-MC-001 v1.
 
 The repository workflow is `.github/workflows/financial-engine-tests.yml`; it executes `node --test tests/*.test.js` using Node.js 20.
 
-The latest completed test run for the current calculation-code baseline is GitHub Actions run **52519765600** (run 108), with the `node-tests` job and “Run synthetic calculation tests” step successful. The tested commit is `e77cc639d7d361bd2a49470cc7dee9b2ba44e24c`. This run includes the new `hasibu-guidance` tests. Subsequent commits after `e77cc63` are documentation-only; no calculation code changed after this successful run. [Workflow run](https://github.com/Teresawabwire/amanzi-africa/actions/runs/52519765600).
+The latest completed test run for the current calculation-code baseline is GitHub Actions run **52520030462** (run 113), with the workflow conclusion SUCCESS. The tested commit is `b5ce387e0f519a59f1081b4c6e4bd58a2b726fa4`. This run includes the `hasibu-guidance` tests and the expanded edge-case suites. Subsequent changes to this review pack and response register are documentation-only; no calculation code changed after this successful run. [Workflow run](https://github.com/Teresawabwire/amanzi-africa/actions/runs/52520030462).
 
 Test files include:
 - `tests/financial-engine.test.js`
@@ -121,16 +121,16 @@ Until separate written production-use clearance and Founder release approval:
 
 ## 9. Development preview
 
-Latest verified preview for the tested calculation-code baseline `e77cc639d7d361bd2a49470cc7dee9b2ba44e24c` is READY (deployment `dpl_4HxG7n4dnr97EE4uQDzT1QHSkyCV`):
-https://amanzi-africa-7jnfu9ljc-teresagaudensiaabongowabwire-1496.vercel.app
+Latest verified preview for the tested calculation-code baseline `b5ce387e0f519a59f1081b4c6e4bd58a2b726fa4` is READY (deployment `dpl_CViCzcxgsTYLurHaWG49kcBdc8iG`):
+https://amanzi-africa-ibs7zk7io-teresagaudensiaabongowabwire-1496.vercel.app
 
-Static HTTP smoke checks on this preview returned 200 for `ccc-diagnostic.html`, `ccc-diagnostic.js`, `hasibu-lite.js` and `hasibu-guidance.js`; source checks confirmed the previous hard-coded DSO/DIO/CCC cut-offs are absent. This is not interactive browser QA. Desktop/mobile interaction, report print layout and end-to-end acceptance remain open. Preview readiness is not Credit & Risk approval or production-use clearance.
+Vercel build logs confirm the deployment cloned the exact `b5ce387` branch commit, completed the build and reached READY. Rendered desktop/mobile interaction, report print layout and end-to-end browser acceptance remain open. Preview readiness is not Credit & Risk approval or production-use clearance.
 
 ## 10. Deployment response and current QA findings
 
-- Formal validation request: [GitHub Issue #32](https://github.com/Teresawabwire/amanzi-africa/issues/32).
+- Formal validation request: [GitHub Issue #33](https://github.com/Teresawabwire/amanzi-africa/issues/33), issued 29 December 2026 under Founder approval.
 - Finding-by-finding response register: `docs/credit-risk-deployment-response-register.md`.
-- CR-001: fixed DSO/DIO cut-offs and fixed CCC interpretation band were removed from Hasibu/CCC guidance. The facility pathway now follows the client's stated financing purpose; no fixed tenor is prescribed. Automated tests passed on `e77cc63`; independent Credit & Risk review remains required.
+- CR-001: fixed DSO/DIO cut-offs and fixed CCC interpretation band were removed from Hasibu/CCC guidance. The facility pathway now follows the client's stated financing purpose; no fixed tenor is prescribed. Automated tests passed on calculation-code baseline `b5ce387`; independent Credit & Risk review remains required.
 - CR-010: Hasibu Lite's generated print report currently uses a custom HTML header/footer rather than the exact official Amanzi letterhead. Treat report output as not cleared for issue until the approved stationery template is selected and applied without altering its artwork, followed by page-by-page visual QA.
 - No real client documents, uploads, OCR or third-party AI processing were used.
 
