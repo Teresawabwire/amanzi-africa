@@ -140,3 +140,21 @@ test('rejects malformed register collections and duplicate evidence links', () =
   }), /duplicate evidence record references/);
   assert.throws(() => createFinancialInputRecord(record({ adjustments: {} })), /Financial adjustments must be an array/);
 });
+
+test('requires explicit valid ISO timestamps and rejects non-text optional metadata', () => {
+  assert.throws(() => createFinancialInputRecord(record({ capturedAt: '2026-12-29 12:00:00' })), /ISO 8601 timestamp with an explicit timezone/);
+  assert.throws(() => createFinancialInputRecord(record({ capturedAt: '2026-02-31T12:00:00Z' })), /valid calendar date/);
+  assert.throws(() => createFinancialInputRecord(record({ capturedAt: '2026-12-29T25:00:00Z' })), /invalid time/);
+  assert.throws(() => createFinancialInputRecord(record({ source: { documentName: { name: 'accounts' } } })), /must be text/);
+  assert.throws(() => createFinancialInputRecord(record({
+    adjustments: [{
+      reason: 'Reclassification', originalValue: 100, adjustedValue: 90,
+      adjustedBy: 'synthetic-reviewer', adjustedAt: '2026-12-29T12:00:00'
+    }]
+  })), /ISO 8601 timestamp with an explicit timezone/);
+  assert.throws(() => createAssessmentCase({
+    caseId: 'CASE-BAD-TIMESTAMP', clientReference: 'SYNTHETIC-CLIENT-07',
+    assessmentDate: '2026-12-29', reportingCurrency: 'KES',
+    financialRecords: [], createdBy: 'synthetic-test', createdAt: '2026-12-29T12:00:00'
+  }), /ISO 8601 timestamp with an explicit timezone/);
+});
