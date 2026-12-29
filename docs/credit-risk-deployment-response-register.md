@@ -205,3 +205,18 @@ The synthetic test fixture deliberately retains management-declared and analyst-
 - Pull-request run `52576222578` — SUCCESS.
 
 This closes the code/test portion of this batch only. Independent Credit & Risk validation, rendered report inspection, browser QA, Deployment acceptance and separate Founder production release remain outstanding. PR #31 remains draft and unmerged.
+
+
+## Full financial-statement input traceability — 29 December 2026
+
+**Status: synthetic implementation and automated tests completed; independent validation remains open.** The integrated synthetic case now maps all 23 raw financial inputs consumed by the analysis: six income-statement, eight balance-sheet, six cash-flow and three debt-service inputs. Each mapping checks the source record ID, exact input amount, reporting currency, relevant period, source-reference presence and verification status. CFADS opening cash flow and each CFADS adjustment retain their additional source/amount/reference/period/currency checks.
+
+The validator now reports source-value conflicts as blocking issues. Regression tests verify all 23 mappings and deliberately inconsistent source amounts. The synthetic fixture has 23 source records and remains **linked pending independent verification**; management-declared and analyst-estimated records have not been promoted to independently verified.
+
+- Validator source-value check: commit `778c68f7662660e6f39679d3ff9dfc698ba69a0e`.
+- Integrated mapping and statement input wiring: commits `969cb3cf4b2267f46a5217a2637260dbd800da19`, `2533a5f918a0e93d02977f515dd153218ab89878`, `7ab412db6f7cd92f5a621bdec6b6df5d3c3794ae`, `ebc717869fd3b8efe7d2bb591928712aa51e96f6`.
+- Source-value regression test: commit `c6f917a592b1993ef5a0e00bd4866977f60532ac`.
+- Push run `52577094546` — SUCCESS.
+- Pull-request run `52577102149` — SUCCESS.
+
+This completes only the controlled synthetic code/test work. It does not establish authenticity or completeness of real financial statements, accounting-policy comparability, independent formula verification, rendered report QA, browser QA, Deployment acceptance or production clearance. PR #31 remains draft, open and unmerged.
