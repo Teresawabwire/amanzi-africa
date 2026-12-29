@@ -26,6 +26,7 @@
 |---|---|---|
 | RES-001 | Initial CI run identified an incorrect assertion in the new interpretation comparison test: the test expected a missing-basis flag when the supplied current and comparison accounting bases actually differed. | Corrected the assertion to expect accounting_basis_mismatch. This was a test expectation correction, not a change to financial methodology. |
 | RES-002 | Initial interpretation date validation relied on date parsing that could accept some invalid calendar dates. | Hardened the validator to check year, month and day components against the actual calendar date; added a synthetic invalid-date test. |
+| RES-003 | Working-capital numeric coercion could treat null, blank and boolean values as zero; CFADS date parsing could accept impossible calendar dates and arbitrary verification labels. | Working-capital inputs now reject missing/blank/boolean values; CFADS now validates strict ISO calendar dates and an explicit verification-state allowlist. Added synthetic regression tests. |
 
 ## Operating rule
 
