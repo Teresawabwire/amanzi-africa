@@ -92,6 +92,7 @@
       auditNote: optional(input.auditNote)
     });
     if (result.status === 'verified' && (!result.evidenceReference || !result.verifiedBy || !result.verifiedAt)) throw new TypeError('A verified pre-drawdown condition requires evidence, reviewer and timestamp.');
+    if (result.status === 'waived_by_authorised_lender' && (!result.evidenceReference || !result.verifiedBy || !result.verifiedAt || !result.auditNote)) throw new TypeError('A lender-waived pre-drawdown condition requires authority evidence, authorised reviewer, timestamp and audit note.');
     if (result.verifiedAt) timestamp(result.verifiedAt, 'Condition verification timestamp');
     return result;
   }
@@ -124,6 +125,7 @@
     });
     if (new Set(result.linkedRiskIds).size !== result.linkedRiskIds.length) throw new TypeError('Linked risk identifiers must be unique.');
     if (result.reviewedAt && !result.reviewedBy) throw new TypeError('A reviewed monitoring event requires a reviewer identifier.');
+    if (['resolved','closed_no_action'].includes(result.alertState) && (!result.reviewedBy || !result.reviewedAt || !result.resolutionNote)) throw new TypeError('A resolved or closed monitoring alert requires reviewer, timestamp and resolution note.');
     return result;
   }
   function createMitigationAction(input) {
