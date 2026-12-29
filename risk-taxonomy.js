@@ -42,7 +42,7 @@
   }
   function isoDate(v, field) {
     const s = text(v, field);
-    const m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(s);
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
     if (!m) throw new TypeError(field + ' must be YYYY-MM-DD.');
     const d = new Date(0); d.setUTCHours(0,0,0,0); d.setUTCFullYear(Number(m[1]), Number(m[2])-1, Number(m[3]));
     if (d.getUTCFullYear() !== Number(m[1]) || d.getUTCMonth() !== Number(m[2])-1 || d.getUTCDate() !== Number(m[3])) throw new TypeError(field + ' must be a valid calendar date.');
@@ -50,7 +50,7 @@
   }
   function isoTimestamp(v, field) {
     const s = text(v, field);
-    const m = /^(\\d{4}-\\d{2}-\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})(?:\\.\\d{1,9})?(Z|[+-]\\d{2}:\\d{2})$/.exec(s);
+    const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\\.\d{1,9})?(Z|[+-]\d{2}:\d{2})$/.exec(s);
     if (!m) throw new TypeError(field + ' must be an ISO 8601 timestamp with timezone.');
     isoDate(m[1], field + ' date');
     const h=Number(m[2]), min=Number(m[3]), sec=Number(m[4]);
