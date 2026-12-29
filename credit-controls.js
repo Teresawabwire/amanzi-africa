@@ -37,6 +37,17 @@
     if (parsed.getUTCFullYear() !== year || parsed.getUTCMonth() !== month - 1 || parsed.getUTCDate() !== day) throw new TypeError(field + ' must be a valid calendar date.');
     return s;
   }
+  function timestamp(v, field) {
+    const s = required(v, field);
+    const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,9})?(Z|[+-]\d{2}:\d{2})$/.exec(s);
+    if (!m) throw new TypeError(field + ' must be an ISO 8601 timestamp with timezone.');
+    date(m[1], field + ' date');
+    const h=Number(m[2]), min=Number(m[3]), sec=Number(m[4]);
+    if (h>23 || min>59 || sec>59) throw new TypeError(field + ' contains an invalid time.');
+    if (m[5] !== 'Z') { const oh=Number(m[5].slice(1,3)), om=Number(m[5].slice(4,6)); if(oh>14 || om>59 || (oh===14 && om!==0)) throw new TypeError(field + ' contains an invalid timezone offset.'); }
+    if (!Number.isFinite(Date.parse(s))) throw new TypeError(field + ' must be a valid timestamp.');
+    return s;
+  }
   function createCovenant(input) {
     recordObject(input, 'Covenant');
     const threshold = optional(input.threshold);
@@ -57,13 +68,13 @@
       authority: 'subject_to_lender_policy_and_contractual_approval',
       status: 'proposed_not_approved',
       waiverStatus: 'not_requested',
-      createdAt: required(input.createdAt, 'Covenant creation timestamp'),
+      createdAt: timestamp(input.createdAt, 'Covenant creation timestamp'),
       createdBy: required(input.createdBy, 'Covenant creator')
     });
   }
   function createPreDrawdownCondition(input) {
     recordObject(input, 'Pre-drawdown condition');
-    return Object.freeze({
+    const result = Object.freeze({
       schemaVersion: VERSION,
       id: required(input.id, 'Condition identifier'),
       facilityReference: required(input.facilityReference, 'Facility reference'),
@@ -76,10 +87,13 @@
       status: oneOf(input.status === undefined ? 'unverified' : input.status, CONDITION_STATES, 'Condition status'),
       evidenceReference: optional(input.evidenceReference),
       verifiedBy: optional(input.verifiedBy),
-      verifiedAt: optional(input.verifiedAt),
+      verifiedAt: input.verifiedAt == null ? null : timestamp(input.verifiedAt, 'Mitigation verification timestamp'),
       waiverAuthority: 'authorised_lender_only',
       auditNote: optional(input.auditNote)
     });
+    if (result.status === 'verified' && (!result.evidenceReference || !result.verifiedBy || !result.verifiedAt)) throw new TypeError('A verified pre-drawdown condition requires evidence, reviewer and timestamp.');
+    if (result.verifiedAt) timestamp(result.verifiedAt, 'Condition verification timestamp');
+    return result;
   }
   function createMonitoringEvent(input) {
     recordObject(input, 'Monitoring event');
@@ -89,7 +103,7 @@
     if (typeof value !== 'number' && typeof value !== 'string') throw new TypeError('Observed value must be a finite number or text.');
     const linkedRiskIds = input.linkedRiskIds === undefined ? [] : input.linkedRiskIds;
     if (!Array.isArray(linkedRiskIds)) throw new TypeError('Linked risk identifiers must be an array.');
-    return Object.freeze({
+    const result = Object.freeze({
       schemaVersion: VERSION,
       id: required(input.id, 'Monitoring event identifier'),
       caseReference: required(input.caseReference, 'Assessment case reference'),
@@ -105,13 +119,16 @@
       escalationOwner: required(input.escalationOwner, 'Escalation owner'),
       actionRequired: required(input.actionRequired, 'Required action'),
       reviewedBy: optional(input.reviewedBy),
-      reviewedAt: optional(input.reviewedAt),
+      reviewedAt: input.reviewedAt == null ? null : timestamp(input.reviewedAt, 'Monitoring review timestamp'),
       resolutionNote: optional(input.resolutionNote)
     });
+    if (new Set(result.linkedRiskIds).size !== result.linkedRiskIds.length) throw new TypeError('Linked risk identifiers must be unique.');
+    if (result.reviewedAt && !result.reviewedBy) throw new TypeError('A reviewed monitoring event requires a reviewer identifier.');
+    return result;
   }
   function createMitigationAction(input) {
     recordObject(input, 'Mitigation action');
-    return Object.freeze({
+    const result = Object.freeze({
       schemaVersion: VERSION,
       id: required(input.id, 'Mitigation identifier'),
       linkedRiskId: required(input.linkedRiskId, 'Linked risk identifier'),
@@ -124,6 +141,8 @@
       verifiedAt: optional(input.verifiedAt),
       closureNote: optional(input.closureNote)
     });
+    if (result.status === 'verified_closed' && (!result.completionEvidence || !result.verifiedBy || !result.verifiedAt)) throw new TypeError('A verified mitigation closure requires completion evidence, reviewer and timestamp.');
+    return result;
   }
   return Object.freeze({ VERSION, COVENANT_CATEGORIES, CONDITION_STATES, MITIGATION_STATES, ALERT_STATES, createCovenant, createPreDrawdownCondition, createMonitoringEvent, createMitigationAction });
 });
