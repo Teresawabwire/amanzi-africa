@@ -42,7 +42,7 @@
   }
   function timestamp(value, field) {
     const v = requiredText(value, field);
-    const match = /^([0-9]{4}-[0-9]{2}-[0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(?:\\.([0-9]{1,9}))?(Z|[+-][0-9]{2}:[0-9]{2})$/.exec(v);
+    const match = /^([0-9]{4}-[0-9]{2}-[0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(?:\.([0-9]{1,9}))?(Z|[+-][0-9]{2}:[0-9]{2})$/.exec(v);
     if (!match) throw new TypeError(field + ' must be an ISO 8601 timestamp with an explicit timezone.');
     date(match[1], field + ' date');
     const hour = Number(match[2]), minute = Number(match[3]), second = Number(match[4]);
