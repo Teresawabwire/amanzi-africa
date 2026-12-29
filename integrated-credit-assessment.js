@@ -1,0 +1,127 @@
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.AmanziIntegratedAssessment = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+  function dependency(name, globalName) {
+    if (typeof require === 'function') {
+      try { return require('./' + name); } catch (error) { if (!rootGlobal()[globalName]) throw error; }
+    }
+    return rootGlobal()[globalName];
+  }
+  function rootGlobal() { return typeof globalThis !== 'undefined' ? globalThis : this; }
+  function requireModule(moduleName, globalName, exportName) {
+    const value = dependency(moduleName, globalName);
+    if (!value || typeof value[exportName] !== 'function') throw new Error('Required assessment module unavailable: ' + moduleName);
+    return value;
+  }
+  function createSyntheticAssessment() {
+    const records = requireModule('assessment-records.js','AmanziAssessmentRecords','createAssessmentCase');
+    const analysisModule = requireModule('financial-analysis.js','AmanziFinancialAnalysis','calculateFinancialAnalysis');
+    const facilityModule = requireModule('facility-scenarios.js','AmanziFacilityScenarios','calculateFacilityScenarios');
+    const riskModule = requireModule('risk-taxonomy.js','AmanziRiskTaxonomy','createRiskRecord');
+    const controls = requireModule('credit-controls.js','AmanziCreditControls','createCovenant');
+    const engine = requireModule('financial-engine.js','AmanziFinancialEngine','calculateWorkingCapitalCycle');
+
+    const analysis = analysisModule.calculateFinancialAnalysis({
+      incomeStatement:{revenue:12000000,costOfSales:7800000,operatingExpenses:2600000,depreciationAmortisation:300000,interestExpense:240000,taxExpense:180000},
+      balanceSheet:{cash:450000,tradeReceivables:1600000,inventory:2100000,otherCurrentAssets:250000,nonCurrentAssets:3400000,currentLiabilities:2300000,nonCurrentLiabilities:1700000,equity:4050000},
+      cashFlow:{netCashFromOperatingActivities:950000,capitalExpenditure:250000,netCashFromInvestingActivities:-250000,netCashFromFinancingActivities:-300000,openingCash:500000,closingCash:900000},
+      debtService:{cashAvailableForDebtService:700000,scheduledPrincipal:250000,scheduledInterest:90000}
+    });
+    const workingCapital = engine.calculateWorkingCapitalCycle({cogs:7800000,sales:12000000,purchases:7200000,inventory:2100000,receivables:1600000,payables:1450000});
+    const facility = facilityModule.calculateFacilityScenarios({
+      principal:1500000,annualInterestRatePercent:18,tenorMonths:12,
+      monthlyCashAvailableForDebtService:700000/12,existingMonthlyDebtService:340000/12,
+      stressScenarios:[
+        {name:'Illustrative moderate downside',cfadsReductionPercent:15,annualRateIncreasePercentagePoints:2},
+        {name:'Illustrative severe downside',cfadsReductionPercent:30,annualRateIncreasePercentagePoints:4}
+      ]
+    });
+    const assessmentCase = records.createAssessmentCase({
+      caseId:'SYN-AA-2026-001',clientReference:'SYNTHETIC-AGRIBUSINESS-001',assessmentDate:'2026-12-29',reportingCurrency:'KES',
+      createdBy:'synthetic-test-fixture',createdAt:'2026-12-29T12:00:00Z',
+      financialRecords:[
+        {id:'FIN-IS-01',metric:'Annual revenue',value:12000000,currency:'KES',periodStart:'2025-07-01',periodEnd:'2026-06-30',sourceType:'management_accounts',verificationStatus:'management_declared',source:{reference:'SYN-DOC-IS-01'},capturedAt:'2026-12-29T12:00:00Z',methodologyVersion:'0.1.0'},
+        {id:'FIN-BS-01',metric:'Closing inventory',value:2100000,currency:'KES',periodStart:'2026-06-30',periodEnd:'2026-06-30',sourceType:'management_accounts',verificationStatus:'management_declared',source:{reference:'SYN-DOC-BS-01'},capturedAt:'2026-12-29T12:00:00Z',methodologyVersion:'0.1.0'},
+        {id:'FIN-CF-01',metric:'Cash available for debt service',value:700000,currency:'KES',periodStart:'2025-07-01',periodEnd:'2026-06-30',sourceType:'analyst_estimate',verificationStatus:'analyst_estimated',source:{reference:'SYN-WP-CFADS-01',note:'Illustrative synthetic estimate'},limitations:'Requires independent reconciliation and verification.',capturedAt:'2026-12-29T12:00:00Z',methodologyVersion:'0.1.0'}
+      ],
+      covenants:[{id:'SYN-COV-01',category:'reporting_information',rationale:'Support periodic monitoring',measurement:'Receipt of management accounts',evidence:'Management accounts',testingFrequency:'Quarterly'}],
+      preDrawdownConditions:[{id:'SYN-PD-01',description:'Verify executed buyer contract',requiredEvidence:'Executed buyer contract',verificationOwner:'Independent reviewer'}]
+    });
+    const risk = riskModule.createRiskRecord({
+      id:'SYN-RISK-01',category:'market_customer_concentration',
+      description:'Illustrative dependence on a limited number of buyers may delay collections.',
+      rootCause:'Synthetic scenario assumes concentrated buyer exposure.',
+      evidence:[{reference:'SYN-AR-01',description:'Synthetic receivables ageing extract',verificationStatus:'management_declared'}],
+      inherent:{likelihood:3,impact:4},controls:[{description:'Weekly receivables review',owner:'Finance lead',effectiveness:'not_assessed'}],
+      proposedMitigations:[{action:'Obtain buyer confirmations and diversify sales channels',owner:'Management',dueDate:'2027-02-15'}],
+      residual:{likelihood:3,impact:3},riskOwner:'Management',monitoringIndicator:'Overdue receivables and top-buyer concentration',
+      escalationTrigger:'Material deterioration against lender-approved monitoring terms',
+      origin:'analyst_observation',humanReviewStatus:'not_reviewed',methodologyVersion:'1.0.0'
+    });
+    const covenant = controls.createCovenant({
+      id:'SYN-COV-02',category:'reporting_information',rationale:'Provide timely information for monitoring',
+      measurement:'Quarterly management accounts received',evidenceRequired:'Signed management accounts',
+      testingFrequency:'Quarterly',responsibleParty:'Borrower finance lead',
+      breachTrigger:'Missed reporting date as defined in executed facility documents',
+      remedialProcess:'Refer to lender monitoring officer under executed facility documents',
+      createdAt:'2026-12-29T12:00:00Z',createdBy:'synthetic-test-fixture'
+    });
+    const condition = controls.createPreDrawdownCondition({
+      id:'SYN-PD-02',facilityReference:'SYN-FAC-01',description:'Independent verification of buyer contract',
+      rationale:'Evidence transaction and repayment source',evidenceRequired:'Executed buyer contract',
+      verificationProcedure:'Independent counterparty confirmation',verificationOwner:'Independent reviewer'
+    });
+    return Object.freeze({
+      reportType:'INTERNAL_SYNTHETIC_DEVELOPMENT_SAMPLE',
+      reportStatus:'NOT_FOR_CLIENT_OR_LENDER_USE',
+      case:assessmentCase,
+      executiveSummary:{
+        purpose:'Demonstrate traceable integration of synthetic financial inputs, calculations, risks, facility scenarios and control registers.',
+        financialAnalysisStatus:'illustrative_calculation_only',
+        creditDecision:'NOT_MADE',
+        recommendation:'No lending recommendation is made by this synthetic fixture.',
+        humanReviewRequired:true
+      },
+      financialAnalysis:analysis,
+      workingCapital,
+      facilityScenarios:facility,
+      riskRegister:[risk],
+      covenantRegister:[covenant],
+      preDrawdownRegister:[condition],
+      outstandingInformation:[
+        'Obtain complete source documents and independently verify material figures.',
+        'Reconcile CFADS to operating cash flow and define treatment of tax, working capital, capex and existing debt.',
+        'Confirm actual buyer concentration, receivables ageing and transaction contracts.',
+        'Obtain lender-approved facility pricing, tenor, repayment structure and covenant terms.',
+        'Complete independent Credit & Risk review and separate production-use validation.'
+      ],
+      assumptionsAndLimitations:[
+        'All names, records and values are synthetic and do not describe a real borrower.',
+        'Illustrative figures are not verified and no credit decision is generated.',
+        'The facility scenario uses equal monthly amortisation and supplied hypothetical rates and stress assumptions.',
+        'Stress scenarios are illustrative only and are not calibrated policy thresholds.',
+        'Risk likelihood and impact descriptors are uncalibrated; no aggregate risk score is calculated.',
+        'Proposed covenants and pre-drawdown conditions are not lender-approved.'
+      ],
+      audit:{
+        methodologyClearance:'conditional_development_testing_only',
+        productionUseCleared:false,
+        realClientDataUsed:false,
+        automatedCreditDecision:false,
+        generatedAt:'2026-12-29T12:00:00Z'
+      }
+    });
+  }
+  function validateReport(report) {
+    if (!report || report.reportType !== 'INTERNAL_SYNTHETIC_DEVELOPMENT_SAMPLE') throw new TypeError('Only the synthetic internal sample is supported.');
+    if (report.audit?.productionUseCleared !== false || report.audit?.automatedCreditDecision !== false) throw new Error('Synthetic report safety controls have been altered.');
+    if (!report.case || report.case.status !== 'development_test_record') throw new Error('Assessment case is not a development test record.');
+    if (report.preDrawdownRegister.some(x=>x.status!=='unverified')) throw new Error('Synthetic pre-drawdown conditions must remain unverified.');
+    if (report.covenantRegister.some(x=>x.status!=='proposed_not_approved')) throw new Error('Synthetic covenants must remain proposed.');
+    return Object.freeze({valid:true,checks:Object.freeze(['synthetic-only fixture','no automated credit decision','production use blocked','pre-drawdown unverified','covenants proposed'])});
+  }
+  return Object.freeze({createSyntheticAssessment,validateReport});
+});
