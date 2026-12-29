@@ -25,6 +25,14 @@ test('flags missing source records and missing required calculation links',()=>{
  assert.equal(result.blockingIssueCount,1);
  assert.equal(validateCalculationTraceability({...base,calculationLinks:[]}).issues[0].code,'CALCULATION_LINK_MISSING');
 });
+test('flags a source amount that conflicts with the value consumed by a calculation',()=>{
+ const result=validateCalculationTraceability({...base,calculationLinks:[{
+  calculationField:'operatingCashFlow',sourceRecordId:'FIN-01',expectedValue:960000,
+  periodStart:'2025-07-01',periodEnd:'2026-06-30'
+ }]});
+ assert.ok(result.issues.some(x=>x.code==='SOURCE_VALUE_MISMATCH'));
+ assert.equal(result.blockingIssueCount,1);
+});
 test('flags period and currency mismatches rather than silently accepting them',()=>{
  const result=validateCalculationTraceability({
   ...base,assessmentCase:{reportingCurrency:'KES',financialRecords:[record({currency:'USD',periodEnd:'2025-12-31'})]}
