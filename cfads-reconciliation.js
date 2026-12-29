@@ -11,6 +11,7 @@
   }
   function finiteAmount(value, field, signed) {
     if (value === undefined || value === null || (typeof value === 'string' && value.trim() === '') || typeof value === 'boolean') throw new TypeError(field + ' is required.');
+    if (typeof value !== 'number' && typeof value !== 'string') throw new TypeError(field + ' must be a number or numeric text.');
     const n = Number(value);
     if (!Number.isFinite(n) || (!signed && n < 0)) throw new TypeError(field + ' must be a finite ' + (signed ? 'number' : 'non-negative amount') + '.');
     return n;
@@ -35,7 +36,7 @@
     return value;
   }
   function createCfadsReconciliation(input) {
-    if (!input || typeof input !== 'object') throw new TypeError('CFADS reconciliation inputs are required.');
+    if (!input || typeof input !== 'object' || Array.isArray(input)) throw new TypeError('CFADS reconciliation inputs must be an object.');
     const currency = requiredText(input.currency, 'Currency');
     if (!/^[A-Z]{3}$/.test(currency)) throw new TypeError('Currency must be a three-letter uppercase code.');
     const periodStart = validIsoDate(input.periodStart, 'Period start');
@@ -45,7 +46,7 @@
     if (!Array.isArray(input.adjustments) || input.adjustments.length === 0) throw new TypeError('Provide explicit CFADS reconciliation adjustments; no standard bridge is assumed.');
     const ids = new Set();
     const adjustments = input.adjustments.map((item, index) => {
-      if (!item || typeof item !== 'object') throw new TypeError('Adjustment ' + (index + 1) + ' is invalid.');
+      if (!item || typeof item !== 'object' || Array.isArray(item)) throw new TypeError('Adjustment ' + (index + 1) + ' must be an object.');
       const id = requiredText(item.id, 'Adjustment ' + (index + 1) + ' identifier');
       if (ids.has(id)) throw new TypeError('Duplicate CFADS adjustment identifier: ' + id);
       ids.add(id);
@@ -63,7 +64,7 @@
         rationale: requiredText(item.rationale, 'Adjustment ' + id + ' rationale'),
         sourceReference: requiredText(item.sourceReference, 'Adjustment ' + id + ' source reference'),
         verificationStatus: (() => {
-          const status = item.verificationStatus || 'unverified';
+          const status = item.verificationStatus === undefined ? 'unverified' : item.verificationStatus;
           if (!['unverified','management_declared','analyst_estimated','independently_verified'].includes(status)) {
             throw new TypeError('Adjustment ' + id + ' has an unsupported verification status.');
           }
