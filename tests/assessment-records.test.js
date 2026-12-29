@@ -1,0 +1,68 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { createFinancialInputRecord, createAssessmentCase } = require('../assessment-records.js');
+
+function record(overrides = {}) {
+  return {
+    id: 'fin-001', metric: 'Revenue', value: 1250000, currency: 'KES',
+    periodStart: '2025-01-01', periodEnd: '2025-12-31',
+    sourceType: 'management_accounts', verificationStatus: 'management_declared',
+    source: { documentName: 'Management accounts FY2025', page: 3 },
+    capturedAt: '2026-12-29T12:00:00Z', methodologyVersion: '1.0.0',
+    ...overrides
+  };
+}
+
+test('records provenance, period, currency and verification without promoting status', () => {
+  const result = createFinancialInputRecord(record());
+  assert.equal(result.value, 1250000);
+  assert.equal(result.verificationStatus, 'management_declared');
+  assert.equal(result.source.page, 3);
+  assert.equal(result.review.status, 'not_reviewed');
+});
+
+test('missing values are rejected rather than silently converted to zero', () => {
+  assert.throws(() => createFinancialInputRecord(record({ value: undefined })), /must remain missing/);
+});
+
+test('independently verified records require a source reference', () => {
+  assert.throws(() => createFinancialInputRecord(record({ verificationStatus: 'independently_verified' })), /source reference/);
+});
+
+test('reviewed records require a human reviewer identifier', () => {
+  assert.throws(() => createFinancialInputRecord(record({ reviewStatus: 'accepted' })), /reviewer identifier/);
+});
+
+test('invalid periods and currencies are rejected', () => {
+  assert.throws(() => createFinancialInputRecord(record({ periodStart: '2026-01-01', periodEnd: '2025-12-31' })), /cannot precede/);
+  assert.throws(() => createFinancialInputRecord(record({ currency: 'KESX' })), /three-letter/);
+});
+
+test('assessment case links risks to known evidence and keeps AI observations reviewable', () => {
+  const result = createAssessmentCase({
+    caseId: 'CASE-TEST-001', clientReference: 'SYNTHETIC-CLIENT-01',
+    assessmentDate: '2026-12-29', reportingCurrency: 'KES',
+    financialRecords: [record()],
+    riskRegister: [{
+      id: 'R-01', category: 'liquidity', description: 'Receivable concentration',
+      evidenceRecordIds: ['fin-001'], origin: 'ai_generated_observation'
+    }],
+    covenants: [{ id: 'C-01', category: 'reporting', rationale: 'Maintain timely reporting', measurement: 'Monthly management accounts' }],
+    preDrawdownConditions: [{ id: 'P-01', description: 'Verify buyer contract', requiredEvidence: 'Executed buyer contract' }],
+    createdBy: 'synthetic-test', createdAt: '2026-12-29T12:00:00Z'
+  });
+  assert.equal(result.riskRegister[0].humanReviewStatus, 'not_reviewed');
+  assert.equal(result.covenantRegister[0].approvalStatus, 'proposed_not_approved');
+  assert.equal(result.preDrawdownConditions[0].status, 'unverified');
+  assert.equal(result.audit.productionUseCleared, false);
+});
+
+test('assessment case rejects references to unknown evidence', () => {
+  assert.throws(() => createAssessmentCase({
+    caseId: 'CASE-TEST-002', clientReference: 'SYNTHETIC-CLIENT-02',
+    assessmentDate: '2026-12-29', reportingCurrency: 'KES',
+    financialRecords: [record()],
+    riskRegister: [{ id: 'R-02', category: 'credit', description: 'Unsupported risk', evidenceRecordIds: ['missing-id'] }],
+    createdBy: 'synthetic-test', createdAt: '2026-12-29T12:00:00Z'
+  }), /unknown financial record/);
+});
