@@ -180,3 +180,17 @@ The following templates are intentionally blank. Populate with synthetic records
 ## 8. Exclusions and approval gates
 
 No risk appetite, residual-risk tolerance, lending threshold, covenant threshold, automatic default rule, waiver decision, pre-drawdown satisfaction, automated escalation threshold, pass/fail decision or autonomous credit decision is created by this document or module. No database, storage, upload, OCR/AI or production configuration is changed. All operational use requires separate Credit & Risk validation and applicable lender/Founder approvals.
+
+## 9. Cross-register and audit integrity update — 29 December 2026
+
+The assessment constructor now requires identifiers to be unique across financial records, risk records, covenants and pre-drawdown conditions, not merely within each individual register. The integrated synthetic report validator also requires its case-level and report-level risk, covenant and pre-drawdown registers to agree. Mitigation actions must link to a risk in the same assessment case; monitoring events must identify that case and may link only to risks recorded in it. Required register arrays and fixture completeness are checked explicitly.
+
+Control-state transitions have additional audit requirements:
+
+- A pre-drawdown condition marked `verified` requires an evidence reference, reviewer and timestamp.
+- A condition marked `waived_by_authorised_lender` requires the lender authority reference, authorised reviewer, timestamp and audit note.
+- A mitigation marked `verified_closed` requires completion evidence, reviewer and timestamp.
+- A monitoring event marked `resolved` or `closed_no_action` requires reviewer, timestamp and resolution note.
+- Monitoring risk links must be unique; review timestamps require reviewer identity.
+
+Regression tests cover cross-register identifier collisions, orphaned mitigations, cross-case monitoring, mismatched covenant/condition registers, missing register arrays, unaudited waivers and alert closure. These controls validate synthetic record integrity only; they do not establish the truth of source evidence, the independence of a reviewer, lender authority, operational effectiveness or production readiness.
