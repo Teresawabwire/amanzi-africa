@@ -6,6 +6,8 @@ test('integrates financial computation, working capital, facility, risk and cont
  const report=createSyntheticAssessment();
  assert.equal(report.case.status,'development_test_record');
  assert.equal(report.financialAnalysis.incomeStatement.revenue,12000000);
+ assert.equal(report.cfadsReconciliation.cashAvailableForDebtService,700000);
+ assert.equal(report.financialAnalysis.debtService.cashAvailableForDebtService,report.cfadsReconciliation.cashAvailableForDebtService);
  assert.ok(report.workingCapital.cashConversionCycle>0);
  assert.ok(report.facilityScenarios.stressScenarios.length===2);
  assert.equal(report.riskRegister[0].ratingCalibrationStatus,'not_calibrated_no_automatic_rating');
