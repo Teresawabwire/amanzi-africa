@@ -197,14 +197,20 @@
     if (!Array.isArray(report.covenantRegister) || report.covenantRegister.some(x => !x || x.status !== 'proposed_not_approved')) {
       throw new Error('Synthetic covenants must remain proposed.');
     }
-    const caseRisks = Array.isArray(report.case.riskRegister) ? report.case.riskRegister : [];
-    const caseCovenants = Array.isArray(report.case.covenantRegister) ? report.case.covenantRegister : [];
-    const caseConditions = Array.isArray(report.case.preDrawdownConditions) ? report.case.preDrawdownConditions : [];
-    const risks = Array.isArray(report.riskRegister) ? report.riskRegister : [];
-    const mitigations = Array.isArray(report.mitigationRegister) ? report.mitigationRegister : [];
-    const monitoring = Array.isArray(report.monitoringRegister) ? report.monitoringRegister : [];
-    const covenants = Array.isArray(report.covenantRegister) ? report.covenantRegister : [];
-    const conditions = Array.isArray(report.preDrawdownRegister) ? report.preDrawdownRegister : [];
+    const registerArrays = [report.case.financialRecords,report.case.riskRegister,report.case.covenantRegister,report.case.preDrawdownConditions,report.riskRegister,report.mitigationRegister,report.monitoringRegister,report.covenantRegister,report.preDrawdownRegister];
+    if (registerArrays.some(x => !Array.isArray(x))) throw new Error('All assessment and report registers must be arrays.');
+    const caseRisks = report.case.riskRegister;
+    const caseCovenants = report.case.covenantRegister;
+    const caseConditions = report.case.preDrawdownConditions;
+    const risks = report.riskRegister;
+    const mitigations = report.mitigationRegister;
+    const monitoring = report.monitoringRegister;
+    const covenants = report.covenantRegister;
+    const conditions = report.preDrawdownRegister;
+    if (report.case.financialRecords.length !== 3 || caseRisks.length !== 1 || caseCovenants.length !== 1 || caseConditions.length !== 1 ||
+        risks.length !== 1 || mitigations.length !== 1 || monitoring.length !== 1 || covenants.length !== 1 || conditions.length !== 1) {
+      throw new Error('Synthetic assessment register completeness has been altered.');
+    }
     const ids = [...(report.case.financialRecords || []).map(x => x.id), ...caseRisks.map(x => x.id), ...caseCovenants.map(x => x.id), ...caseConditions.map(x => x.id), ...mitigations.map(x => x && x.id), ...monitoring.map(x => x && x.id)];
     if (ids.some(x => typeof x !== 'string' || !x.trim()) || new Set(ids).size !== ids.length) throw new Error('Assessment identifiers must be present and unique across registers.');
     const riskIds = new Set(caseRisks.map(x => x.id));
