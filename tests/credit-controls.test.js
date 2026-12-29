@@ -76,3 +76,19 @@ test('monitoring risk links are unique and reviewer timestamps require reviewer 
  assert.throws(()=>createMonitoringEvent({...base,linkedRiskIds:['R-1','R-1']}),/must be unique/);
  assert.throws(()=>createMonitoringEvent({...base,reviewedAt:'2026-12-29T10:00:00Z'}),/requires a reviewer identifier/);
 });
+
+
+test('lender waiver of a pre-drawdown condition requires a complete audit trail',()=>{
+ const base={id:'P-WAIVE',facilityReference:'F',description:'Verify contract',rationale:'Repayment evidence',evidenceRequired:'Executed contract',verificationProcedure:'Confirm with counterparty',verificationOwner:'Credit reviewer',status:'waived_by_authorised_lender'};
+ assert.throws(()=>createPreDrawdownCondition(base),/requires authority evidence, authorised reviewer, timestamp and audit note/);
+ const waived=createPreDrawdownCondition({...base,evidenceReference:'LENDER-WAIVER-01',verifiedBy:'authorised-lender-reviewer',verifiedAt:'2026-12-29T12:00:00Z',auditNote:'Waiver recorded under lender authority.'});
+ assert.equal(waived.status,'waived_by_authorised_lender');
+});
+
+test('resolved and closed monitoring alerts require reviewer, timestamp and resolution note',()=>{
+ const base={id:'M-CLOSE',caseReference:'CASE',indicator:'Receivables ageing',observedValue:30,observationDate:'2026-12-29',sourceReference:'SRC',verificationStatus:'management_declared',escalationOwner:'Owner',actionRequired:'Review',alertState:'resolved'};
+ assert.throws(()=>createMonitoringEvent(base),/requires reviewer, timestamp and resolution note/);
+ assert.throws(()=>createMonitoringEvent({...base,reviewedBy:'reviewer',reviewedAt:'2026-12-29T12:00:00Z'}),/requires reviewer, timestamp and resolution note/);
+ const resolved=createMonitoringEvent({...base,reviewedBy:'reviewer',reviewedAt:'2026-12-29T12:00:00Z',resolutionNote:'Evidence reviewed; variance resolved.'});
+ assert.equal(resolved.alertState,'resolved');
+});
