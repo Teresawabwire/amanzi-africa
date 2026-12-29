@@ -1,0 +1,32 @@
+# Deployment response register — AA-CR-MC-001 v1.0
+
+**Related validation request:** [Issue #32](https://github.com/Teresawabwire/amanzi-africa/issues/32)  
+**Implementation PR:** [PR #31](https://github.com/Teresawabwire/amanzi-africa/pull/31)  
+**Status:** Initial response register; Deployment lead acknowledgement, named owners and target dates are pending.
+
+## Instructions
+
+Deployment must replace role placeholders with the accepting person's name/role and propose realistic target dates. Do not backdate or infer completion. Every closure requires commit SHA, reproducible test result, supporting evidence and any residual limitation. Credit & Risk findings require independent reviewer disposition.
+
+| Finding | Requirement / gap | Initial disposition | Corrective action / evidence | Owner | Target date | Acceptance / remaining dependency |
+|---|---|---|---|---|---|---|
+| CR-001 | Hasibu Lite used fixed DSO/DIO cut-offs to select facility pathways and working-capital actions; CCC diagnostic used a fixed 90-day interpretation band. These thresholds were not approved by AA-CR-MC-001. | **Implemented — validation pending** | Added purpose-led guidance helper `hasibu-guidance.js`; facility pathway now follows the user's stated purpose, not DSO/DIO cut-offs; no fixed tenor is prescribed. Removed fixed CCC/DSO/DIO action bands from `ccc-diagnostic.js`. Added `tests/hasibu-guidance.test.js`. Commits: `4a59b77347826675a887f09cef4e05150079d990`, `17da333b607efee747a4db0ea4989c2fdf6c04cc`, `42d75adaeb29873e6af37e29b74f053f39263a05`, `67e862eec988b006bb5942a6e39819feb0dade42`, `a355a26cf8f86269901918d1dbc64e40d9bb4266`. | Deployment Lead (name pending) | TBD by Deployment | CI for latest head; preview QA; synthetic tests; Credit & Risk review of revised wording. |
+| CR-002 | Risk mitigation, covenant, pre-drawdown and monitoring documentation required fuller operational field definitions and lifecycle controls. | **Implemented — validation pending** | Expanded `docs/credit-controls-registers.md` to v1.1.0 with fields, lifecycle, synthetic templates, owner/evidence/verification requirements and explicit exclusions. Commit: `71548a2df7dd5f52ba4fee84936de6505a919457`. | Deployment Lead (name pending) | TBD by Deployment | Review document against `credit-controls.js` and tests; Credit & Risk acceptance. |
+| CR-003 | Independent calculation verification remains outstanding for all material formulas. | **Open — independent review required** | Existing 16 synthetic cases V01–V16 and test register are available. Credit & Risk must independently recalculate each material formula and record workpapers, variances, reviewer and date. | Credit & Risk Reviewer | TBD by reviewer | Signed formula-by-formula workpapers and defect disposition. |
+| CR-004 | Latest calculation changes and new guidance tests need CI evidence on the current head. | **Open — execution evidence pending** | Existing successful run 52517164673 tested commit `6e029127ebd0ab8fad6a707df8d8a6b34005ec08`; subsequent commits changed documentation and guidance code. A fresh successful run on the latest code head is required. | Deployment / CI owner | TBD by Deployment | Node test workflow SUCCESS on the exact current code commit; link run and logs. |
+| CR-005 | Rendered desktop/mobile and interactive browser QA remain distinct from deployment READY status. | **Open** | Test CCC form validation, calculation, result rendering, reset, Hasibu report generation, pop-up behaviour, PDF/print layout, navigation and mobile layout using synthetic values only. Record browser/device, steps, expected/actual results, screenshots and defects. | Deployment QA owner | TBD by Deployment | Signed QA checklist; no live client data or real payment. |
+| CR-006 | Integrated synthetic Credit Assessment report requires output-level QA and traceability review. | **Open** | Verify all 16 sections, labels, assumptions, source lineage, calculations, risk/covenant/condition statuses, limitations and non-client-use watermark/label. | Deployment QA owner | TBD by Deployment | Synthetic fixture output and expected/actual checklist; Credit & Risk reviewer sign-off. |
+| CR-007 | Risk matrix calibration, appetite, thresholds, concentration limits, residual-risk tolerances and delegated authority are not approved. | **Open — policy dependency** | Keep descriptive scales only. No numeric risk score, default threshold, universal DSCR/leverage/liquidity limit or automated pass/fail. Escalate reserved policy matters to Founder and Credit & Risk. | Credit & Risk; Founder for reserved policy decisions | TBD by authorised decision-maker | Separate written policy approvals and controlled versioned change. |
+| CR-008 | Real client document ingestion, OCR/AI, live assessments and production lending recommendations are outside the current clearance. | **Excluded — no implementation authorised** | Keep uploads/processing disabled for assessment, synthetic-only testing, and no live client financial records in code, logs, fixtures or screenshots. | Deployment + Credit & Risk | Not applicable until separate approval | Separate governance approvals and Founder release required before any future work. |
+| CR-009 | Review pack metadata must match the current PR head, test run and preview deployment. | **Open — documentation update required** | Refresh review pack after all changes and record exact head SHA, CI run, deployment ID/URL and whether browser QA was actually completed. | Deployment documentation owner | TBD by Deployment | Evidence references verified against GitHub and Vercel. |
+
+## Evidence rules
+
+- A Vercel deployment state of READY proves build/deployment readiness only; it does not prove interactive QA.
+- A passing automated test run proves only the assertions executed on that commit.
+- A completed code change is not independently validated until Credit & Risk has reviewed its evidence and recorded a disposition.
+- A preview is non-production; do not merge or promote it.
+
+## Release restriction
+
+**NOT APPROVED FOR PRODUCTION USE.** No live client assessments, client financial document ingestion, OCR/AI processing, autonomous credit decisions, production lending recommendations, covenant approvals or pre-drawdown acceptance. No production merge/deployment or production configuration changes. Separate written Credit & Risk production-use clearance and separate Founder release approval remain mandatory.
