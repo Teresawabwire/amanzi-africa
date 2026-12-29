@@ -8,6 +8,13 @@
   const SOURCE_TYPES = Object.freeze(['audited_financial_statements','management_accounts','bank_verified_transaction','client_declared','analyst_adjustment','analyst_estimate','forecast_or_projection','extracted_unverified','ai_generated_observation','other']);
   const VERIFICATION = Object.freeze(['unverified','management_declared','analyst_estimated','independently_verified']);
   const REVIEW_STATES = Object.freeze(['not_reviewed','reviewed','queried','accepted','rejected']);
+  function recordObject(value, field, optional = false) {
+    if (optional && (value === undefined || value === null)) return {};
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+      throw new TypeError(field + ' must be an object.');
+    }
+    return value;
+  }
   function requiredText(value, field) {
     if (typeof value !== 'string' || !value.trim()) throw new TypeError(field + ' is required.');
     return value.trim();
@@ -77,15 +84,15 @@
     return ids;
   }
   function createFinancialInputRecord(input) {
-    if (!input || typeof input !== 'object') throw new TypeError('Financial input record is required.');
+    recordObject(input, 'Financial input record');
     const periodStart = date(input.periodStart, 'Period start');
     const periodEnd = date(input.periodEnd, 'Period end');
     if (periodEnd < periodStart) throw new RangeError('Period end cannot precede period start.');
     const sourceType = oneOf(input.sourceType, SOURCE_TYPES, 'Source type');
     const verificationStatus = oneOf(input.verificationStatus, VERIFICATION, 'Verification status');
-    const reviewStatus = oneOf(input.reviewStatus || 'not_reviewed', REVIEW_STATES, 'Review status');
-    const source = input.source || {};
-    const reviewer = input.reviewer || {};
+    const reviewStatus = oneOf(input.reviewStatus === undefined ? 'not_reviewed' : input.reviewStatus, REVIEW_STATES, 'Review status');
+    const source = recordObject(input.source, 'Source metadata', true);
+    const reviewer = recordObject(input.reviewer, 'Reviewer metadata', true);
     let sourcePage = null;
     if (source.page !== undefined && source.page !== null) {
       if (typeof source.page !== 'number' && typeof source.page !== 'string') {
