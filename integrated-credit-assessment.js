@@ -237,6 +237,10 @@
     if (conditions.length !== caseConditions.length || conditions.some(x => !x || !caseConditions.some(y => y.id === x.id))) throw new Error('Pre-drawdown records must match the assessment case condition register.');
     if (mitigations.some(x => !x || !riskIds.has(x.linkedRiskId))) throw new Error('Every mitigation must reference a risk in this assessment case.');
     if (monitoring.some(x => !x || x.caseReference !== report.case.caseId || x.linkedRiskIds.some(id => !riskIds.has(id)))) throw new Error('Monitoring events must reference this assessment case and its known risks.');
+    if (!report.calculationTraceability || report.calculationTraceability.blockingIssueCount !== 0 ||
+        !['linked_pending_independent_verification','traceable_subject_to_human_review'].includes(report.calculationTraceability.status)) {
+      throw new Error('Synthetic report source traceability is incomplete or conflicted.');
+    }
     if (!Array.isArray(report.sections) || report.sections.length !== 16 ||
         report.sections.some((section, index) => !section || section.number !== index + 1) ||
         report.sections[15].status !== 'required_before_operational_use') {
