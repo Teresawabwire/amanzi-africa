@@ -88,3 +88,11 @@ The `calculateFacilityScenarios` function is an illustrative equal-monthly-amort
 - Each stress case applies a user-supplied CFADS reduction percentage and annual interest-rate increase in percentage points.
 
 No stress assumptions are silently applied. A scenario must be explicitly supplied. This model excludes fees, insurance premiums, taxes, balloon payments, grace periods and irregular repayment dates. Existing debt service is held constant under stress. CFADS and debt service must use the same monthly period. Lender-specific repayment conventions must be checked before use. No DSCR threshold or pass/fail decision is embedded.
+
+## Source metadata and review provenance hardening — 29 December 2026
+
+The financial interpretation module now rejects Boolean, array and object values where a numeric observation is expected; it accepts only finite numeric primitives or numeric text, while genuinely missing values remain unavailable. Optional source/reviewer metadata must be text and is no longer coerced from arbitrary values. Supplied falsey review states are rejected instead of silently defaulting. Any observation marked reviewed, accepted, queried or rejected requires both reviewer identity and an ISO 8601 timestamp with an explicit timezone. The timestamp validator checks calendar date, clock time, fractional-second precision and timezone bounds.
+
+The CFADS reconciliation module now rejects array-shaped top-level or adjustment records, rejects array/object amount coercion, and defaults verification status only when the field is omitted. A supplied falsey or unsupported status is rejected. Every adjustment continues to require its own identifier, rationale, source reference and verification status.
+
+Regression tests cover malformed values, falsey review/verification states, invalid review timestamps, and valid timestamped reviews. These controls improve input provenance and audit integrity; they do not prove that a cited source exists, that source data is authentic, or that an analyst's interpretation is correct.
