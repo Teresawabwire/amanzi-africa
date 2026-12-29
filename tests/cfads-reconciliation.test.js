@@ -29,3 +29,12 @@ test('rejects invalid period and currency',()=>{
  assert.throws(()=>createCfadsReconciliation({...base,periodStart:'2026-07-01'}),/ordered reporting period/);
  assert.throws(()=>createCfadsReconciliation({...base,currency:'KESX'}),/three-letter/);
 });
+
+test('rejects impossible calendar dates and non-ISO date formats',()=>{
+ assert.throws(()=>createCfadsReconciliation({...base,periodStart:'2025-02-30'}),/valid calendar date/);
+ assert.throws(()=>createCfadsReconciliation({...base,periodEnd:'30/06/2026'}),/valid ISO date/);
+});
+test('rejects unsupported verification states and missing adjustment amounts',()=>{
+ assert.throws(()=>createCfadsReconciliation({...base,adjustments:[{...base.adjustments[0],verificationStatus:'approved_by_ai'}]}),/unsupported verification status/);
+ assert.throws(()=>createCfadsReconciliation({...base,adjustments:[{...base.adjustments[0],amount:null}]}),/required/);
+});
