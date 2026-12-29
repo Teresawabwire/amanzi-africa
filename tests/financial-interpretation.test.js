@@ -63,7 +63,7 @@ test('independent verification requires a source reference', () => {
 test('review states other than not reviewed require a reviewer identifier', () => {
   assert.throws(() => interpretFinancialObservation({
     ...base, reviewStatus: 'accepted'
-  }), /reviewer identifier is required/);
+  }), /requires reviewer identifier and timestamp/);
   const reviewed = interpretFinancialObservation({
     ...base, reviewStatus: 'reviewed', reviewerId: 'CR-REVIEWER-01', reviewedAt: '2026-12-29T12:00:00Z'
   });
