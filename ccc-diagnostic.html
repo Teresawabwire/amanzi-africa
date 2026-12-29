@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Calculate your Cash Conversion Cycle and estimate where working capital is tied up across inventory, customer receivables and supplier credit.">
+  <title>Cash Conversion Cycle Diagnostic | Amanzi Africa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="index.html"><img src="assets/amanzi-africa-logo.webp" alt="Amanzi Africa"></a>
+  <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+  <nav class="navigation" aria-label="Main navigation">
+    <a href="index.html#businesses">For businesses</a><a href="index.html#financing-challenge">The financing challenge</a><a href="index.html#approach">Our approach</a><a href="index.html#capital-partners">Capital partners</a><a href="index.html#insights">Insights</a><a class="nav-login" href="client-login.html">Client login</a><a class="nav-cta" href="apply.html">Start Here</a>
+  </nav>
+</header>
+<main class="ccc-page">
+  <section class="ccc-hero">
+    <div class="section-kicker">AMANZI BUSINESS DIAGNOSTIC</div>
+    <h1>How long is your cash tied up in the business?</h1>
+    <p>Use your recent annual figures and average balances to calculate your Cash Conversion Cycle (CCC). The result estimates how much operating capital may be tied up in stock, customer payments and supplier credit.</p>
+    <div class="ccc-hero-note"><strong>What you will get</strong><span>Your CCC in days · Estimated working-capital tied up · A breakdown of the main pressure points.</span></div>
+  </section>
+  <section class="ccc-calculator" aria-labelledby="ccc-input-title">
+    <div class="ccc-input-panel">
+      <div class="ccc-panel-heading"><span>01 / YOUR BUSINESS FIGURES</span><h2 id="ccc-input-title">Enter your operating information</h2><p>Use average balances and annual totals for the same 12-month period. Enter figures in KES, excluding VAT where possible.</p></div>
+      <form id="ccc-form" novalidate><div class="hasibu-profile"><label>Business name (optional)<input name="businessName" type="text" maxlength="90" placeholder="Your business name"></label><label>Business activity<select name="businessType"><option>Agribusiness / farming</option><option>Aggregation / trading</option><option>Agro-processing / manufacturing</option><option>Wholesale / distribution</option><option>Other SME activity</option></select></label><label>Primary financing purpose<select name="fundingPurpose"><option>Stock and inventory</option><option>Supplier payments / procurement</option><option>Order or contract fulfilment</option><option>Receivables / invoice bridging</option><option>Seasonal production</option><option>Equipment / machinery</option></select></label></div>
+        <div class="ccc-entry-progress" aria-live="polite"><div class="ccc-entry-progress-top"><strong id="ccc-entry-status">Your figures are ready when you are</strong><span id="ccc-entry-count">0 of 6 entered</span></div><div class="ccc-entry-track"><i id="ccc-entry-bar"></i></div></div><div class="ccc-field-grid">
+          <label>Annual cost of sales (KES)<input name="cogs" type="number" min="0" step="0.01" required placeholder="e.g. 24,000,000"><small>Direct costs of goods sold or services delivered.</small></label>
+          <label>Annual credit sales (KES)<input name="sales" type="number" min="0" step="0.01" required placeholder="e.g. 36,000,000"><small>Sales made on credit, not cash sales.</small></label>
+          <label>Annual credit purchases (KES)<input name="purchases" type="number" min="0" step="0.01" required placeholder="e.g. 20,000,000"><small>Purchases made on supplier credit.</small></label>
+          <label>Average inventory (KES)<input name="inventory" type="number" min="0" step="0.01" required placeholder="e.g. 3,500,000"><small>Average stock and work-in-progress during the period.</small></label>
+          <label>Average trade receivables (KES)<input name="receivables" type="number" min="0" step="0.01" required placeholder="e.g. 4,000,000"><small>Average unpaid customer invoices.</small></label>
+          <label>Average trade payables (KES)<input name="payables" type="number" min="0" step="0.01" required placeholder="e.g. 2,000,000"><small>Average unpaid supplier invoices.</small></label>
+        </div>
+        <div class="ccc-form-actions"><button class="button button-gold ccc-calculate" id="ccc-calculate" type="submit">CALCULATE MY CCC <span aria-hidden="true">→</span></button><button class="ccc-reset" type="reset">Clear figures</button></div>
+        <p class="ccc-privacy">This calculator runs in your browser. The figures you enter are not submitted to Amanzi or saved by this tool. Do not enter confidential client, employee or account-identifying information.</p>
+        <p class="ccc-error" id="ccc-error" role="alert" hidden>Please enter valid figures greater than or equal to zero. Annual cost of sales, credit sales and credit purchases must be greater than zero to calculate the cycle.</p>
+      </form>
+    </div>
+    <aside class="ccc-results" id="ccc-results" aria-live="polite">
+      <section class="financial-upload-card" aria-labelledby="financial-upload-title">
+        <div class="financial-upload-heading"><span>DOCUMENT-ASSISTED DIAGNOSTIC</span><span class="financial-upload-status">IN PREPARATION</span></div>
+        <h2 id="financial-upload-title">Prefer to use your accounts?</h2>
+        <p>We are preparing a secure way to use audited or management accounts to help populate your business figures, with your review before anything is used in a diagnostic.</p>
+        <label class="financial-upload-dropzone" for="financial-accounts-pdf">
+          <span class="financial-upload-icon" aria-hidden="true">PDF</span>
+          <strong>PDF accounts upload is not yet available</strong>
+          <span>Audited accounts · Management accounts</span>
+          <input id="financial-accounts-pdf" type="file" accept="application/pdf,.pdf" disabled aria-describedby="financial-upload-note">
+        </label>
+        <p class="financial-upload-note" id="financial-upload-note">Client uploads remain disabled while secure storage, access controls and processing approvals are completed. Please continue with manual entry. Do not email or upload confidential financial documents through this preview.</p>
+      </section>
+      <div class="ccc-result-top"><span>02 / YOUR DIAGNOSTIC</span><span class="ccc-result-status">AWAITING FIGURES</span></div>
+      <div class="ccc-empty-state"><div class="ccc-empty-symbol" aria-hidden="true">AA</div><h2>Your Cash Conversion Cycle report</h2><p>As you enter your figures, we will prepare a clear picture of how long cash is tied up and where working capital is concentrated.</p></div>
+      <div class="ccc-result-content" hidden>
+        <div class="ccc-report-heading"><span>YOUR CASH CONVERSION CYCLE</span><div class="ccc-big-number"><strong id="ccc-days">—</strong><span>days<br>cash conversion cycle</span></div><p id="ccc-cycle-verdict">Your operating cycle report</p></div>
+        <p class="ccc-formula">Inventory days + Receivable days − Payable days</p>
+        <div class="ccc-days-grid">
+          <div><span>INVENTORY DAYS</span><strong id="dio">—</strong></div>
+          <div><span>RECEIVABLE DAYS</span><strong id="dso">—</strong></div>
+          <div><span>PAYABLE DAYS</span><strong id="dpo">—</strong></div>
+        </div>
+        <div class="ccc-funding-estimate"><span>ESTIMATED NET OPERATING WORKING CAPITAL</span><strong id="ccc-net">—</strong><small>Average inventory + average receivables − average payables</small></div>
+        <h3>Where operating cash is tied up</h3>
+        <div class="ccc-breakdown">
+          <div><span>Inventory &amp; work in progress</span><strong id="ccc-inventory">—</strong><i><b id="bar-inventory"></b></i></div>
+          <div><span>Unpaid customer invoices</span><strong id="ccc-receivables">—</strong><i><b id="bar-receivables"></b></i></div>
+          <div><span>Supplier credit available</span><strong id="ccc-payables">—</strong><i><b id="bar-payables"></b></i></div>
+        </div>
+        <div class="ccc-insight"><span>WHAT YOUR RESULT MEANS</span><p id="ccc-insight-text"></p></div><div class="ccc-actions-insight"><span>WAYS TO RELEASE CASH FROM THE CYCLE</span><ul id="ccc-actions-list"></ul></div><div class="ccc-funding-read"><span>INDICATIVE WORKING CAPITAL TIED UP</span><strong id="ccc-funding-read">—</strong><small>This is net operating working capital from the figures supplied, before considering available cash, existing facilities, seasonal peaks or other funding sources. It is not automatically the amount you need to borrow.</small></div>
+        <section class="hasibu-offer" id="hasibu-offer"><div class="hasibu-offer-top"><span>AMANZI BUSINESS INTELLIGENCE</span><strong>HASIBU LITE</strong></div><h3>Turn your CCC result into a practical business action plan.</h3><p>A downloadable report with cash-release priorities, an indicative facility and tenor pathway, risk covenants and trade-based collateral options beyond land and title.</p><ul><li>Business practices to improve cash conversion</li><li>Facility structure and tenor to discuss with a financier</li><li>Suggested covenants to protect cash flow and reduce risk</li><li>Trade-based collateral and risk-mitigation options</li></ul><div class="hasibu-price"><strong>KES 1,000</strong><span>One-time report fee</span></div><button type="button" class="button button-gold hasibu-download" id="hasibu-download">DOWNLOAD HASIBU LITE REPORT →</button><p class="hasibu-test-note">TEST MODE: no payment is collected. This preview lets Amanzi test the report before live payment integration.</p></section><a class="button button-gold ccc-next" id="ccc-next" href="apply.html?service=Amanzi%20Working%20Capital%20Solutions">START A CONVERSATION WITH AMANZI <span aria-hidden="true">→</span></a>
+        <p class="ccc-disclaimer">This is an indicative management diagnostic, not an audit, valuation, credit score or financing decision. Results depend on the accuracy and consistency of the figures supplied. Seasonality, VAT, cash sales, stock write-offs, bad debts and non-trade balances may affect interpretation. Amanzi will validate the underlying information before making any financing recommendation.</p>
+      </div>
+    </aside>
+  </section>
+  <section class="ccc-explainer"><div><span class="section-kicker">UNDERSTANDING YOUR RESULT</span><h2>What the Cash Conversion Cycle tells you.</h2></div><div class="ccc-explainer-grid"><article><strong>Inventory days</strong><p>How long cash is held in stock or work-in-progress before it is sold or converted into output.</p></article><article><strong>Receivable days</strong><p>How long it takes, on average, for customers who buy on credit to pay.</p></article><article><strong>Payable days</strong><p>How long the business takes to pay suppliers. This is supplier credit that helps fund operations.</p></article></div></section>
+  <section class="ccc-close"><div><span class="section-kicker">FROM DIAGNOSTIC TO ACTION</span><h2>Know where the pressure sits. Then decide what to do about it.</h2><p>Amanzi can help review the operating cycle, test the cash requirement and identify which evidence and financing pathways may be relevant.</p></div><a class="button button-gold" href="apply.html">START A CONVERSATION WITH AMANZI <span aria-hidden="true">→</span></a></section>
+</main>
+<footer class="site-footer"><a href="index.html"><img src="assets/amanzi-africa-logo.webp" alt="Amanzi Africa"></a><p>SME Financing • Growth • Capital Advisory</p><span>Juhudi Leo, Imara Kesho</span><small>© <span id="year"></span> Amanzi Africa Agritech Limited. All rights reserved.</small><small><a href="privacy.html">Privacy Notice</a></small></footer>
+<script src="script.js"></script><script src="ccc-diagnostic.js"></script><script src="hasibu-lite.js"></script>
+</body></html>
