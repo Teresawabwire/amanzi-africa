@@ -497,3 +497,18 @@
 .hasibu-download{width:100%;justify-content:center;min-height:54px;cursor:pointer}
 .hasibu-test-note{font-size:9px!important;color:#80692f!important;border-top:1px solid #e0d4b2;padding-top:10px;margin-top:13px}
 @media(max-width:600px){.hasibu-profile{grid-template-columns:1fr}.hasibu-profile label:first-child{grid-column:auto}.site-header .brand-home-logo img{width:165px;height:62px}}
+
+
+/* Controlled PDF accounts upload preview — intentionally unavailable until security gates pass */
+.financial-upload-card{margin:0 0 25px;padding:22px 21px;background:#003820;color:#fff;border:1px solid #b8860b;border-radius:5px;box-shadow:0 12px 28px rgba(0,35,19,.12)}
+.financial-upload-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#d9c477;font-size:9px;font-weight:700;letter-spacing:1.25px}
+.financial-upload-status{padding:5px 8px;border:1px solid rgba(216,190,104,.55);border-radius:2px;white-space:nowrap}
+.financial-upload-card h2{margin:15px 0 8px;color:#fff;font:700 21px/1.35 var(--serif)}
+.financial-upload-card>p{margin:0;color:#dce8df;font-size:12px;line-height:1.7}
+.financial-upload-dropzone{display:flex;flex-direction:column;align-items:center;gap:7px;margin:17px 0 13px;padding:19px 12px;border:1px dashed rgba(225,205,145,.7);background:rgba(255,255,255,.055);text-align:center;cursor:not-allowed}
+.financial-upload-icon{display:grid;place-items:center;width:42px;height:42px;border:1px solid #b8860b;border-radius:50%;color:#e1c66f;font:700 12px var(--sans)}
+.financial-upload-dropzone strong{color:#fff;font-size:12px}
+.financial-upload-dropzone>span:last-of-type{color:#c5d7ca;font-size:10px}
+.financial-upload-dropzone input{width:1px;height:1px;position:absolute;opacity:0;pointer-events:none}
+.financial-upload-note{padding-top:12px;border-top:1px solid rgba(255,255,255,.17);font-size:10px!important;color:#d3e0d7!important}
+@media(max-width:600px){.financial-upload-card{padding:18px 16px}.financial-upload-heading{font-size:8px;letter-spacing:.8px}.financial-upload-card h2{font-size:19px}}
