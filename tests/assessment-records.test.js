@@ -186,3 +186,13 @@ test('rejects object and array coercion for financial values and source pages', 
   assert.throws(() => createFinancialInputRecord(record({ source: { page: ['3'] } })), /positive whole number/);
   assert.equal(createFinancialInputRecord(record({ source: { page: '3' } })).source.page, 3);
 });
+
+test('rejects arrays and malformed nested metadata objects', () => {
+  assert.throws(() => createFinancialInputRecord([]), /Financial input record must be an object/);
+  assert.throws(() => createAssessmentCase([]), /Assessment case must be an object/);
+  assert.throws(() => createFinancialInputRecord(record({ source: [] })), /Source metadata must be an object/);
+  assert.throws(() => createFinancialInputRecord(record({ source: 'bank statement' })), /Source metadata must be an object/);
+  assert.throws(() => createFinancialInputRecord(record({ reviewer: [] })), /Reviewer metadata must be an object/);
+  assert.throws(() => createFinancialInputRecord(record({ reviewStatus: false })), /Review status must be one of/);
+  assert.equal(createFinancialInputRecord(record({ source: { page: 2 } })).source.page, 2);
+});
