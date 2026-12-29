@@ -99,3 +99,14 @@ Assessment records now require explicit-timezone ISO 8601 timestamps for capture
 ## Assessment timestamp boundaries and scalar-input validation — 29 December 2026
 
 Additional synthetic regression tests cover timezone offset boundaries (including offsets beyond the supported ISO 8601 maximum and invalid offset minutes), review timestamp validation, and rejection of object/array coercion for financial values or source page references. Financial values now accept only numeric primitives or numeric text; source page references accept numeric primitives or digit-only text and must remain positive safe integers. The full `node --test tests/*.test.js` suite passed on code head `3492ae5d4492880d36780406eeb623dfe0c95b51`; GitHub Actions run `52569126188` completed SUCCESS. The timezone-boundary test commit `397d0094af7b085b0402b17e1eaa24121c3b4f6c` also passed full CI run `52569040170`. These are input-integrity safeguards in synthetic/non-production development only; independent Credit & Risk validation and production clearance remain outstanding.
+
+
+## Assessment record object-shape validation — 29 December 2026
+
+The assessment-record constructors now reject arrays and malformed top-level or nested metadata values where object records are required. Source and reviewer metadata must be objects; the assessment case and financial input record must also be objects. Invalid falsey review-status values are no longer silently replaced by the default `not_reviewed` state. Regression tests cover array-shaped case/financial records, array and scalar source/reviewer metadata, invalid Boolean review status, and a valid source-page control case.
+
+- Implementation and regression-test head: `7e2b3e49f3129e44d6ff57653a2ec4f6a7a1bf63`.
+- GitHub Actions run `52569657250` — SUCCESS; workflow `Financial engine tests` completed on the exact current PR head.
+- PR #31 remains open, draft and unmerged.
+
+This confirms automated synthetic regression tests only. It does not constitute independent formula verification, rendered report inspection, interactive browser QA, independent Credit & Risk validation or production clearance.
