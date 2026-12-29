@@ -19,16 +19,18 @@
   function createSyntheticAssessment() {
     const records = requireModule('assessment-records.js','AmanziAssessmentRecords','createAssessmentCase');
     const analysisModule = requireModule('financial-analysis.js','AmanziFinancialAnalysis','calculateFinancialAnalysis');
+    const cfadsModule = requireModule('cfads-reconciliation.js','AmanziCfadsReconciliation','createCfadsReconciliation');
     const facilityModule = requireModule('facility-scenarios.js','AmanziFacilityScenarios','calculateFacilityScenarios');
     const riskModule = requireModule('risk-taxonomy.js','AmanziRiskTaxonomy','createRiskRecord');
     const controls = requireModule('credit-controls.js','AmanziCreditControls','createCovenant');
     const engine = requireModule('financial-engine.js','AmanziFinancialEngine','calculateWorkingCapitalCycle');
 
+    const cfadsReconciliation = cfadsModule.createCfadsReconciliation({currency:'KES',periodStart:'2025-07-01',periodEnd:'2026-06-30',startingOperatingCashFlow:950000,adjustments:[{id:'SYN-CFADS-ADJ-01',category:'capital_expenditure',description:'Cash capital expenditure',amount:250000,direction:'subtract',rationale:'Deduct the supplied synthetic cash capital expenditure for this illustrative CFADS definition.',sourceReference:'SYN-CF-01',verificationStatus:'management_declared'}]});
     const analysis = analysisModule.calculateFinancialAnalysis({
       incomeStatement:{revenue:12000000,costOfSales:7800000,operatingExpenses:2600000,depreciationAmortisation:300000,interestExpense:240000,taxExpense:180000},
       balanceSheet:{cash:450000,tradeReceivables:1600000,inventory:2100000,otherCurrentAssets:250000,nonCurrentAssets:3400000,currentLiabilities:2300000,nonCurrentLiabilities:1700000,equity:4050000},
       cashFlow:{netCashFromOperatingActivities:950000,capitalExpenditure:250000,netCashFromInvestingActivities:-250000,netCashFromFinancingActivities:-300000,openingCash:500000,closingCash:900000},
-      debtService:{cashAvailableForDebtService:700000,scheduledPrincipal:250000,scheduledInterest:90000}
+      debtService:{cashAvailableForDebtService:cfadsReconciliation.cashAvailableForDebtService,scheduledPrincipal:250000,scheduledInterest:90000}
     });
     const workingCapital = engine.calculateWorkingCapitalCycle({cogs:7800000,sales:12000000,purchases:7200000,inventory:2100000,receivables:1600000,payables:1450000});
     const facility = facilityModule.calculateFacilityScenarios({
@@ -86,6 +88,7 @@
         humanReviewRequired:true
       },
       financialAnalysis:analysis,
+      cfadsReconciliation,
       workingCapital,
       facilityScenarios:facility,
       riskRegister:[risk],
@@ -120,7 +123,7 @@
       {number:3,title:'Financial computations and explanations',status:'calculated_with_limitations',content:{ratios:analysis.ratios,explanations:analysis.explanations,availability:analysis.availability}},
       {number:4,title:'Trends and reconciliations',status:'requires_period_comparatives_and_review',content:{balanceSheetReconciliationDifference:analysis.balanceSheet.balanceSheetReconciliationDifference,cashReconciliationDifference:analysis.cashFlow.cashReconciliationDifference,workingCapital}},
       {number:5,title:'Short- and long-term credit analysis',status:'not_concluded',content:{note:'Requires verified maturity profile, debt schedule, asset quality, operating cycle and repayment source evidence.'}},
-      {number:6,title:'Cash flow and repayment analysis',status:'illustrative_inputs_only',content:{cashFlow:analysis.cashFlow,debtService:analysis.debtService,dscr:analysis.ratios.debtServiceCoverage}},
+      {number:6,title:'Cash flow and repayment analysis',status:'illustrative_inputs_only',content:{cashFlow:analysis.cashFlow,cfadsReconciliation,debtService:analysis.debtService,dscr:analysis.ratios.debtServiceCoverage}},
       {number:7,title:'Facility sizing and repayment scenarios',status:'illustrative_not_recommended',content:facility},
       {number:8,title:'Risk register and classification',status:'human_review_pending',content:[risk]},
       {number:9,title:'Mitigation and residual exposure',status:'proposed_not_verified',content:risk.proposedMitigations},
