@@ -66,3 +66,12 @@ test('assessment case rejects references to unknown evidence', () => {
     createdBy: 'synthetic-test', createdAt: '2026-12-29T12:00:00Z'
   }), /unknown financial record/);
 });
+
+test('rejects impossible calendar dates instead of normalising them', () => {
+  assert.throws(() => createFinancialInputRecord(record({ periodStart: '2026-02-31' })), /valid calendar date/);
+  assert.throws(() => createAssessmentCase({
+    caseId: 'CASE-INVALID-DATE', clientReference: 'SYNTHETIC-CLIENT-03',
+    assessmentDate: '2026-02-31', reportingCurrency: 'KES',
+    financialRecords: [], createdBy: 'synthetic-test', createdAt: '2026-12-29T12:00:00Z'
+  }), /valid calendar date/);
+});
