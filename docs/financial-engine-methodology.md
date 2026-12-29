@@ -96,3 +96,15 @@ The financial interpretation module now rejects Boolean, array and object values
 The CFADS reconciliation module now rejects array-shaped top-level or adjustment records, rejects array/object amount coercion, and defaults verification status only when the field is omitted. A supplied falsey or unsupported status is rejected. Every adjustment continues to require its own identifier, rationale, source reference and verification status.
 
 Regression tests cover malformed values, falsey review/verification states, invalid review timestamps, and valid timestamped reviews. These controls improve input provenance and audit integrity; they do not prove that a cited source exists, that source data is authentic, or that an analyst's interpretation is correct.
+
+## Calculation-to-source traceability controls — 29 December 2026
+
+A dedicated calculation traceability validator has been added for controlled synthetic assessment records. It links material calculation fields to financial source-record identifiers and checks reporting currency, supplied calculation periods, source-reference presence, and verification status. Missing links and period/currency/reference/value conflicts are reported as blocking issues; records not independently verified are separately flagged for human review.
+
+CFADS traceability checks now cover the opening operating-cash-flow source and each adjustment source. The validator checks source-record existence, currency, period, source-reference consistency, amount consistency, and independent-verification status. The synthetic integrated assessment includes source links for revenue, closing inventory, CFADS, operating cash flow and capital expenditure.
+
+The validator explicitly does not authenticate documents, establish accounting-policy comparability, or replace independent reviewer workpapers. A traceable record can remain unverified. No credit decision or production-use clearance is generated.
+
+- Implementation: `calculation-traceability.js`.
+- Regression tests: `tests/calculation-traceability.test.js` and integrated assessment tests.
+- Full synthetic Node test suite: push run `52576213574` — SUCCESS; pull-request run `52576222578` — SUCCESS, on tested commit `7af4b18222dd2c86c66fd2ade4e002c07d4a3b5c`.
