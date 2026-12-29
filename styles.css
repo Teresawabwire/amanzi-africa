@@ -476,3 +476,24 @@
 .ccc-next{font-weight:800;letter-spacing:.06em;padding:18px 22px;justify-content:center;align-items:center}
 @media(max-width:900px){.capital-intro-grid{grid-template-columns:1fr;gap:28px}.intro-market-image img{height:250px}.capital-journey{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.intro-editorial-grid{grid-template-columns:1fr;gap:20px}.intro-market-image{grid-column:auto}.intro-market-image img{height:220px}.intro-market-image figcaption{left:10px;bottom:10px;font-size:12px}.capital-process{grid-template-columns:1fr 1fr;gap:8px}.capital-process>div{padding:14px 12px;min-height:145px}.result-photo-strip img{height:72px}.result-photo-strip figcaption{font-size:7px}.ccc-entry-progress-top{font-size:9px}.ccc-report-heading{padding:17px}.ccc-actions-insight{padding:15px}.capital-journey{grid-template-columns:1fr 1fr;gap:8px}}
+
+.site-header .brand-home-logo{display:flex;align-items:center;min-width:205px;min-height:76px}
+.site-header .brand-home-logo img{display:block;width:205px;height:76px;object-fit:contain;object-position:left center}
+.hasibu-profile{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 20px}
+.hasibu-profile label{display:flex;flex-direction:column;gap:7px;font-size:10px;font-weight:700;color:#365342}
+.hasibu-profile label:first-child{grid-column:1/-1}
+.hasibu-profile input,.hasibu-profile select{width:100%;min-height:44px;border:1px solid #d6e0d6;background:#fff;padding:10px;font:12px var(--sans);color:#20372a}
+.hasibu-offer{margin:25px 0 22px;padding:22px;background:#f5f3e9;border:1px solid #d8c58d;border-top:4px solid #b8860b;color:#1e3d2c}
+.hasibu-offer-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hasibu-offer-top span{font-size:8px;letter-spacing:.14em;color:#8a7137;font-weight:700}
+.hasibu-offer-top strong{font:700 18px var(--serif);letter-spacing:.12em;color:#003820}
+.hasibu-offer h3{font:400 23px/1.35 var(--serif);color:#003820;margin:16px 0 9px}
+.hasibu-offer p{font-size:11px;line-height:1.7;color:#536357}
+.hasibu-offer ul{padding-left:18px;margin:12px 0}
+.hasibu-offer li{font-size:10px;line-height:1.6;margin-bottom:6px;color:#344d3b}
+.hasibu-price{display:flex;align-items:baseline;gap:10px;margin:18px 0}
+.hasibu-price strong{font:700 28px var(--serif);color:#003820}
+.hasibu-price span{font-size:9px;color:#6e786f}
+.hasibu-download{width:100%;justify-content:center;min-height:54px;cursor:pointer}
+.hasibu-test-note{font-size:9px!important;color:#80692f!important;border-top:1px solid #e0d4b2;padding-top:10px;margin-top:13px}
+@media(max-width:600px){.hasibu-profile{grid-template-columns:1fr}.hasibu-profile label:first-child{grid-column:auto}.site-header .brand-home-logo img{width:165px;height:62px}}
