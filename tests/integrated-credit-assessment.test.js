@@ -62,3 +62,25 @@ test('validator requires all sixteen ordered report sections and controlled regi
  assert.throws(()=>validateReport({...report,preDrawdownRegister:[null]}),/pre-drawdown conditions must remain unverified/);
  assert.throws(()=>validateReport({...report,covenantRegister:[null]}),/covenants must remain proposed/);
 });
+
+
+test('integrated sample validates mitigation and monitoring links to its own case risks',()=>{
+ const report=createSyntheticAssessment();
+ assert.equal(report.mitigationRegister[0].linkedRiskId,report.riskRegister[0].id);
+ assert.equal(report.monitoringRegister[0].caseReference,report.case.caseId);
+ assert.deepEqual(report.monitoringRegister[0].linkedRiskIds,[report.riskRegister[0].id]);
+ assert.equal(validateReport(report).valid,true);
+});
+
+test('validator rejects orphaned mitigations, cross-case monitoring and register mismatches',()=>{
+ const report=createSyntheticAssessment();
+ assert.throws(()=>validateReport({...report,mitigationRegister:[{...report.mitigationRegister[0],linkedRiskId:'UNKNOWN-RISK'}]}),/Every mitigation must reference a risk/);
+ assert.throws(()=>validateReport({...report,monitoringRegister:[{...report.monitoringRegister[0],caseReference:'OTHER-CASE'}]}),/Monitoring events must reference this assessment case/);
+ assert.throws(()=>validateReport({...report,covenantRegister:[{...report.covenantRegister[0],id:'OTHER-COVENANT'}]}),/Covenant records must match/);
+ assert.throws(()=>validateReport({...report,preDrawdownRegister:[{...report.preDrawdownRegister[0],id:'OTHER-CONDITION'}]}),/Pre-drawdown records must match/);
+});
+
+test('validator rejects duplicate identifiers across separate synthetic registers',()=>{
+ const report=createSyntheticAssessment();
+ assert.throws(()=>validateReport({...report,mitigationRegister:[{...report.mitigationRegister[0],id:report.case.financialRecords[0].id}]}),/unique across registers/);
+});
