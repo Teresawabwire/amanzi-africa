@@ -42,3 +42,10 @@ test('returns transparent five-day cash-release estimates', () => {
   assert.equal(r.fiveDayReceivablesRelease, 36000000 / 365 * 5);
   assert.equal(r.fiveDayPayablesPreservation, 20000000 / 365 * 5);
 });
+
+test('rejects finite inputs whose derived metrics overflow the supported numeric range', () => {
+  assert.throws(
+    () => calculateWorkingCapitalCycle({ ...sample, cogs: 1e-308, inventory: 1e308 }),
+    /outside the supported numeric range/
+  );
+});
