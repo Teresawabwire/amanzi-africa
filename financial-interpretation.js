@@ -88,7 +88,7 @@
   }
   function validDate(value, field) {
     const v = requiredText(value, field);
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(v) || Number.isNaN(Date.parse(v + 'T00:00:00Z'))) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || Number.isNaN(Date.parse(v + 'T00:00:00Z'))) {
       throw new TypeError(field + ' must be an ISO date (YYYY-MM-DD).');
     }
     return v;
