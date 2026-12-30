@@ -190,3 +190,18 @@ The following remain open: exact artwork asset commit and page-aware renderer in
 The Supabase project inventory was checked read-only. The connected Amanzi client-portal project is `ycerajvpuvhesmoigmms` in `eu-central-1`; no development branches currently exist. No branch was created and no SQL, grant, Auth, Storage, schema or RLS change was made. Staging creation remains subject to the organisation's cost review and explicit approval.
 
 PR #31 remains draft, open and unmerged. Controlled development and synthetic QA only remain authorised. No production clearance is implied.
+
+
+## 12. Evidence refresh — zero-budget execution, 30 December 2026
+
+- Reviewed branch head: `ea0db21ff104a2ae52643bd796f447a62ef76fcc`.
+- PR #31 remains open, draft and unmerged.
+- GitHub Actions pull-request run `52788609824` completed SUCCESS on this exact head. The workflow executes the full `node --test tests/*.test.js` suite on Node.js 20. This is automated synthetic/source-level evidence only.
+- Vercel preview deployment `dpl_AkwfhjKQKPLfC7cLtH1iejCknpi1` is READY on this exact head. The preview is not interactive browser acceptance evidence.
+- The official source PDF and logo master were recovered and hash-verified. Fresh A4 first-page and continuation background derivatives were rendered and visually inspected locally; they are not yet committed to the repository or integrated into the renderer.
+- Current print-layout tests assert existing CSS safeguards, logo path/position and Garamond 12 pt. They do not yet assert page-aware first/continuation backgrounds, dynamic sequential numbering or application-generated PDF page counts.
+- The connected browser tool is read-only and direct preview retrieval is inaccessible in this session. Interactive desktop/mobile and print-dialog QA remain pending.
+- CR-012 is restricted to no-cost static review and synthetic/source-level preparation. No staging branch is created, no charges incurred and no live Supabase changes made. Staging permission tests S01–S10 remain not executed.
+- Independent Credit & Risk workpaper remains blank and unsigned. No independent validation is claimed.
+
+**Current reviewer disposition:** Automated CI PASS; preview READY; CR-010 integration and PDF acceptance PENDING; interactive desktop/mobile QA PENDING; independent calculation review PENDING; CR-012 staging execution NOT RUN; production-use clearance NOT GRANTED.
