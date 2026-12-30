@@ -48,7 +48,19 @@ All monetary values are KES. The input set and expected reference values are in 
 | V13 | Free cash flow | KES 800,000 | | | | |
 | V14 | Monthly amortising payment | KES 106,618.54641401 | | | | |
 | V15 | Total interest over tenor | KES 79,422.55696812 | | | | |
-| V16 | Combined downside DSCR | 1.1222821936x | | | | |\n| V17 | EBIT | KES 2,000,000 | | | | |\n| V18 | Profit before tax | KES 1,800,000 | | | | |\n| V19 | Quick assets | KES 2,000,000 | | | | |\n| V20 | Quick ratio | 1.1111111111x | | | | |\n| V21 | Total liabilities to equity | 1.1621621622x | | | | |\n| V22 | Total liabilities to assets | 53.75% | | | | |\n| V23 | Interest coverage | 10.0x | | | | |\n| V24 | Return on assets (closing assets) | 16.875% | | | | |\n| V25 | Return on equity (closing equity) | 36.4864864865% | | | | |\n| V26 | Five-day inventory release illustration | KES 328,767.12328767 | | | | |\n| V27 | Five-day receivables release illustration | KES 493,150.68493151 | | | | |\n| V28 | Five-day payables preservation illustration | KES 273,972.60273973 | | | | |
+| V16 | Combined downside DSCR | 1.1222821936x | | | | |
+| V17 | EBIT | KES 2,000,000 | | | | |
+| V18 | Profit before tax | KES 1,800,000 | | | | |
+| V19 | Quick assets | KES 2,000,000 | | | | |
+| V20 | Quick ratio | 1.1111111111x | | | | |
+| V21 | Total liabilities to equity | 1.1621621622x | | | | |
+| V22 | Total liabilities to assets | 53.75% | | | | |
+| V23 | Interest coverage | 10.0x | | | | |
+| V24 | Return on assets (closing assets) | 16.875% | | | | |
+| V25 | Return on equity (closing equity) | 36.4864864865% | | | | |
+| V26 | Five-day inventory release illustration | KES 328,767.12328767 | | | | |
+| V27 | Five-day receivables release illustration | KES 493,150.68493151 | | | | |
+| V28 | Five-day payables preservation illustration | KES 273,972.60273973 | | | | |
 
 ## 4. Additional material formula coverage — required reviewer decision
 
