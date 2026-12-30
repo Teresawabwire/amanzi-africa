@@ -34,6 +34,6 @@ test('CCC calculation failure restores the form controls for retry', () => {
 
 test('CCC preserves signed net operating working capital in the diagnostic and application handoff', () => {
   assert.match(script, /\$\('ccc-funding-read'\)\.textContent=fmt\(net\)/);
-  assert.match(script, /working_capital=encodeURIComponent\(Math\.round\(net\)\)/);
+  assert.match(script, /working_capital='\+encodeURIComponent\(Math\.round\(net\)\)/);
   assert.doesNotMatch(script, /Math\.max\(0,net\)/);
 });
