@@ -5,7 +5,7 @@
 **Authority:** Credit & Risk Methodology Clearance AA-CR-MC-001 v1.0, dated 29 December 2026  
 **Development branch:** `feature/shared-financial-engine-foundation`  
 **Pull request:** https://github.com/Teresawabwire/amanzi-africa/pull/31  
-**Latest calculation-code baseline:** `b5ce387e0f519a59f1081b4c6e4bd58a2b726fa4` (subsequent changes to this review pack and response register are documentation-only).  
+**Latest PR head:** `4870fd64977ed37dc33574ae987844cd26fc76d7`. Latest calculation-code/test head: `c6f917a592b1993ef5a0e00bd4866977f60532ac`; the later `4870fd6` commit updates documentation only.  
 **Status:** APPROVED WITH CONDITIONS — CONTROLLED DEVELOPMENT AND INTEGRATION TESTING ONLY
 
 ## 1. Purpose of this review pack
@@ -49,7 +49,7 @@ Credit & Risk is requested to review the implementation against AA-CR-MC-001 v1.
 
 The repository workflow is `.github/workflows/financial-engine-tests.yml`; it executes `node --test tests/*.test.js` using Node.js 20.
 
-The latest GitHub Actions run on the current PR head `3f8983131fa9151a67187d678294829337035900` is **52520609823** (run 116), with the `node-tests` job and `Run synthetic calculation tests` step SUCCESS. The tested PR head contains documentation-only changes after calculation-code baseline `b5ce387e0f519a59f1081b4c6e4bd58a2b726fa4`; no calculation code changed after that baseline. [Workflow run](https://github.com/Teresawabwire/amanzi-africa/actions/runs/52520609823).
+The latest full synthetic test suite passed on calculation-code/test head `c6f917a592b1993ef5a0e00bd4866977f60532ac`: push run `52577094546` and pull-request run `52577102149` both completed SUCCESS. The subsequent documentation-only head `4870fd64977ed37dc33574ae987844cd26fc76d7` also passed push run `52577253701` and pull-request run `52577262545` (SUCCESS). This is automated test evidence only; it does not constitute independent recalculation or sign-off.
 
 Test files include:
 - `tests/financial-engine.test.js`
@@ -121,10 +121,9 @@ Until separate written production-use clearance and Founder release approval:
 
 ## 9. Development preview
 
-Latest verified Vercel preview for current PR head `3f8983131fa9151a67187d678294829337035900` is READY (deployment `dpl_499CpYqu1TiP9Hh1dpCdgstsZLyd`):
-https://amanzi-africa-fvtv9yl36-teresagaudensiaabongowabwire-1496.vercel.app
+There is no verified current-head preview for PR head `4870fd64977ed37dc33574ae987844cd26fc76d7`. Vercel bot notices on PR #31 report the project deployment API quota was exceeded (more than 100 deployments in the daily period), so preview rebuilds were blocked at the time of the latest check. The older READY deployment recorded in earlier versions of this pack is not evidence for the current PR head and must not be used as current acceptance evidence.
 
-Vercel build logs confirm the deployment cloned the exact `3f89831` branch commit, completed deployment and reached READY. This verifies deployment status only. The connected browser interface available in this session is read-only and exposes an existing tab on an older preview deployment; it cannot navigate to the current preview or perform clicks, input, screenshots or print-dialog checks. Therefore rendered desktop/mobile interaction, Hasibu report output, print layout and end-to-end browser acceptance have **not** been completed. Preview readiness is not browser acceptance, Credit & Risk approval or production-use clearance.
+The connected browser interface available in this session is read-only and cannot navigate to the current preview or perform clicks, input, screenshots or print-dialog checks. Rendered desktop/mobile interaction, Hasibu report output, print layout and end-to-end browser acceptance therefore remain **not completed**. Preview readiness is not browser acceptance, Credit & Risk approval or production-use clearance.
 
 ## 10. Deployment response and current QA findings
 
@@ -132,7 +131,7 @@ Vercel build logs confirm the deployment cloned the exact `3f89831` branch commi
 - Finding-by-finding response register: `docs/credit-risk-deployment-response-register.md`.
 - CR-001: fixed DSO/DIO cut-offs and fixed CCC interpretation band were removed from Hasibu/CCC guidance. The facility pathway now follows the client's stated financing purpose; no fixed tenor is prescribed. Automated tests passed on calculation-code baseline `b5ce387`; independent Credit & Risk review remains required.
 - CR-005/006: Automated tests are passing, but interactive browser QA and output-level review are still open. The current session's browser connection is read-only; it cannot drive the current preview. Deployment must execute the desktop/mobile checklist and attach dated screenshots, browser/device details, test values and expected/actual results.
-- CR-010: The official source `Amanzi_Africa_Letterhead_Designs.pdf` was inspected (three A4 stationery designs). The current `hasibu-lite.js` report generator still creates its own HTML logo header and custom footer; it does not use the official letterhead. This is a confirmed report-output defect and release blocker. The original letterhead artwork must be used unchanged, with a selected first-page/continuation design, and verified page by page before report output is cleared.
+- CR-010: The official source `Amanzi_Africa_Letterhead_Designs.pdf` was inspected (three A4 stationery designs). The current `hasibu-lite.js` report generator still creates its own HTML logo header and custom footer; it does not use the official letterhead. This remains a confirmed report-output defect and release blocker. Founder approval exists for a separate continuation-page version using the same artwork without the preprinted page number. The actual stationery assets, application integration and output QA remain outstanding.
 - No real client documents, uploads, OCR or third-party AI processing were used.
 
 ## 11. Reviewer sign-off record
