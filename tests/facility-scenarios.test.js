@@ -63,6 +63,12 @@ test('preserves a negative CFADS observation without converting it into a pass/f
   assert.ok(!Object.keys(r.base).some(k => /decision|approved|rejected/i.test(k)));
 });
 
+test('rejects array and object coercion rather than converting them to numbers', () => {
+  for (const invalid of [[], [1], {}, { amount: 100 }]) {
+    assert.throws(() => calculateFacilityScenarios({ ...base, principal: invalid }), /number or numeric text/);
+  }
+});
+
 test('rejects finite facility inputs whose calculated repayments overflow', () => {
   assert.throws(
     () => calculateFacilityScenarios({ ...base, principal: 1.79e308, stressScenarios: [] }),
