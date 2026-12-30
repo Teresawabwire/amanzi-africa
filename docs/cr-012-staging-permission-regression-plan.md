@@ -75,3 +75,14 @@ Acceptance requires:
 6. independent Credit & Risk / governance review where required by the release process.
 
 **Current conclusion:** staging project identity and staging execution evidence are not available in this work session. No SQL, grant, function, Auth or production configuration change has been made. CR-012 remains open.
+
+
+## 7. Staging target discovery — 30 December 2026
+
+Read-only Supabase project discovery was performed after this plan was prepared:
+
+- Connected Supabase organisation exposes one project: `amanzi-africa-client-portal`, project ref `ycerajvpuvhesmoigmms`, region `eu-central-1`, status `ACTIVE_HEALTHY`.
+- The project has no Supabase branches configured.
+- No separately identified staging project or branch was returned.
+
+The single discovered project is the known client portal project and is **not assumed to be staging**. It was not queried for schema/function ACL changes, and no SQL was executed. No staging permission tests were run. This confirms the staging-target blocker remains unresolved; Deployment must provide an isolated non-production target or explicitly establish one through the normal approved process.
