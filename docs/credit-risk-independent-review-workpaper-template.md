@@ -27,7 +27,7 @@ Record the variance as **actual minus independent expected**. State the toleranc
 
 A passing automated test is not reviewer sign-off. Do not mark an item accepted solely because CI passed.
 
-## 3. Twenty-eight synthetic calculation workpapers
+## 3. Thirty-four synthetic calculation workpapers
 
 All monetary values are KES. The input set and expected reference values are in `docs/independent-calculation-verification-register.md`. Reviewer must independently reproduce them and verify the actual output from the reviewed code head.
 
@@ -61,10 +61,16 @@ All monetary values are KES. The input set and expected reference values are in 
 | V26 | Five-day inventory release illustration | KES 328,767.12328767 | | | | |
 | V27 | Five-day receivables release illustration | KES 493,150.68493151 | | | | |
 | V28 | Five-day payables preservation illustration | KES 273,972.60273973 | | | | |
+| V29 | CFADS bridge | KES 700,000 | | | | |
+| V30 | Zero-rate monthly facility payment | KES 100,000 | | | | |
+| V31 | Zero-rate total repayments | KES 1,200,000 | | | | |
+| V32 | Zero-rate total interest | KES 0 | | | | |
+| V33 | Stressed CFADS after 20% reduction | KES 144,000 | | | | |
+| V34 | Stressed monthly payment at 15% annual rate | KES 108,309.97481419 | | | | |
 
 ## 4. Additional material formula coverage — required reviewer decision
 
-The 28-case pack is an expanded selected verification set, not proof that every formula and ratio has been independently recalculated. The reviewer must decide and document whether to extend workpapers to the following items before recommending any further acceptance:
+The 34-case pack is an expanded selected verification set, not proof that every formula and ratio has been independently recalculated. The reviewer must decide and document whether to extend workpapers to the following items before recommending any further acceptance:
 
 - **Working capital:** five-day inventory release, five-day receivables release, five-day payables preservation; applicability of inventory/receivables/payables measures to the business model; proxy inputs for credit sales and credit purchases.
 - **Income statement:** EBIT, profit before tax, all profitability margins and the treatment of signed tax/interest inputs.
@@ -102,7 +108,7 @@ Use explicit dispositions: **Accepted**, **Accepted with conditions**, **Rejecte
 
 | Question | Reviewer response |
 |---|---|
-| Were all 28 reference cases independently recalculated? | |
+| Were all 34 reference cases independently recalculated? | |
 | Were additional material formulas reviewed or explicitly excluded? | |
 | Were all material variances explained and dispositioned? | |
 | Were input definitions, proxies, periods and assumptions challenged? | |
