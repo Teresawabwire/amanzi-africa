@@ -298,3 +298,15 @@ The expanded test/code head `90ef626c097c77be04516a8ea6c6376daa9d9577` completed
 - Pull-request run `52686977379`: SUCCESS; 144 tests passed, 0 failed.
 
 The 12 new assertions V17–V28 therefore executed successfully in CI. The latest follow-on documentation-only commit normalises review-pack line breaks; its own CI status is tracked separately. This evidence remains automated synthetic testing, not independent Credit & Risk recalculation or sign-off.
+
+
+## CFADS and facility stress verification expansion — 30 December 2026
+
+The selected synthetic expected-output suite has been expanded from 28 to 34 cases (V01–V34). New cases:
+
+- V29: explicit CFADS bridge from KES 950,000 starting operating cash flow less KES 250,000 stated capital expenditure.
+- V30–V32: zero-rate monthly payment, total repayments and total interest for KES 1.2 million over 12 months.
+- V33: stressed monthly CFADS after an explicit 20% reduction.
+- V34: stressed monthly repayment after a three-percentage-point annual rate increase.
+
+Test commit: `a9f8a5f57cab9572733c71cb1afabfd00ff6ff94`. Supporting documentation and reviewer template updated. CI for this latest test commit must be checked before acceptance. The independent reviewer template remains blank; no Credit & Risk sign-off is implied.
