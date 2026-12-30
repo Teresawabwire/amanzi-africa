@@ -19,7 +19,7 @@
 | WC-03 | Days payable outstanding (DPO) | Average trade payables ÷ annual credit purchases × 365 | Average trade payables; annual credit purchases | Credit purchases preferred; cost of sales proxy must be disclosed and justified; denominator must be greater than zero | V03 |
 | WC-04 | Cash conversion cycle (CCC) | DIO + DSO − DPO | DIO; DSO; DPO | Do not force CCC on business models where inventory, receivables or payables are not meaningful; assess seasonality | V04 |
 | WC-05 | Net operating working capital (NOWC) | Average inventory + average trade receivables − average trade payables | Three average balances | Scope must be consistent; distinguish operating balances from other current assets/liabilities | V05 |
-| WC-06 | Five-day inventory release illustration | Annual cost of sales ÷ 365 × 5 | Annual cost of sales | Illustrative sensitivity only; not a forecast, realised saving or guaranteed cash release | Existing working-capital engine tests |
+| WC-06 | Five-day inventory release illustration | Annual cost of sales ÷ 365 × 5 | Annual cost of sales | Illustrative sensitivity only; not a forecast, realised saving or guaranteed cash release | V26–V28 |
 | WC-07 | Five-day receivables release illustration | Annual credit sales ÷ 365 × 5 | Annual credit sales | Illustrative sensitivity only; collection improvement is not assured | Existing working-capital engine tests |
 | WC-08 | Five-day payables preservation illustration | Annual credit purchases ÷ 365 × 5 | Annual credit purchases | Illustrative sensitivity only; must not imply supplier terms can be extended without agreement | Existing working-capital engine tests |
 
@@ -31,16 +31,16 @@
 | ID | Computation | Formula | Key controls / limitations | Test coverage |
 |---|---|---|---|---|
 | FS-01 | Gross profit | Revenue − cost of sales | Confirm revenue and cost-of-sales classifications and matching period | V06 |
-| FS-02 | EBIT | Gross profit − operating expenses | Classification and non-recurring items require review | Indirectly asserted in financial-analysis tests |
+| FS-02 | EBIT | Gross profit − operating expenses | Classification and non-recurring items require review | V17 |
 | FS-03 | EBITDA | EBIT + depreciation and amortisation | EBITDA is not operating cash flow or CFADS | V07 |
-| FS-04 | Profit before tax | EBIT − interest expense | Depends on supplied interest and EBIT classifications | Financial-analysis tests |
+| FS-04 | Profit before tax | EBIT − interest expense | Depends on supplied interest and EBIT classifications | V18 |
 | FS-05 | Net profit | Profit before tax − tax expense | Tax expense may be signed; accounting/tax basis requires review | V08 |
 | FS-06 | Current assets | Cash + trade receivables + inventory + other current assets | Assess asset quality, ageing, restrictions and realisability | Financial-analysis tests |
 | FS-07 | Total assets | Current assets + non-current assets | Check completeness and classification | Financial-analysis tests |
 | FS-08 | Total liabilities | Current liabilities + non-current liabilities | Total liabilities are not equivalent to interest-bearing debt | Financial-analysis tests |
 | FS-09 | Net working capital (balance-sheet measure) | Current assets − current liabilities | Distinct from operating NOWC | Financial-analysis tests |
 | FS-10 | Balance-sheet reconciliation difference | Total assets − total liabilities − equity | A non-zero difference requires investigation; not automatically adjusted | V11 |
-| FS-11 | Quick assets | Cash + trade receivables | Review restrictions, ageing and collectability | Financial-analysis tests |
+| FS-11 | Quick assets | Cash + trade receivables | Review restrictions, ageing and collectability | V19 |
 | FS-12 | Total debt service | Scheduled principal + scheduled interest | Match the same period and include relevant debt obligations in the case definition | V10 inputs |
 | FS-13 | Net cash movement | Operating cash flow + investing cash flow + financing cash flow | Review classification and non-cash movements | V12 |
 | FS-14 | Cash reconciliation difference | Closing cash − opening cash − net cash movement | Differences require investigation, including FX and non-cash movements | V12 |
@@ -58,12 +58,12 @@ Ratios are descriptive calculations only. A zero denominator returns unavailable
 | FR-03 | EBITDA margin | EBITDA ÷ revenue × 100 | EBITDA adjustments must be transparent; not a cash measure |
 | FR-04 | Net profit margin | Net profit ÷ revenue × 100 | Consider finance costs, tax and one-off items |
 | FR-05 | Current ratio | Current assets ÷ current liabilities | Asset quality and liability timing matter; zero denominator unavailable |
-| FR-06 | Quick ratio | (Cash + trade receivables) ÷ current liabilities | Review cash restrictions and receivable quality |
-| FR-07 | Total liabilities to equity | Total liabilities ÷ equity | Negative or near-zero equity makes the ratio difficult to interpret |
-| FR-08 | Total liabilities to assets | Total liabilities ÷ total assets × 100 | Broad solvency measure; not interest-bearing debt alone |
-| FR-09 | Interest coverage | EBIT ÷ interest expense | Zero interest expense returns unavailable; confirm interest completeness |
-| FR-10 | Return on assets | Net profit ÷ closing total assets × 100 | Closing balances are used; average assets are preferable for period return |
-| FR-11 | Return on equity | Net profit ÷ closing equity × 100 | Closing balance used; consider average and negative equity |
+| FR-06 | Quick ratio | (Cash + trade receivables) ÷ current liabilities | Review cash restrictions and receivable quality | V20
+| FR-07 | Total liabilities to equity | Total liabilities ÷ equity | Negative or near-zero equity makes the ratio difficult to interpret | V21
+| FR-08 | Total liabilities to assets | Total liabilities ÷ total assets × 100 | Broad solvency measure; not interest-bearing debt alone | V22
+| FR-09 | Interest coverage | EBIT ÷ interest expense | Zero interest expense returns unavailable; confirm interest completeness | V23
+| FR-10 | Return on assets | Net profit ÷ closing total assets × 100 | Closing balances are used; average assets are preferable for period return | V24
+| FR-11 | Return on equity | Net profit ÷ closing equity × 100 | Closing balance used; consider average and negative equity | V25
 | FR-12 | Debt service coverage | CFADS ÷ (scheduled principal + scheduled interest) | Periods must match; CFADS must be explicitly defined and reconciled; no threshold is approved |
 
 ## D. CFADS reconciliation
@@ -108,6 +108,6 @@ The model has no default facility size, rate, tenor, DSCR threshold or policy li
 
 ## G. Test and validation status
 
-The current automated independent verification pack contains sixteen synthetic cases V01–V16. It does not cover every formula, proxy, source class, period mismatch, accounting treatment or exception branch. Credit & Risk must independently recalculate material formulas, sign off the register, identify additional edge cases and document reviewer name/date/workpaper references.
+The current automated independent verification pack contains 28 selected synthetic cases V01–V28. Coverage remains selective and does not replace independent reviewer recalculation or review of every exception branch. It does not cover every formula, proxy, source class, period mismatch, accounting treatment or exception branch. Credit & Risk must independently recalculate material formulas, sign off the register, identify additional edge cases and document reviewer name/date/workpaper references.
 
 **Production status:** Not cleared. This register is an implementation inventory and review aid only.
