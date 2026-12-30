@@ -408,3 +408,8 @@ This corrects the older CR-010 note above, which recorded the earlier CI lookup 
 - Latest PR head at time of this register update: `8be34e9313b0871f83035cd202b1f8a3a13e33d3`.
 - Workflow lookup for that head returned no workflow runs. Automated CI verification is therefore **pending**, not passed.
 - This is a source correction and regression assertion only. It does not constitute browser QA, independent Credit & Risk validation or production clearance.
+
+
+## CI re-test — signed CCC working-capital correction — 30 December 2026
+
+The regression assertion was corrected in commit `73cdcd79347b0824fc2a29d8f2e819dd20e60d05`. GitHub Actions push run `52781395327` completed **SUCCESS** on this commit. Job `node-tests` completed all steps successfully: **165 tests passed, 0 failed**, including the signed-NOWC diagnostic and enquiry-handoff regression test. This verifies the automated Node suite on this commit only. It does not constitute browser QA, rendered PDF acceptance, independent Credit & Risk validation or production clearance.
