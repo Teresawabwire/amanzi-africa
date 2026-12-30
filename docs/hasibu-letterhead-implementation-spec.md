@@ -80,3 +80,12 @@ A code commit, a Vercel READY state, or a separately generated mock-up alone is 
 ## 7. Restrictions
 
 This work remains within synthetic-data, non-production development and QA. It does not authorise client document uploads, OCR/AI processing, live assessments, automated credit decisions, production lending recommendations, production deployment or merge. PR #31 remains draft/open/unmerged pending the separate approvals required by AA-CR-VAL-002.
+
+
+## 8. Source artwork located — 30 December 2026
+
+The approved source file `Amanzi_Africa_Letterhead_Designs.pdf` was located in the ChatGPT Library and inspected page-by-page. It contains three distinct A4 stationery treatments. The first-page treatment is the top curved green header; the approved continuation treatment is the matching top header with the thin gold footer rule. The third treatment is a distinct left-side vertical design and is not substituted for the first/continuation pair.
+
+The PDF's preprinted page numeral is 1 on each page. The continuation derivative must omit only that numeral; the first-page derivative retains page 1. The official logo master is available separately as `AMANZI_AFRICA_OFFICIAL_LOGO_MASTER.webp`, SHA-256 `0be999ab035185b0f9c442c5dfda1d5080bbbd33fa299abd38b8e997a1b6b86f`. Do not use a repository copy of the logo until its bytes are verified against this master. Place the original master file as a separate image in the report header without modifying its artwork.
+
+Source retrieval resolves the prior access blocker. It does not complete asset derivation, renderer integration or rendered output QA. Deployment must preserve the original PDF unchanged and document the derived assets, page dimensions/resolution, precise numeral omission and logo byte-verification result.
