@@ -34,3 +34,17 @@ test('Hasibu Lite displays signed net operating working capital without clamping
   assert.ok(source.includes('<strong>${fmt(net)}</strong>'));
   assert.doesNotMatch(source, /fmt\(Math\.max\(0,net\)\)/);
 });
+
+
+test('Hasibu Lite applies the approved first-page and continuation stationery backgrounds', () => {
+  assert.match(source, /@page\{size:A4;margin:38mm 18mm 27mm/);
+  assert.match(source, /background-image:url\('assets\/amanzi-letterhead-continuation\.png'\)/);
+  assert.match(source, /@page:first\{background-image:url\('assets\/amanzi-letterhead-first-page\.png'\)\}/);
+  assert.match(source, /assets\/AMANZI_AFRICA_OFFICIAL_LOGO_MASTER\.webp/);
+});
+
+test('Hasibu Lite print layout reserves the approved stationery writing area', () => {
+  assert.match(source, /margin:38mm 18mm 27mm/);
+  assert.match(source, /break-before:page/);
+  assert.match(source, /page-break-before:always/);
+});
