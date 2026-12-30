@@ -396,3 +396,15 @@ The latest PR head at this refresh is `be13363d483d3013b25244abaa82c7e437e76186`
 - Pull-request run `52774883736`: workflow `Financial engine tests`; job `node-tests` SUCCESS; step `Run synthetic calculation tests` SUCCESS.
 
 This corrects the older CR-010 note above, which recorded the earlier CI lookup as empty. The CI refresh establishes the automated test gate on the current PR head; it does not establish a new assertion count, browser QA, app-generated PDF acceptance, independent Credit & Risk validation, staging security testing or production clearance. PR #31 remains open, draft and unmerged.
+
+
+## CCC diagnostic signed working-capital correction — 30 December 2026
+
+- Source review found the public CCC diagnostic still clamped negative net operating working capital to zero in the indicative funding read and in the working-capital value passed to the enquiry handoff.
+- Corrected both uses to preserve the signed value in `ccc-diagnostic.js`.
+- Added regression coverage to `tests/ccc-upload-guardrails.test.js` to assert signed output and prevent reintroduction of `Math.max(0, net)`.
+- Renderer commit: `b165149e288c6f3e984fd73982b492d704521f7d`.
+- Test commit: `8be34e9313b0871f83035cd202b1f8a3a13e33d3`.
+- Latest PR head at time of this register update: `8be34e9313b0871f83035cd202b1f8a3a13e33d3`.
+- Workflow lookup for that head returned no workflow runs. Automated CI verification is therefore **pending**, not passed.
+- This is a source correction and regression assertion only. It does not constitute browser QA, independent Credit & Risk validation or production clearance.
