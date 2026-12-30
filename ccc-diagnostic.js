@@ -48,9 +48,9 @@
       actions.push('Review stock movement, production lead times, purchasing frequency, spoilage or obsolescence and demand planning. A five-day release estimate of '+fmt(dioRelease)+' is illustrative, not a performance target.');
       actions.push('Discuss supplier payment terms in writing and keep payments within agreed terms. Do not extend payable days by paying late; the five-day preservation estimate of '+fmt(dpoRelease)+' is illustrative only.');
       $('ccc-actions-list').innerHTML=actions.map(x=>'<li>'+x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</li>').join('');
-      $('ccc-funding-read').textContent=fmt(Math.max(0,net));
+      $('ccc-funding-read').textContent=fmt(net);
       $('ccc-cycle-verdict').textContent=ccc<0?'A negative cycle — supplier terms currently help fund operations.':ccc===0?'A near-zero cycle — review seasonal working-capital peaks.':'Cash is tied up for '+ccc.toFixed(1)+' days between operating outflow and collection.';
-      $('ccc-next').href='apply.html?service=Amanzi%20Working%20Capital%20Solutions&ccc_days='+encodeURIComponent(ccc.toFixed(1))+'&working_capital='+encodeURIComponent(Math.round(Math.max(0,net)));
+      $('ccc-next').href='apply.html?service=Amanzi%20Working%20Capital%20Solutions&ccc_days='+encodeURIComponent(ccc.toFixed(1))+'&working_capital='+encodeURIComponent(Math.round(net));
       empty.hidden=true;content.hidden=false;$('ccc-results').querySelector('.ccc-result-status').textContent='YOUR REPORT IS READY';
       calculate.disabled=false;calculate.innerHTML=original;bar.classList.remove('is-calculating');
       status.textContent='Your CCC report is ready';
