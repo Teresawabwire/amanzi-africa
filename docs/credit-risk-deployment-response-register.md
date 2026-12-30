@@ -386,3 +386,13 @@ Latest source-level CI evidence on PR head `83ec3eef676d08f2c29f304763ab63ca5a4e
 - Pull-request run `52773435929`: SUCCESS; `node-tests` completed.
 
 These CI results cover automated repository tests only. CR-010 remains open pending committed approved artwork, page-aware renderer integration, real application-generated PDF inspection and independent Credit & Risk disposition.
+
+
+### PR #31 CI refresh — 30 December 2026
+
+The latest PR head at this refresh is `be13363d483d3013b25244abaa82c7e437e76186`. Both workflows were re-queried against this exact SHA and completed successfully:
+
+- Push run `52774874385`: workflow `Financial engine tests`; job `node-tests` SUCCESS; step `Run synthetic calculation tests` SUCCESS.
+- Pull-request run `52774883736`: workflow `Financial engine tests`; job `node-tests` SUCCESS; step `Run synthetic calculation tests` SUCCESS.
+
+This corrects the older CR-010 note above, which recorded the earlier CI lookup as empty. The CI refresh establishes the automated test gate on the current PR head; it does not establish a new assertion count, browser QA, app-generated PDF acceptance, independent Credit & Risk validation, staging security testing or production clearance. PR #31 remains open, draft and unmerged.
