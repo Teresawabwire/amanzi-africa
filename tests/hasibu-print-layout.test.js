@@ -28,3 +28,9 @@ test('Hasibu Lite formal report typography is Garamond 12pt', () => {
   assert.match(source, /body\{font:12pt Garamond/);
   assert.match(source, /header b\{align-self:flex-end;font:12pt Garamond/);
 });
+
+
+test('Hasibu Lite displays signed net operating working capital without clamping negative values', () => {
+  assert.match(source, /<strong>\$\{fmt\(net\)\}<\\/strong>/);
+  assert.doesNotMatch(source, /fmt\(Math\.max\(0,net\)\)/);
+});
