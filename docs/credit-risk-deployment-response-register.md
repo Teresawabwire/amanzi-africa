@@ -243,3 +243,23 @@ PR #31 was checked directly before this update and remains **open, draft and unm
 | Independent Credit & Risk validation | Open; no independent reviewer conclusion/signature recorded | Reviewer identity, completed methodology/formula review, finding dispositions and written validation conclusion |
 
 No work in this evidence refresh authorises production use, merge, production deployment, production configuration changes, live client-data processing or automated credit decisions. Separate written Credit & Risk production-use clearance and a separate Founder release decision remain mandatory.
+
+
+## Two-hour evidence batch — 30 December 2026
+
+PR #31 current head at this evidence check: `ae5230f4e1c5ad3d867048f2f1e47a993acd8ebe`; status remains open, draft and unmerged.
+
+- The latest documentation commit `ae5230f4e1c5ad3d867048f2f1e47a993acd8ebe` passed push run `52683033391` and pull-request run `52683038985`, both SUCCESS.
+- Added `docs/credit-risk-independent-review-workpaper-template.md` (commit `ddb63d101cc041cb7aa162debfc76b826552c3e7`). It provides blank independent-review fields for V01–V16, variance/tolerance and disposition, plus a reviewer challenge list for formulas outside the 16 selected cases. No reviewer work has been performed or signed by this template.
+- Updated `docs/credit-risk-methodology-review-pack.md` to link the template, identify the 23 synthetic input mappings and refresh the preview limitation. Documentation commit: `bf1d96c26f7718d2f9dee1890cee1493a9cc36dc`.
+- Code/test evidence remains calculation-code head `c6f917a592b1993ef5a0e00bd4866977f60532ac`, push run `52577094546` and PR run `52577102149`, both SUCCESS. Documentation head `4870fd64977ed37dc33574ae987844cd26fc76d7`, push run `52577253701` and PR run `52577262545`, both SUCCESS.
+
+### Formula coverage limitation identified
+
+The 16 independent expected-output cases cover selected core calculations only. The broader master register also lists EBIT, profit before tax, additional profitability and liquidity ratios, leverage/coverage ratios, return ratios, additional cash-flow calculations and facility scenario branches. Existing module tests assert several of these behaviours, but they are not all separately represented as independent expected-output workpapers. Credit & Risk must decide which additional material formulas require independent recalculation and record any exclusions. Do not describe the 16-case pack as complete independent verification of every formula.
+
+### CR-010 implementation boundary
+
+Current `hasibu-lite.js` still emits its custom logo header and custom footer. The current print-layout test checks general CSS wrapping/page-break safeguards only; it does not assert official stationery use, first-page/continuation backgrounds or sequential page numbering. The official letterhead integration and rendered one-page/multi-page acceptance remain open. No substitute asset or unverified rendering has been committed.
+
+The newly added review template and updated pack are documentation aids only. No independent reviewer, Deployment owner or production approver has signed off. Production restrictions and separate Founder release gate remain unchanged.
