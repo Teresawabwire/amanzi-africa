@@ -139,3 +139,18 @@ The actual SHA-256 values of the current optimized assets in the working contain
 - Continuation 16-colour PNG: `71bc920739e21e93437961d005778ffdb7343eccc5b14ad6d10f16c9b9c3a5d4`.
 
 These replace the earlier derivative hashes above, which did not match the files present during this verification. The source PDF and logo-master hashes remain unchanged. The two PNGs remain local-only and must be committed before application integration.
+
+
+## 13. Source recovery and fresh local derivation — 30 December 2026
+
+The approved Library source was recovered into the current working session and verified by SHA-256:
+- Original three-page source PDF: `b1c57927c03673c0d29631136968c433ef0918a5745d5200b25fea666868282e`.
+- Official logo master WebP: `0be999ab035185b0f9c442c5dfda1d5080bbbd33fa299abd38b8e997a1b6b86f` (242 × 128 px, RGB).
+
+Pages 1 and 2 were freshly rendered with Poppler at 200 DPI to 1654 × 2339 px (A4). The continuation derivative removes only the preprinted page numeral from page 2; the gold footer rule, tagline, contact block and header artwork remain visible. The first-page background retains the source artwork; the approved logo is a separate overlay asset and must be placed at the top right without modifying the master.
+
+Fresh derivative hashes from this session:
+- First-page background: `8a8e0372736f1589f88de7be662d17345bccde379e97b09b2e56d2306aeba98a`.
+- Continuation background: `d0b2498c9a35dda37d252205c63527266553b392212abc1904cc7bc58924f5ee`.
+
+Both derivatives were visually inspected at full-page scale. The continuation numeral removal is confined to the page-number area. These fresh files currently exist only in the working container; they are **not committed or integrated**. The previous local-only derivatives and hashes in section 9 remain historical evidence and must not be confused with these fresh outputs. The renderer and application PDF acceptance gate remain open.
