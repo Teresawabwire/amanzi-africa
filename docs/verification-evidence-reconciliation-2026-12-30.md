@@ -74,3 +74,10 @@ PR #31 remains open, draft and unmerged. Controlled development and synthetic QA
 **Acceptance state:** CI PASS on the exact head; preview READY on the exact head; stationery source recovered but integration pending; interactive desktop/mobile QA pending; application-generated PDF acceptance pending; independent Credit & Risk review pending; CR-012 live staging tests not executed; production use NOT APPROVED.
 
 PR #31 remains open, draft and unmerged. Controlled development and synthetic QA only.
+
+
+## Follow-up execution note — renderer integration gate, 30 December 2026
+
+The approved stationery sources remain recovered and SHA-256 verified in the current working container, but the required PNG derivatives and logo master are not yet present in the Git branch. A code-only trial referencing those uncommitted paths was reverted before acceptance; the existing Hasibu renderer was restored to its prior stable output and the premature path assertions were removed. No broken asset references remain in the committed renderer.
+
+A local Chromium print smoke test was attempted against a two-page synthetic fixture but did not complete within the execution window and produced no PDF. It is therefore **not a passed PDF test** and is not counted as acceptance evidence. The next renderer step is to commit the approved binary assets, then implement and test page-aware backgrounds, logo placement and page numbering together. Application-generated one-page and three-page PDF acceptance remains open.
