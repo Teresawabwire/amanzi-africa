@@ -170,3 +170,23 @@ The selected expected-output suite has been expanded from 28 to 34 cases. New ca
 - V34: monthly repayment after an explicitly supplied three-percentage-point annual rate increase.
 
 The register, blank independent reviewer workpaper, master formula mapping and change log have been updated. These are selected synthetic calculations; they do not cover every repayment structure, fee, grace period, irregular date or CFADS definition. Independent reviewer recalculation remains outstanding.
+
+
+## 13. Evidence status reconciliation — 30 December 2026, 19:00 EAT
+
+This addendum supersedes conflicting historical status statements in sections 9 and 10 above.
+
+- Verified current PR head: `371d23f8457fffa6bc889db263a3229a09fad088`.
+- Pull-request workflow run **52786583957**: completed SUCCESS on this exact head.
+- Push workflow run **52786575411**: completed SUCCESS on this exact head.
+- Vercel preview deployment **dpl_B6rnGHYXKCEX9BWr1hC5NnXCzraZ**: READY for this exact head. Preview URL: https://amanzi-africa-iob94jbb6-teresagaudensiaabongowabwire-1496.vercel.app.
+- The approved source PDF and exact logo master have been located and inspected. The first-page and continuation PNG derivatives have been created and visually checked locally. Their verified SHA-256 values are recorded in the Hasibu letterhead implementation specification.
+- The two derivative PNG files remain in the active working container only. They are not committed to the repository; therefore, renderer integration is not yet possible from the repository state.
+- A separate three-page synthetic stationery proof was visually inspected. It is not a Hasibu application-generated report and does not satisfy CR-010 application-output acceptance.
+- Direct browser navigation to the preview was blocked in the available session. The preview's READY state must not be described as interactive desktop/mobile QA.
+
+The following remain open: exact artwork asset commit and page-aware renderer integration; application-generated one-page and three-page PDF output QA; interactive desktop/mobile QA; independent Credit & Risk recalculation and signed workpapers; and CR-012 staging permission regression.
+
+The Supabase project inventory was checked read-only. The connected Amanzi client-portal project is `ycerajvpuvhesmoigmms` in `eu-central-1`; no development branches currently exist. No branch was created and no SQL, grant, Auth, Storage, schema or RLS change was made. Staging creation remains subject to the organisation's cost review and explicit approval.
+
+PR #31 remains draft, open and unmerged. Controlled development and synthetic QA only remain authorised. No production clearance is implied.
