@@ -1,14 +1,14 @@
 # CCC financial-accounts upload — technical and security design
 
-**Workstream:** CR-011  
-**Status:** Design and evidence review only; no upload activation  
+**Workstream:** CR-011 / AA-CR-CCC-001  
+**Status:** Approved with conditions — controlled development and synthetic QA only; no live upload or activation  
 **Scope:** Audited accounts and management accounts in PDF format, for the Cash Conversion Cycle (CCC) diagnostic  
-**Authority:** Controlled development and synthetic QA only under AA-CR-MC-001 v1.0  
+**Authority:** AA-CR-CCC-001 — Approved with Conditions – Controlled Development and Synthetic QA Only; within AA-CR-MC-001 v1.0  
 **Last reviewed:** 30 December 2026
 
 ## 1. Executive decision
 
-Keep the public CCC calculator's manual-entry workflow available to every visitor. Do not enable its file input or accept files from anonymous visitors.
+AA-CR-CCC-001 authorises controlled implementation and synthetic QA only in non-production environments. It does not authorise real client documents, live ingestion, OCR/AI processing, production storage or policy changes, client-facing activation, or production use. The public CCC calculator's manual-entry workflow must remain available to every visitor. Keep its file input disabled and do not accept files from anonymous visitors. Synthetic test documents must contain no real client or personal data.
 
 The document-assisted workflow must require an authenticated Amanzi client session and a verified mapping from the signed-in Auth user to exactly one active public.clients record. The upload must be linked to that client record, not merely to a browser-provided client ID.
 
