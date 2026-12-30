@@ -263,3 +263,13 @@ The 16 independent expected-output cases cover selected core calculations only. 
 Current `hasibu-lite.js` still emits its custom logo header and custom footer. The current print-layout test checks general CSS wrapping/page-break safeguards only; it does not assert official stationery use, first-page/continuation backgrounds or sequential page numbering. The official letterhead integration and rendered one-page/multi-page acceptance remain open. No substitute asset or unverified rendering has been committed.
 
 The newly added review template and updated pack are documentation aids only. No independent reviewer, Deployment owner or production approver has signed off. Production restrictions and separate Founder release gate remain unchanged.
+
+
+### CI completion confirmation — 30 December 2026
+
+The evidence-batch head `d488687582a343612a3288ccfaa671ad724d00b9` completed the full workflow command `node --test tests/*.test.js` successfully in both event contexts:
+
+- Push run `52686240455`: SUCCESS; job `node-tests`; 132 passed, 0 failed.
+- Pull-request run `52686246653`: SUCCESS; job `node-tests`; 132 passed, 0 failed.
+
+These are automated repository tests, including the newly added documentation-only changes. They do not close independent formula review, CR-010 official letterhead integration, rendered report inspection, browser QA, Deployment acceptance or production release.
