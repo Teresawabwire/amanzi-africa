@@ -55,3 +55,22 @@ This addendum supersedes the earlier head/run and source-artwork-access statemen
 **Current acceptance:** automated synthetic tests PASS on the current head; independent formula verification PENDING; application-generated official-letterhead PDF output BLOCKED pending repository asset integration; interactive desktop/mobile QA PENDING; staging security execution BLOCKED pending authorised staging setup; production use NOT APPROVED.
 
 PR #31 remains open, draft and unmerged. Controlled development and synthetic QA only remain authorised.
+
+
+## Addendum — zero-budget execution refresh, 30 December 2026
+
+**Verified branch head:** `ea0db21ff104a2ae52643bd796f447a62ef76fcc`.
+**PR #31:** open, draft and unmerged.
+**GitHub Actions pull-request run:** `52788609824`, completed SUCCESS on the exact head above. The workflow executes `node --test tests/*.test.js` on Node.js 20. The workflow job completed successfully; no test-count claim is made from the job summary.
+**Vercel preview:** deployment `dpl_AkwfhjKQKPLfC7cLtH1iejCknpi1`, READY for the exact head; preview URL https://amanzi-africa-nil74vqes-teresagaudensiaabongowabwire-1496.vercel.app.
+
+### Updated findings
+- The approved three-page stationery PDF and exact logo master have been recovered from the Library and SHA-256 verified. Fresh A4 derivatives were created and visually inspected locally. They remain local-only and are not committed; CR-010 is still open.
+- The current `hasibu-lite.js` still uses a custom HTML header/footer. The existing tests verify print CSS safeguards, logo path/placement, Garamond 12 pt, signed NOWC display and browser-local privacy. They do not test use of first/continuation stationery, deterministic page containers, page-number sequencing or application-generated one-page/three-page PDFs.
+- Browser automation is not available through the connected browser (read-only), and direct preview access through the web retrieval/browser route was inaccessible. A READY deployment is not interactive QA. Desktop/mobile form, navigation, print and Save-as-PDF tests remain not completed.
+- CR-012 is now on the zero-budget path: no staging quote, no branch creation, no charges, and no live Supabase changes. Static review and regression planning may continue; S01–S10 remain not executed without an isolated staging target.
+- The independent reviewer workpaper remains blank. No independent Credit & Risk recalculation/sign-off is claimed.
+
+**Acceptance state:** CI PASS on the exact head; preview READY on the exact head; stationery source recovered but integration pending; interactive desktop/mobile QA pending; application-generated PDF acceptance pending; independent Credit & Risk review pending; CR-012 live staging tests not executed; production use NOT APPROVED.
+
+PR #31 remains open, draft and unmerged. Controlled development and synthetic QA only.
