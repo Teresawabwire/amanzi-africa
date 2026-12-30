@@ -340,3 +340,23 @@ Added `docs/supabase-security-review-2026-12-30.md`. The review reconfirmed the 
 
 
 **CR-012 caller trace update (30 December 2026):** Repository inspection identified the live application call in `portal.js` lines 1328–1342: the administrator payment workspace invokes `client.rpc("admin_create_invoice", { p_payment_schedule_id })` directly from the browser's authenticated Supabase client. The portal UI checks `profiles.role = 'admin'` in `verifyAdministrator()` (lines 390–416), but this browser-side check is not the security boundary; the PostgreSQL `private.is_admin()` check is. Proposed safe sequence is now specific: revoke `PUBLIC`/`anon` execution only after staging validation, retain `authenticated` while this direct browser RPC remains, and consider eliminating authenticated RPC access only after moving invoice creation behind a trusted backend route and regression-testing it. This resolves the caller-identification dependency; no permission/function/Auth change has been applied.
+
+
+### CR-012 evidence correction and staging test boundary — 30 December 2026
+
+This addendum supersedes the earlier sentence in the CR-012 review narrative stating that the application caller could not be established. The later repository trace is definitive for the current implementation:
+
+- `portal.js` lines 1328–1342 call `client.rpc("admin_create_invoice", { p_payment_schedule_id })` directly from the signed-in administrator browser workspace.
+- `verifyAdministrator()` (lines 390–416) is a client-side workspace gate only. The database-side `private.is_admin()` predicate remains the effective authorization check inside the SECURITY DEFINER function.
+- **Grant decision boundary:** do not revoke `authenticated` EXECUTE while this browser-side RPC remains the active caller. A minimal `PUBLIC`/`anon` revoke may be tested only in an isolated staging/test project after confirming the test environment, preserving the authenticated grant and validating anonymous denial, authenticated non-admin denial, admin invoice creation and idempotent repeat behaviour.
+- No isolated staging project or staging test evidence has been supplied in this work session. Therefore no SQL grant change, migration, live negative-call test, invoice regression test or Auth setting change has been performed. The production Supabase project remains unchanged.
+- The stronger removal of authenticated direct RPC access is deferred until a trusted backend replacement is implemented and tested. The leaked-password protection setting remains a separate approved-change item.
+
+### Latest repository CI evidence — 30 December 2026
+
+PR #31 head `f6ef7193d1c1121ce2e23110279b337e73acbb73` completed both GitHub Actions workflows successfully:
+
+- Push run `52708860623`: `node-tests` SUCCESS; `node --test tests/*.test.js` completed.
+- Pull-request run `52708863849`: `node-tests` SUCCESS; `node --test tests/*.test.js` completed.
+
+These are automated repository tests. They do not constitute staging permission tests, independent Credit & Risk validation, interactive browser QA, Hasibu rendered-output acceptance or production clearance. PR #31 remains open, draft and unmerged.
