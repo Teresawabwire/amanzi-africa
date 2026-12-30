@@ -53,15 +53,15 @@ These are control-gap assessments, not evidence of an incident or confirmed unau
 
 ### A. Invoice RPC
 
-1. **Confirm the intended caller before changing grants.** Trace the production/admin UI and server code path that invokes `admin_create_invoice`. The repository code-search attempt did not return a usable call-site result; Deployment must identify the caller and expected authentication context.
-2. **Preferred least-disruptive first change:** revoke execution from `PUBLIC` and `anon`, while retaining the existing `authenticated` grant only if the verified admin UI requires direct authenticated RPC calls. Keep the in-function `private.is_admin()` check. This removes anonymous execution but will not clear the authenticated-role Advisor warning.
+1. **Caller confirmed:** `portal.js` calls the RPC directly through the browser's Supabase client from the administrator payment workspace. The session is authenticated; `verifyAdministrator()` checks `profiles.role` for UI access, and the function independently checks `private.is_admin()` in PostgreSQL.
+2. **Least-disruptive first change:** revoke execution from `PUBLIC` and `anon`, while retaining the existing `authenticated` grant because the verified admin UI requires direct authenticated RPC calls. Keep the in-function `private.is_admin()` check. This removes anonymous execution but will not clear the authenticated-role Advisor warning. Before applying, verify the ACL change in a staging/test project and test the admin portal invoice workflow.
 3. **Stronger option:** if the caller can be moved to a trusted server-side route or a dedicated Edge Function with explicit administrator verification, revoke direct execution from `PUBLIC`, `anon`, and `authenticated`; grant only to a narrowly scoped backend role if the architecture supports it. This would remove the public RPC exposure, but must not be applied until the actual invoice workflow is mapped and regression-tested.
 4. Review changing the function to `SET search_path = ''` and ensure every non-catalog object reference is schema-qualified. The current body already schema-qualifies its tables and sequence, but this should be tested in a non-production environment.
 5. Preserve invoice numbering, idempotency, payment-status checks, invoice amounts, due dates, and the existing admin-only business rule. Do not rewrite invoice logic as part of a grant-only change.
 6. Add tests for: anonymous invocation denied; authenticated non-admin denied; authenticated admin allowed; repeated call returns the existing invoice; paid/waived instalment handling remains unchanged; invoice metadata and numbering remain unchanged.
 7. Re-run Security Advisor and verify effective privileges using `has_function_privilege` after the approved change.
 
-**Decision required:** Deployment must confirm whether the current admin interface calls the RPC directly. Until that is known, do not revoke the authenticated grant or move the function.
+**Decision required:** Deployment to review and approve the minimal `PUBLIC`/`anon` revoke and staging regression tests. Do not revoke the `authenticated` grant while the current browser-side admin UI calls this RPC directly. To eliminate authenticated direct RPC execution later, first move invoice creation behind a trusted server-side endpoint with explicit JWT/admin verification, then test and switch the UI caller.
 
 ### B. Leaked-password protection
 
@@ -94,3 +94,13 @@ These are control-gap assessments, not evidence of an incident or confirmed unau
 
 ---
 **Status:** Review completed; remediation not applied. CR-012 remains open pending caller verification, change approval, implementation, and tests.
+
+
+## Caller trace update — 30 December 2026
+
+Repository inspection confirmed the exact invocation in `portal.js`:
+- Lines 1328–1342: the Generate invoice button calls `client.rpc("admin_create_invoice", { p_payment_schedule_id: button.dataset.createInvoice })` and refreshes the payment workspace after success.
+- Lines 390–416: `verifyAdministrator()` checks the authenticated user's `profiles.role` and permits the admin workspace only when the role is `admin`. This is a client-side portal gate, not the security boundary.
+- The PostgreSQL `private.is_admin()` check inside the definer function is the server-side authorisation control.
+
+This confirms the current caller is a signed-in browser client. It supports a minimal first-stage grant proposal: revoke `PUBLIC` and `anon`, retain `authenticated` until a trusted backend replacement is implemented, and verify the admin invoice workflow in staging. The authenticated-role warning will remain until the caller architecture is changed. No grants or code were changed as part of this caller trace.
