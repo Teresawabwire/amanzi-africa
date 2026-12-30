@@ -273,3 +273,18 @@ The evidence-batch head `d488687582a343612a3288ccfaa671ad724d00b9` completed the
 - Pull-request run `52686246653`: SUCCESS; job `node-tests`; 132 passed, 0 failed.
 
 These are automated repository tests, including the newly added documentation-only changes. They do not close independent formula review, CR-010 official letterhead integration, rendered report inspection, browser QA, Deployment acceptance or production release.
+
+
+## Expanded independent calculation batch — 30 December 2026
+
+The selected synthetic expected-output suite has been expanded from 16 to 28 cases (V01–V28).
+
+- V17–V18: EBIT and profit before tax.
+- V19–V20: quick assets and quick ratio.
+- V21–V22: total liabilities to equity and total liabilities to assets.
+- V23–V25: interest coverage, return on assets using closing assets and return on equity using closing equity.
+- V26–V28: five-day inventory release, receivables release and payables preservation illustrations.
+
+Code/test commit: `36a4919d9d4d2426723e9a44e92fda8987be82ba`. Updated register: `docs/independent-calculation-verification-register.md`; reviewer workpaper: `docs/credit-risk-independent-review-workpaper-template.md`; master mapping: `docs/master-financial-computation-register.md`; methodology change log: `docs/financial-methodology-change-log.md`.
+
+The new expected values are asserted by automated tests against fixed synthetic inputs. They have not been independently signed off by a Credit & Risk reviewer. The selected set still does not cover every formula, proxy, accounting classification, stress branch or exception path.
