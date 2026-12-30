@@ -30,6 +30,12 @@ test('rejects missing, negative and non-finite values', () => {
   }
 });
 
+test('rejects array and object coercion rather than converting them to numbers', () => {
+  for (const invalid of [[], [1], {}, { amount: 100 }]) {
+    assert.throws(() => calculateWorkingCapitalCycle({ ...sample, inventory: invalid }), /number or numeric text/);
+  }
+});
+
 test('rejects zero denominators', () => {
   assert.throws(() => calculateWorkingCapitalCycle({ ...sample, cogs: 0 }), /greater than zero/);
   assert.throws(() => calculateWorkingCapitalCycle({ ...sample, sales: 0 }), /greater than zero/);
