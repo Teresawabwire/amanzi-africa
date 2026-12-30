@@ -5,7 +5,7 @@
 **Authority:** Credit & Risk Methodology Clearance AA-CR-MC-001 v1.0, dated 29 December 2026  
 **Development branch:** `feature/shared-financial-engine-foundation`  
 **Pull request:** https://github.com/Teresawabwire/amanzi-africa/pull/31  
-**Latest PR head:** `4870fd64977ed37dc33574ae987844cd26fc76d7`. Latest calculation-code/test head: `c6f917a592b1993ef5a0e00bd4866977f60532ac`; the later `4870fd6` commit updates documentation only.  
+**Latest PR head at the 30 December 2026 evidence refresh:** `ae5230f4e1c5ad3d867048f2f1e47a993acd8ebe`. Calculation-code/test head: `c6f917a592b1993ef5a0e00bd4866977f60532ac`; subsequent commits in this evidence refresh are documentation-only.  
 **Status:** APPROVED WITH CONDITIONS — CONTROLLED DEVELOPMENT AND INTEGRATION TESTING ONLY
 
 ## 1. Purpose of this review pack
@@ -40,7 +40,7 @@ Credit & Risk is requested to review the implementation against AA-CR-MC-001 v1.
 - `docs/risk-taxonomy-and-classification.md`
 - `docs/credit-controls-registers.md`
 - `docs/credit-risk-deployment-response-register.md`
-- `docs/independent-calculation-verification-register.md`
+- `docs/independent-calculation-verification-register.md`\n- `docs/credit-risk-independent-review-workpaper-template.md`
 - `docs/integrated-credit-assessment-synthetic-fixture.md`
 - `docs/financial-engine-exception-register.md`
 - `docs/financial-methodology-change-log.md`
@@ -70,7 +70,7 @@ The independent calculation pack contains 16 reference cases (V01–V16). Additi
 
 ## 5. Synthetic report and test-data restriction
 
-The integrated fixture is `SYN-AA-2026-001`. It uses synthetic KES values only and includes all 16 sections required by the clearance. Four source-aware interpretation records (revenue, CCC, CFADS and DSCR) are integrated into section 3.
+The integrated fixture is `SYN-AA-2026-001`. It uses synthetic KES values only and includes all 16 sections required by the clearance. Four source-aware interpretation records (revenue, CCC, CFADS and DSCR) are integrated into section 3. All 23 raw financial inputs consumed by the financial analysis are mapped to synthetic source records, with source ID, amount, currency, period, reference and verification-status checks. The traceability result remains linked pending independent verification; these mappings do not authenticate source evidence.
 
 The report is marked `NOT_FOR_CLIENT_OR_LENDER_USE`; production use is false; human review is required. Risk ratings remain uncalibrated, proposed covenants remain unapproved and pre-drawdown conditions remain unverified.
 
@@ -121,7 +121,7 @@ Until separate written production-use clearance and Founder release approval:
 
 ## 9. Development preview
 
-There is no verified current-head preview for PR head `4870fd64977ed37dc33574ae987844cd26fc76d7`. Vercel bot notices on PR #31 report the project deployment API quota was exceeded (more than 100 deployments in the daily period), so preview rebuilds were blocked at the time of the latest check. The older READY deployment recorded in earlier versions of this pack is not evidence for the current PR head and must not be used as current acceptance evidence.
+There is no verified current-head preview for PR head `ae5230f4e1c5ad3d867048f2f1e47a993acd8ebe`. Vercel bot notices on PR #31 report the project deployment API quota was exceeded (more than 100 deployments in the daily period), so preview rebuilds were blocked at the time of the latest check. The older READY deployment recorded in earlier versions of this pack is not evidence for the current PR head and must not be used as current acceptance evidence.
 
 The connected browser interface available in this session is read-only and cannot navigate to the current preview or perform clicks, input, screenshots or print-dialog checks. Rendered desktop/mobile interaction, Hasibu report output, print layout and end-to-end browser acceptance therefore remain **not completed**. Preview readiness is not browser acceptance, Credit & Risk approval or production-use clearance.
 
@@ -130,7 +130,7 @@ The connected browser interface available in this session is read-only and canno
 - Formal validation request: [GitHub Issue #33](https://github.com/Teresawabwire/amanzi-africa/issues/33), issued 29 December 2026 under Founder approval.
 - Finding-by-finding response register: `docs/credit-risk-deployment-response-register.md`.
 - CR-001: fixed DSO/DIO cut-offs and fixed CCC interpretation band were removed from Hasibu/CCC guidance. The facility pathway now follows the client's stated financing purpose; no fixed tenor is prescribed. Automated tests passed on calculation-code baseline `b5ce387`; independent Credit & Risk review remains required.
-- CR-005/006: Automated tests are passing, but interactive browser QA and output-level review are still open. The current session's browser connection is read-only; it cannot drive the current preview. Deployment must execute the desktop/mobile checklist and attach dated screenshots, browser/device details, test values and expected/actual results.
+- CR-003: The 16-case synthetic expected-output register is supported by a new blank independent reviewer workpaper template at `docs/credit-risk-independent-review-workpaper-template.md`. No reviewer entries or independent sign-off have been completed. The 16 cases do not cover every formula in the master computation register.\n- CR-005/006: Automated tests are passing, but interactive browser QA and output-level review are still open. The current session's browser connection is read-only; it cannot drive the current preview. Deployment must execute the desktop/mobile checklist and attach dated screenshots, browser/device details, test values and expected/actual results.
 - CR-010: The official source `Amanzi_Africa_Letterhead_Designs.pdf` was inspected (three A4 stationery designs). The current `hasibu-lite.js` report generator still creates its own HTML logo header and custom footer; it does not use the official letterhead. This remains a confirmed report-output defect and release blocker. Founder approval exists for a separate continuation-page version using the same artwork without the preprinted page number. The actual stationery assets, application integration and output QA remain outstanding.
 - No real client documents, uploads, OCR or third-party AI processing were used.
 
@@ -149,3 +149,10 @@ The connected browser interface available in this session is read-only and canno
 | Reviewer signature / approval record | |
 
 **Current governance conclusion:** AA-CR-MC-001 v1.0 authorises controlled development and integration testing only. This review pack requests independent validation; it does not change that status.
+
+
+## 12. Independent reviewer workpaper — 30 December 2026
+
+A blank controlled template has been added at `docs/credit-risk-independent-review-workpaper-template.md`. It provides fields for independent expected values, actual module outputs, variance, tolerance, evidence reference, disposition, findings, reviewer identity and conclusion for V01–V16. It also explicitly identifies additional formula areas that require reviewer consideration beyond the 16 selected reference cases.
+
+The template is intentionally blank. It is a preparation aid and does not mean a Credit & Risk reviewer has performed or signed the work. The 16-case automated assertions and 23-input traceability tests remain development evidence only.
