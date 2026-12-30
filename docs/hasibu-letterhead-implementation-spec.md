@@ -104,3 +104,16 @@ Local derivative checks:
 The raster derivatives were visually inspected. The continuation derivative has no preprinted page numeral; the remaining stationery artwork is retained. The image conversion uses a 32-colour optimized palette at the stated dimensions to keep file sizes practical; visual comparison against the source render shows only palette quantisation and the intentional numeral omission. These assets currently exist in the active working container only. They have **not** yet been committed to GitHub or integrated into `hasibu-lite.js`. No application-rendered PDF or print QA is claimed.
 
 **Outstanding integration:** add the two verified PNGs under `assets/letterhead/`, add the exact logo master without recompression, update `hasibu-lite.js` to use explicit A4 first-page/continuation pagination and sequential numbering, and run synthetic one-page and three-page output tests.
+
+
+## 10. Founder direction and report-template implementation — 30 December 2026
+
+Founder confirmed that the exact official logo master is to be placed at the top right of page one. The approved continuation-page design remains without a logo. Founder also updated the official formal-document typeface to **Garamond, 12 pt**.
+
+Completed in the report template:
+- Added `assets/AMANZI_AFRICA_OFFICIAL_LOGO_MASTER.webp` from the approved Library master without recompression. Its Git blob SHA is `550614c20c0307c760105d5b30117df725471f75`, matching the independently computed Git blob hash for the original file bytes.
+- Updated `hasibu-lite.js` to reference that exact asset and position it at the top right of the report header.
+- Changed the report's body typography to Garamond 12 pt, with Garamond used for headings, metric values, tables and list text. Smaller sizes are retained only for dense table/list content; the formal base size is 12 pt.
+- Added automated source-contract tests for exact logo path, top-right positioning and Garamond 12 pt.
+
+This is a report-template update, not yet end-to-end stationery integration. The live report still uses its HTML header/footer and does not yet apply the approved first-page and continuation artwork as page backgrounds. No current-application rendered PDF or browser print QA is claimed. The SVG/raster stationery derivatives remain in the working container and must be committed with an asset-integrity check before the page-aware renderer can be completed.
