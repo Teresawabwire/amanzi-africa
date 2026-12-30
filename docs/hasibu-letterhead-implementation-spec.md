@@ -89,3 +89,18 @@ The approved source file `Amanzi_Africa_Letterhead_Designs.pdf` was located in t
 The PDF's preprinted page numeral is 1 on each page. The continuation derivative must omit only that numeral; the first-page derivative retains page 1. The official logo master is available separately as `AMANZI_AFRICA_OFFICIAL_LOGO_MASTER.webp`, SHA-256 `0be999ab035185b0f9c442c5dfda1d5080bbbd33fa299abd38b8e997a1b6b86f`. Do not use a repository copy of the logo until its bytes are verified against this master. Place the original master file as a separate image in the report header without modifying its artwork.
 
 Source retrieval resolves the prior access blocker. It does not complete asset derivation, renderer integration or rendered output QA. Deployment must preserve the original PDF unchanged and document the derived assets, page dimensions/resolution, precise numeral omission and logo byte-verification result.
+
+
+## 9. Derived artwork verification — 30 December 2026
+
+The source PDF was rendered locally at 200 DPI using Poppler `pdftoppm`. The first-page artwork was derived from source page 1. The continuation artwork was derived from source page 2 by omitting only the preprinted page-number glyph group; the footer, tagline, gold rule, top curves and contact details were retained. Both raster derivatives are A4 at 1654 × 2339 pixels and approximately 200 DPI.
+
+Local derivative checks:
+- First-page derivative SHA-256: `8d914a82644787552f1390faa8893a1c66dba11a205e9e9f3c9de48fd9884194`.
+- Continuation derivative SHA-256: `12b7341213c8a4f30563281076dce0e4cbcfeea199c49608089ba2081cfc39df`.
+- Original PDF SHA-256: `b1c57927c03673c0d29631136968c433ef0918a5745d5200b25fea666868282e`.
+- Logo master SHA-256 remains `0be999ab035185b0f9c442c5dfda1d5080bbbd33fa299abd38b8e997a1b6b86f`.
+
+The raster derivatives were visually inspected. The continuation derivative has no preprinted page numeral; the remaining stationery artwork is retained. The image conversion uses a 32-colour optimized palette at the stated dimensions to keep file sizes practical; visual comparison against the source render shows only palette quantisation and the intentional numeral omission. These assets currently exist in the active working container only. They have **not** yet been committed to GitHub or integrated into `hasibu-lite.js`. No application-rendered PDF or print QA is claimed.
+
+**Outstanding integration:** add the two verified PNGs under `assets/letterhead/`, add the exact logo master without recompression, update `hasibu-lite.js` to use explicit A4 first-page/continuation pagination and sequential numbering, and run synthetic one-page and three-page output tests.
