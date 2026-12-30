@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const { calculateWorkingCapitalCycle } = require('../financial-engine');
 const { calculateFinancialAnalysis } = require('../financial-analysis');
 const { calculateFacilityScenarios } = require('../facility-scenarios');
+const { createCfadsReconciliation } = require('../cfads-reconciliation');
 
 const close = (actual, expected, label) => assert.ok(Math.abs(actual - expected) < 1e-8, label + ': expected ' + expected + ', received ' + actual);
 const wcInput = { cogs:24000000, sales:36000000, purchases:20000000, inventory:3500000, receivables:4000000, payables:2000000 };
@@ -102,4 +103,34 @@ test('V27 five-day receivables release illustration',()=>{
 });
 test('V28 five-day payables preservation illustration',()=>{
  close(calculateWorkingCapitalCycle(wcInput).fiveDayPayablesPreservation,273972.602739726,'five-day payables preservation');
+});
+
+
+test('V29 CFADS bridge: starting operating cash flow less explicit capital expenditure',()=>{
+ const r=createCfadsReconciliation({
+  currency:'KES',periodStart:'2025-07-01',periodEnd:'2026-06-30',
+  startingOperatingCashFlow:950000,
+  adjustments:[{id:'ADJ-01',category:'capital_expenditure',description:'Cash capital expenditure',amount:250000,direction:'subtract',rationale:'Synthetic test adjustment',sourceReference:'SYN-CF-01',verificationStatus:'management_declared'}]
+ });
+ assert.equal(r.cashAvailableForDebtService,700000);
+});
+test('V30 zero-rate monthly facility payment: principal divided by tenor',()=>{
+ const r=calculateFacilityScenarios({...facilityInput,annualInterestRatePercent:0,stressScenarios:[]});
+ assert.equal(r.base.proposedMonthlyPayment,100000);
+});
+test('V31 zero-rate total repayments: monthly payment multiplied by tenor',()=>{
+ const r=calculateFacilityScenarios({...facilityInput,annualInterestRatePercent:0,stressScenarios:[]});
+ assert.equal(r.base.totalProposedRepayments,1200000);
+});
+test('V32 zero-rate total interest: total repayments less principal',()=>{
+ const r=calculateFacilityScenarios({...facilityInput,annualInterestRatePercent:0,stressScenarios:[]});
+ assert.equal(r.base.totalInterestOverTenor,0);
+});
+test('V33 stressed CFADS after an explicit 20 percent reduction',()=>{
+ const r=calculateFacilityScenarios(facilityInput);
+ assert.equal(r.stressScenarios[0].stressedMonthlyCashAvailableForDebtService,144000);
+});
+test('V34 stressed monthly repayment after a 3 percentage-point rate increase',()=>{
+ const r=calculateFacilityScenarios(facilityInput);
+ close(r.stressScenarios[1].proposedMonthlyPayment,108309.97481418865,'stressed monthly payment');
 });
