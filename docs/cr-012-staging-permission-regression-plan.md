@@ -86,3 +86,17 @@ Read-only Supabase project discovery was performed after this plan was prepared:
 - No separately identified staging project or branch was returned.
 
 The single discovered project is the known client portal project and is **not assumed to be staging**. It was not queried for schema/function ACL changes, and no SQL was executed. No staging permission tests were run. This confirms the staging-target blocker remains unresolved; Deployment must provide an isolated non-production target or explicitly establish one through the normal approved process.
+
+
+## 8. Zero-budget Phase 1 disposition — 30 December 2026
+
+Founder direction is that all remaining solutions must be delivered at no additional cost. Accordingly:
+
+- Do not request a staging-branch cost quotation and do not create a Supabase branch.
+- Do not incur new Supabase compute, hosting, subscription, contractor or other infrastructure charges for CR-012.
+- Continue the no-cost work: static review of the function definition and caller, review of effective privileges from existing evidence, source-level tests, a documented migration proposal and a synthetic regression matrix.
+- Keep the live client-portal database grants, function, Auth configuration, schema, Storage and RLS unchanged.
+- Do not represent static review or synthetic tests as execution of S01–S10. Those tests require an isolated authorised staging target and remain **not executed**.
+- Revisit live permission-change testing only if a genuinely no-cost isolated environment becomes available and its identity and rollback controls are independently confirmed. Any production change remains separately prohibited.
+
+This is a cost-control decision, not a security acceptance or closure of CR-012. The residual production permission risk remains open and must be disclosed until an isolated test and authorised remediation are completed.
