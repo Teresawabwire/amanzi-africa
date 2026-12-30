@@ -74,7 +74,7 @@ Ratios are descriptive calculations only. A zero denominator returns unavailable
 |---|---|---|---|
 | CF-01 | Signed adjustment | Add = +amount; subtract = −amount | Unique ID, category, description, rationale, source reference and verification status required |
 | CF-02 | Total adjustments | Sum of signed adjustments | No duplicate adjustment IDs; review double counting |
-| CF-03 | CFADS | Starting operating cash flow + total signed adjustments | No default bridge or inferred tax, capex, working-capital or non-recurring adjustments; source verification is not automatic |
+| CF-03 | CFADS | Starting operating cash flow + total signed adjustments | No default bridge or inferred tax, capex, working-capital or non-recurring adjustments; source verification is not automatic | V29
 
 The CFADS definition is case-specific and must be reconciled to the applicable lender/analyst definition. A calculated bridge is not a credit decision or affordability conclusion.
 
@@ -84,13 +84,13 @@ The CFADS definition is case-specific and must be reconciled to the applicable l
 
 | ID | Computation | Formula | Required controls |
 |---|---|---|---|
-| FAC-01 | Monthly payment, zero rate | Principal ÷ tenor months | Positive principal; positive whole-month tenor |
+| FAC-01 | Monthly payment, zero rate | Principal ÷ tenor months | Positive principal; positive whole-month tenor | V30
 | FAC-02 | Monthly payment, non-zero rate | (P × r × (1+r)^n ÷ ((1+r)^n − 1)), where monthly rate (r) = nominal annual rate ÷ 12 and (n) = months | Equal monthly amortisation assumption; fees, insurance, taxes, grace periods, balloon payments and irregular dates excluded |
-| FAC-03 | Total proposed repayments | Monthly payment × tenor months | Illustrative equal instalments |
-| FAC-04 | Total interest | Total proposed repayments − principal | Excludes fees and other charges |
+| FAC-03 | Total proposed repayments | Monthly payment × tenor months | Illustrative equal instalments | V31
+| FAC-04 | Total interest | Total proposed repayments − principal | Excludes fees and other charges | V32
 | FAC-05 | Base DSCR | Monthly CFADS ÷ (proposed monthly payment + existing monthly debt service) | Inputs must be monthly and period-aligned |
-| FAC-06 | Stressed CFADS | Base CFADS × (1 − CFADS reduction %) | Scenario reduction explicitly supplied; no silent stress assumption |
-| FAC-07 | Stressed payment | FAC-02 using annual rate plus supplied rate increase | Scenario-specific rate shock explicitly supplied |
+| FAC-06 | Stressed CFADS | Base CFADS × (1 − CFADS reduction %) | Scenario reduction explicitly supplied; no silent stress assumption | V33
+| FAC-07 | Stressed payment | FAC-02 using annual rate plus supplied rate increase | Scenario-specific rate shock explicitly supplied | V34
 | FAC-08 | Stressed DSCR | Stressed CFADS ÷ (stressed proposed payment + existing monthly debt service) | Existing debt service is held constant by the current model; this assumption must be reviewed for each case |
 
 The model has no default facility size, rate, tenor, DSCR threshold or policy limit. Results are scenarios, not a facility recommendation or lending approval.
