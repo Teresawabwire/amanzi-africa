@@ -90,6 +90,12 @@ test('rejects null, blank and boolean values rather than coercing them to zero',
   }
 });
 
+test('rejects array and object coercion rather than converting them to numbers', () => {
+  for (const invalid of [[], [1], {}, { amount: 100 }]) {
+    assert.throws(() => calculateFinancialAnalysis({ ...sample, incomeStatement: { ...sample.incomeStatement, revenue: invalid } }), /number or numeric text/);
+  }
+});
+
 test('rejects finite statement inputs whose derived totals overflow', () => {
   const extreme = structuredClone(sample);
   extreme.balanceSheet.cash = 1e308;
