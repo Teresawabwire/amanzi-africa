@@ -56,7 +56,7 @@ All monetary values are KES. Working-capital inputs are annual flows and average
 
 ## Actual-result recording
 
-The Node test suite asserts all 34 cases against the expected results. CI run status is the execution evidence; a passing run confirms these 28 assertions executed successfully on the tested commit. It does not replace a separately documented independent reviewer sign-off. Reviewer name, date, recalculation workpaper reference and disposition must be completed by Credit & Risk before any production-use clearance.
+The Node test suite asserts all 34 cases against the expected results. CI run status is the execution evidence; a passing run confirms all 34 automated synthetic test cases executed successfully on the tested commit. It does not replace a separately documented independent reviewer sign-off. Reviewer name, date, recalculation workpaper reference and disposition must be completed by Credit & Risk before any production-use clearance.
 
 ## Boundaries
 
