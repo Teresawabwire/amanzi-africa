@@ -5,7 +5,7 @@
 **Authority:** Credit & Risk Methodology Clearance AA-CR-MC-001 v1.0, dated 29 December 2026  
 **Development branch:** `feature/shared-financial-engine-foundation`  
 **Pull request:** https://github.com/Teresawabwire/amanzi-africa/pull/31  
-**Latest PR head before the 30 December 2026 expanded calculation batch:** `b1fba20e75f0001a9526efd173c75f951aee77f5`. Expanded test commit: `36a4919d9d4d2426723e9a44e92fda8987be82ba`; follow-on evidence documentation is being updated on the same development branch.  
+**Latest expanded calculation evidence commit:** `36a4919d9d4d2426723e9a44e92fda8987be82ba`. Follow-on documentation commits update the 28-case register and reviewer template; current PR head is recorded in the latest response-register entry.  
 **Status:** APPROVED WITH CONDITIONS — CONTROLLED DEVELOPMENT AND INTEGRATION TESTING ONLY
 
 ## 1. Purpose of this review pack
@@ -50,7 +50,7 @@ Credit & Risk is requested to review the implementation against AA-CR-MC-001 v1.
 
 The repository workflow is `.github/workflows/financial-engine-tests.yml`; it executes `node --test tests/*.test.js` using Node.js 20.
 
-The 28-case expanded test suite is being run on the current development head. Latest successful baseline before this expansion: head `b1fba20e75f0001a9526efd173c75f951aee77f5`, push run `52686348129` and pull-request run `52686353066`, both SUCCESS with 132 tests passed and zero failed. This prior result does not cover the new V17–V28 assertions.
+The expanded V17–V28 test assertions are included in the current branch. The latest successful pre-expansion baseline was head `b1fba20e75f0001a9526efd173c75f951aee77f5`, push run `52686348129` and pull-request run `52686353066`, both SUCCESS with 132 tests passed and zero failed. CI for the expanded head must be checked separately; baseline results do not cover the new assertions.
 
 Test files include:
 - `tests/financial-engine.test.js`
@@ -65,7 +65,7 @@ Test files include:
 - `tests/independent-calculation-verification.test.js`
 - `tests/hasibu-guidance.test.js`
 
-The independent calculation pack previously contained 16 reference cases (V01–V28); the expanded batch adds V17–V28, bringing the selected automated expected-output set to 28 cases. Additional boundary tests cover missing/blank/boolean inputs, zero denominators, impossible dates, unsupported verification states, negative cash-flow observations, and invalid facility assumptions.
+The independent calculation pack now contains 28 selected reference cases (V01–V28). V17–V25 add financial statement subtotals, liquidity/leverage/coverage and closing-balance return ratios; V26–V28 add the three five-day working-capital illustrations. Additional boundary tests cover missing/blank/boolean inputs, zero denominators, impossible dates, unsupported verification states, negative cash-flow observations, and invalid facility assumptions.
 
 **Important distinction:** automated tests demonstrate only that the encoded assertions passed. They do not constitute Credit & Risk's independent recalculation, methodology sign-off, browser QA or production-use clearance.
 
@@ -122,7 +122,7 @@ Until separate written production-use clearance and Founder release approval:
 
 ## 9. Development preview
 
-There is no verified current-head preview for PR head `ae5230f4e1c5ad3d867048f2f1e47a993acd8ebe`. Vercel bot notices on PR #31 report the project deployment API quota was exceeded (more than 100 deployments in the daily period), so preview rebuilds were blocked at the time of the latest check. The older READY deployment recorded in earlier versions of this pack is not evidence for the current PR head and must not be used as current acceptance evidence.
+There is no verified current-head preview for the latest expanded calculation branch. The current response register records the latest checked PR head and Vercel limitation. Vercel bot notices on PR #31 report the project deployment API quota was exceeded (more than 100 deployments in the daily period), so preview rebuilds were blocked at the time of the latest check. The older READY deployment recorded in earlier versions of this pack is not evidence for the current PR head and must not be used as current acceptance evidence.
 
 The connected browser interface available in this session is read-only and cannot navigate to the current preview or perform clicks, input, screenshots or print-dialog checks. Rendered desktop/mobile interaction, Hasibu report output, print layout and end-to-end browser acceptance therefore remain **not completed**. Preview readiness is not browser acceptance, Credit & Risk approval or production-use clearance.
 
