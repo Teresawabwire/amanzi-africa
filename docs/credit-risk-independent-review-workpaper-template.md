@@ -27,7 +27,7 @@ Record the variance as **actual minus independent expected**. State the toleranc
 
 A passing automated test is not reviewer sign-off. Do not mark an item accepted solely because CI passed.
 
-## 3. Sixteen synthetic calculation workpapers
+## 3. Twenty-eight synthetic calculation workpapers
 
 All monetary values are KES. The input set and expected reference values are in `docs/independent-calculation-verification-register.md`. Reviewer must independently reproduce them and verify the actual output from the reviewed code head.
 
@@ -48,11 +48,11 @@ All monetary values are KES. The input set and expected reference values are in 
 | V13 | Free cash flow | KES 800,000 | | | | |
 | V14 | Monthly amortising payment | KES 106,618.54641401 | | | | |
 | V15 | Total interest over tenor | KES 79,422.55696812 | | | | |
-| V16 | Combined downside DSCR | 1.1222821936x | | | | |
+| V16 | Combined downside DSCR | 1.1222821936x | | | | |\n| V17 | EBIT | KES 2,000,000 | | | | |\n| V18 | Profit before tax | KES 1,800,000 | | | | |\n| V19 | Quick assets | KES 2,000,000 | | | | |\n| V20 | Quick ratio | 1.1111111111x | | | | |\n| V21 | Total liabilities to equity | 1.1621621622x | | | | |\n| V22 | Total liabilities to assets | 53.75% | | | | |\n| V23 | Interest coverage | 10.0x | | | | |\n| V24 | Return on assets (closing assets) | 16.875% | | | | |\n| V25 | Return on equity (closing equity) | 36.4864864865% | | | | |\n| V26 | Five-day inventory release illustration | KES 328,767.12328767 | | | | |\n| V27 | Five-day receivables release illustration | KES 493,150.68493151 | | | | |\n| V28 | Five-day payables preservation illustration | KES 273,972.60273973 | | | | |
 
 ## 4. Additional material formula coverage — required reviewer decision
 
-The 16-case pack is a selected verification set, not proof that every formula and ratio has been independently recalculated. The reviewer must decide and document whether to extend workpapers to the following items before recommending any further acceptance:
+The 28-case pack is an expanded selected verification set, not proof that every formula and ratio has been independently recalculated. The reviewer must decide and document whether to extend workpapers to the following items before recommending any further acceptance:
 
 - **Working capital:** five-day inventory release, five-day receivables release, five-day payables preservation; applicability of inventory/receivables/payables measures to the business model; proxy inputs for credit sales and credit purchases.
 - **Income statement:** EBIT, profit before tax, all profitability margins and the treatment of signed tax/interest inputs.
@@ -90,7 +90,7 @@ Use explicit dispositions: **Accepted**, **Accepted with conditions**, **Rejecte
 
 | Question | Reviewer response |
 |---|---|
-| Were all 16 reference cases independently recalculated? | |
+| Were all 28 reference cases independently recalculated? | |
 | Were additional material formulas reviewed or explicitly excluded? | |
 | Were all material variances explained and dispositioned? | |
 | Were input definitions, proxies, periods and assumptions challenged? | |
