@@ -310,3 +310,13 @@ The selected synthetic expected-output suite has been expanded from 28 to 34 cas
 - V34: stressed monthly repayment after a three-percentage-point annual rate increase.
 
 Test commit: `a9f8a5f57cab9572733c71cb1afabfd00ff6ff94`. Supporting documentation and reviewer template updated. CI for this latest test commit must be checked before acceptance. The independent reviewer template remains blank; no Credit & Risk sign-off is implied.
+
+
+### 34-case CFADS/facility expansion — CI confirmation
+
+The expanded calculation test commit `a9f8a5f57cab9572733c71cb1afabfd00ff6ff94` passed the full Node test suite in both workflow contexts:
+
+- Push run `52687323099`: SUCCESS; 150 passed, 0 failed.
+- Pull-request run `52687329570`: SUCCESS; 150 passed, 0 failed.
+
+The six new cases V29–V34 executed successfully. This is automated synthetic evidence only. Independent reviewer recalculation and sign-off remain outstanding. The latest documentation-only commits are subject to their own CI checks; no production clearance is implied.
