@@ -22,3 +22,12 @@ test('CCC page continues to provide manual entry and does not process uploaded f
   }
   assert.doesNotMatch(script, /financial-accounts-pdf|\.files\[0\]|storage\.from\(/i);
 });
+
+
+test('CCC calculation failure restores the form controls for retry', () => {
+  assert.match(script, /try\s*\{\s*const result=window\.AmanziFinancialEngine\.calculateWorkingCapitalCycle\(v\);/);
+  assert.match(script, /catch \(err\)/);
+  assert.match(script, /calculate\.disabled=false/);
+  assert.match(script, /bar\.classList\.remove\('is-calculating'\)/);
+  assert.match(script, /The figures could not be calculated/);
+});
