@@ -288,3 +288,13 @@ The selected synthetic expected-output suite has been expanded from 16 to 28 cas
 Code/test commit: `36a4919d9d4d2426723e9a44e92fda8987be82ba`. Updated register: `docs/independent-calculation-verification-register.md`; reviewer workpaper: `docs/credit-risk-independent-review-workpaper-template.md`; master mapping: `docs/master-financial-computation-register.md`; methodology change log: `docs/financial-methodology-change-log.md`.
 
 The new expected values are asserted by automated tests against fixed synthetic inputs. They have not been independently signed off by a Credit & Risk reviewer. The selected set still does not cover every formula, proxy, accounting classification, stress branch or exception path.
+
+
+### Expanded calculation batch — CI evidence confirmation
+
+The expanded test/code head `90ef626c097c77be04516a8ea6c6376daa9d9577` completed the full workflow `node --test tests/*.test.js` in both event contexts:
+
+- Push run `52686974281`: SUCCESS; 144 tests passed, 0 failed.
+- Pull-request run `52686977379`: SUCCESS; 144 tests passed, 0 failed.
+
+The 12 new assertions V17–V28 therefore executed successfully in CI. The latest follow-on documentation-only commit normalises review-pack line breaks; its own CI status is tracked separately. This evidence remains automated synthetic testing, not independent Credit & Risk recalculation or sign-off.
