@@ -25,6 +25,7 @@
     status.textContent='Checking the operating cycle and preparing your report…';
     bar.classList.add('is-calculating');
     window.setTimeout(()=>{
+      try {
       const result=window.AmanziFinancialEngine.calculateWorkingCapitalCycle(v);
       const dio=result.inventoryDays, dso=result.receivableDays, dpo=result.payableDays, ccc=result.cashConversionCycle;
       const net=result.netOperatingWorkingCapital;
@@ -54,6 +55,14 @@
       calculate.disabled=false;calculate.innerHTML=original;bar.classList.remove('is-calculating');
       status.textContent='Your CCC report is ready';
       $('ccc-results').scrollIntoView({behavior:'smooth',block:'nearest'});
+      } catch (err) {
+        error.hidden=false;
+        error.textContent='These figures are outside the supported calculation range. Please review the amounts and try again. If the problem continues, contact Amanzi Africa for assistance.';
+        calculate.disabled=false;
+        calculate.innerHTML=original;
+        bar.classList.remove('is-calculating');
+        status.textContent='The figures could not be calculated — please review and try again';
+      }
     },900);
   });
   form.addEventListener('reset',()=>{
