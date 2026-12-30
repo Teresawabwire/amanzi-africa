@@ -5,7 +5,7 @@
 **Authority:** Credit & Risk Methodology Clearance AA-CR-MC-001 v1.0, dated 29 December 2026  
 **Development branch:** `feature/shared-financial-engine-foundation`  
 **Pull request:** https://github.com/Teresawabwire/amanzi-africa/pull/31  
-**Latest expanded calculation evidence commit:** `36a4919d9d4d2426723e9a44e92fda8987be82ba`. Follow-on documentation commits update the 28-case register and reviewer template; current PR head is recorded in the latest response-register entry.  
+**Latest expanded calculation test commit:** `a9f8a5f57cab9572733c71cb1afabfd00ff6ff94`. The latest evidence/documentation commit before this review-pack refresh is `9d8d41aee691108acbe64fe6a60406239415f7ba`; current PR head is recorded in the latest response-register entry.  
 **Status:** APPROVED WITH CONDITIONS — CONTROLLED DEVELOPMENT AND INTEGRATION TESTING ONLY
 
 ## 1. Purpose of this review pack
@@ -50,7 +50,7 @@ Credit & Risk is requested to review the implementation against AA-CR-MC-001 v1.
 
 The repository workflow is `.github/workflows/financial-engine-tests.yml`; it executes `node --test tests/*.test.js` using Node.js 20.
 
-The expanded V17–V28 test assertions are included in the current branch. The latest successful pre-expansion baseline was head `b1fba20e75f0001a9526efd173c75f951aee77f5`, push run `52686348129` and pull-request run `52686353066`, both SUCCESS with 132 tests passed and zero failed. CI for the expanded head must be checked separately; baseline results do not cover the new assertions.
+The expanded V17–V34 test assertions are included in the current branch. The latest successful pre-expansion baseline was head `b1fba20e75f0001a9526efd173c75f951aee77f5`, push run `52686348129` and pull-request run `52686353066`, both SUCCESS with 132 tests passed and zero failed. CI for the expanded head must be checked separately; baseline results do not cover the new assertions.
 
 Test files include:
 - `tests/financial-engine.test.js`
@@ -65,7 +65,7 @@ Test files include:
 - `tests/independent-calculation-verification.test.js`
 - `tests/hasibu-guidance.test.js`
 
-The independent calculation pack now contains 28 selected reference cases (V01–V34). V17–V25 add financial statement subtotals, liquidity/leverage/coverage and closing-balance return ratios; V26–V28 add the three five-day working-capital illustrations. Additional boundary tests cover missing/blank/boolean inputs, zero denominators, impossible dates, unsupported verification states, negative cash-flow observations, and invalid facility assumptions.
+The independent calculation pack now contains 34 selected reference cases (V01–V34). V17–V25 add financial statement subtotals, liquidity/leverage/coverage and closing-balance return ratios; V26–V28 add the three five-day working-capital illustrations; V29–V34 add a CFADS bridge, zero-rate repayment and explicit stressed cash-flow/payment cases. Additional boundary tests cover missing/blank/boolean inputs, zero denominators, impossible dates, unsupported verification states, negative cash-flow observations, and invalid facility assumptions.
 
 **Important distinction:** automated tests demonstrate only that the encoded assertions passed. They do not constitute Credit & Risk's independent recalculation, methodology sign-off, browser QA or production-use clearance.
 
@@ -131,7 +131,7 @@ The connected browser interface available in this session is read-only and canno
 - Formal validation request: [GitHub Issue #33](https://github.com/Teresawabwire/amanzi-africa/issues/33), issued 29 December 2026 under Founder approval.
 - Finding-by-finding response register: `docs/credit-risk-deployment-response-register.md`.
 - CR-001: fixed DSO/DIO cut-offs and fixed CCC interpretation band were removed from Hasibu/CCC guidance. The facility pathway now follows the client's stated financing purpose; no fixed tenor is prescribed. Automated tests passed on calculation-code baseline `b5ce387`; independent Credit & Risk review remains required.
-- CR-003: The expanded 28-case synthetic expected-output register is supported by the blank independent reviewer workpaper template at `docs/credit-risk-independent-review-workpaper-template.md`. No reviewer entries or independent sign-off have been completed. The 34 cases do not cover every formula or exception branch in the master computation register.
+- CR-003: The expanded 34-case synthetic expected-output register is supported by the blank independent reviewer workpaper template at `docs/credit-risk-independent-review-workpaper-template.md`. No reviewer entries or independent sign-off have been completed. The 34 cases do not cover every formula or exception branch in the master computation register.
 - CR-005/006: Automated tests are passing, but interactive browser QA and output-level review are still open. The current session's browser connection is read-only; it cannot drive the current preview. Deployment must execute the desktop/mobile checklist and attach dated screenshots, browser/device details, test values and expected/actual results.
 - CR-010: The official source `Amanzi_Africa_Letterhead_Designs.pdf` was inspected (three A4 stationery designs). The current `hasibu-lite.js` report generator still creates its own HTML logo header and custom footer; it does not use the official letterhead. This remains a confirmed report-output defect and release blocker. Founder approval exists for a separate continuation-page version using the same artwork without the preprinted page number. The actual stationery assets, application integration and output QA remain outstanding.
 - No real client documents, uploads, OCR or third-party AI processing were used.
@@ -155,9 +155,9 @@ The connected browser interface available in this session is read-only and canno
 
 ## 12. Independent reviewer workpaper — 30 December 2026
 
-A blank controlled template has been added at `docs/credit-risk-independent-review-workpaper-template.md`. It provides fields for independent expected values, actual module outputs, variance, tolerance, evidence reference, disposition, findings, reviewer identity and conclusion for V01–V28. It also identifies additional formula areas requiring reviewer consideration beyond the 28 selected reference cases.
+A blank controlled template has been added at `docs/credit-risk-independent-review-workpaper-template.md`. It provides fields for independent expected values, actual module outputs, variance, tolerance, evidence reference, disposition, findings, reviewer identity and conclusion for V01–V34. It also identifies additional formula areas requiring reviewer consideration beyond the 34 selected reference cases.
 
-The template is intentionally blank. It is a preparation aid and does not mean a Credit & Risk reviewer has performed or signed the work. The 28-case automated assertions and 23-input traceability tests remain development evidence only.
+The template is intentionally blank. It is a preparation aid and does not mean a Credit & Risk reviewer has performed or signed the work. The 34-case automated assertions and 23-input traceability tests remain development evidence only.
 
 
 ## Additional CFADS and facility stress cases — 30 December 2026
