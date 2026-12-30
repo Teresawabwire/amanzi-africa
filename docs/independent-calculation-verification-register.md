@@ -1,4 +1,4 @@
-# Independent calculation verification register — v1.1
+# Independent calculation verification register — v1.2
 
 **Repository:** Amanzi Africa Agritech  
 **Reference methodology:** AA-CR-MC-001 v1.0  
@@ -11,7 +11,7 @@ The expected values below are independently derived from the stated formulas and
 
 All monetary values are KES. Working-capital inputs are annual flows and average balances for one consistent 365-day period. Financial statement values are one synthetic reporting period. The facility scenario assumes equal monthly amortisation, 12% nominal annual interest, 12 months, KES 1,200,000 principal, KES 180,000 monthly CFADS and KES 20,000 existing monthly debt service.
 
-## 28-case expected-output register
+## 34-case expected-output register
 
 | ID | Formula / check | Independent expected result | Automated assertion |
 |---|---|---:|---|
@@ -46,9 +46,17 @@ All monetary values are KES. Working-capital inputs are annual flows and average
 | V27 | Five-day receivables release = 36,000,000 / 365 × 5 | KES 493,150.68493151 | Numeric tolerance |
 | V28 | Five-day payables preservation = 20,000,000 / 365 × 5 | KES 273,972.60273973 | Numeric tolerance |
 
+
+| V29 | CFADS = KES 950,000 starting operating cash flow − KES 250,000 explicit capex adjustment | KES 700,000 | Exact |
+| V30 | Zero-rate monthly payment = KES 1,200,000 ÷ 12 months | KES 100,000 | Exact |
+| V31 | Zero-rate total repayments = KES 100,000 × 12 | KES 1,200,000 | Exact |
+| V32 | Zero-rate total interest = KES 1,200,000 total repayments − KES 1,200,000 principal | KES 0 | Exact |
+| V33 | Stressed CFADS = KES 180,000 × (1 − 20%) | KES 144,000 | Exact |
+| V34 | Stressed monthly payment at 15% nominal annual rate, 12 months, KES 1.2m principal | KES 108,309.97481419 | Numeric tolerance |
+
 ## Actual-result recording
 
-The Node test suite asserts all 28 cases against the expected results. CI run status is the execution evidence; a passing run confirms these 28 assertions executed successfully on the tested commit. It does not replace a separately documented independent reviewer sign-off. Reviewer name, date, recalculation workpaper reference and disposition must be completed by Credit & Risk before any production-use clearance.
+The Node test suite asserts all 34 cases against the expected results. CI run status is the execution evidence; a passing run confirms these 28 assertions executed successfully on the tested commit. It does not replace a separately documented independent reviewer sign-off. Reviewer name, date, recalculation workpaper reference and disposition must be completed by Credit & Risk before any production-use clearance.
 
 ## Boundaries
 
