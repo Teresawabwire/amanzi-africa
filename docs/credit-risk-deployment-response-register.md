@@ -360,3 +360,16 @@ PR #31 head `f6ef7193d1c1121ce2e23110279b337e73acbb73` completed both GitHub Act
 - Pull-request run `52708863849`: `node-tests` SUCCESS; `node --test tests/*.test.js` completed.
 
 These are automated repository tests. They do not constitute staging permission tests, independent Credit & Risk validation, interactive browser QA, Hasibu rendered-output acceptance or production clearance. PR #31 remains open, draft and unmerged.
+
+
+## CR-012 staging environment discovery — 30 December 2026
+
+A read-only Supabase inventory found one connected project, `amanzi-africa-client-portal` (`ycerajvpuvhesmoigmms`), in `eu-central-1`, status `ACTIVE_HEALTHY`, and **zero development branches**. No separate staging project was identified in the connected account. This confirms that the staging permission regression plan cannot yet be executed against an identified non-production target.
+
+- Discovery method: connected Supabase project and development-branch inventory; read-only.
+- Result: no staging project/branch identified.
+- No project or branch was created because creating a branch may incur additional compute charges and requires cost review/confirmation.
+- No SQL, grants, function, Auth, Storage, RLS or production settings were changed.
+- **Disposition: BLOCKED — staging target and cost/approval decision required.**
+- Evidence comment recorded on Issue #33, 30 December 2026.
+
