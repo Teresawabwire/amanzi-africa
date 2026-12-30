@@ -16,3 +16,15 @@ test('Hasibu Lite print stylesheet preserves the layout hardening safeguards', (
   assert.match(source, /button\{display:none!important\}/);
   assert.match(source, /print-color-adjust:exact/);
 });
+
+
+test('Hasibu Lite uses the exact official logo master at the top right', () => {
+  assert.match(source, /assets\/AMANZI_AFRICA_OFFICIAL_LOGO_MASTER\.webp/);
+  assert.match(source, /header img\{position:absolute;right:0;top:0/);
+  assert.match(source, /width:120px;height:auto/);
+});
+
+test('Hasibu Lite formal report typography is Garamond 12pt', () => {
+  assert.match(source, /body\{font:12pt Garamond/);
+  assert.match(source, /header b\{align-self:flex-end;font:12pt Garamond/);
+});
