@@ -220,3 +220,26 @@ The validator now reports source-value conflicts as blocking issues. Regression 
 - Pull-request run `52577102149` — SUCCESS.
 
 This completes only the controlled synthetic code/test work. It does not establish authenticity or completeness of real financial statements, accounting-policy comparability, independent formula verification, rendered report QA, browser QA, Deployment acceptance or production clearance. PR #31 remains draft, open and unmerged.
+
+
+## Evidence refresh — 30 December 2026
+
+PR #31 was checked directly before this update and remains **open, draft and unmerged**. The latest PR head at the time of review was `4870fd64977ed37dc33574ae987844cd26fc76d7`.
+
+- The latest calculation-code/test head is `c6f917a592b1993ef5a0e00bd4866977f60532ac`. Push CI run `52577094546` and pull-request CI run `52577102149` both completed SUCCESS.
+- The documentation-only head `4870fd64977ed37dc33574ae987844cd26fc76d7` passed push run `52577253701` and pull-request run `52577262545`, both SUCCESS.
+- The synthetic integrated assessment now maps all 23 raw financial inputs (six income-statement, eight balance-sheet, six cash-flow and three debt-service inputs) to source records and checks source identity, amount, currency, period, source reference and verification status. The synthetic evidence remains **linked pending independent verification**.
+- The methodology review pack has been refreshed to identify the current PR head and latest CI evidence. Its prior preview reference was superseded: Vercel bot notices report the daily deployment API quota was exceeded, and no current-head preview or rendered browser QA is evidenced.
+
+### Outstanding acceptance gates (unchanged)
+
+| Gate | Current evidence/status | Required closure evidence |
+|---|---|---|
+| CR-003 — independent calculations | Open; automated 16-case assertions are not independent sign-off | Credit & Risk reviewer workpapers, independent recalculation, variance and disposition for each material formula |
+| CR-005/009 — browser QA and preview | Open; current-head preview unavailable at last check; browser session is read-only | Deployment-provided current-preview URL, dated desktop/mobile screenshots, test steps and expected/actual results |
+| CR-006 — integrated report output | Open; 16-section structure is tested in code, not visually accepted as a rendered output | Synthetic rendered/exported report and completed output checklist |
+| CR-010 — Hasibu Lite letterhead | Open; implementation specification exists, but app still uses custom header/footer and actual stationery assets are not integrated | Exact approved first-page and continuation stationery assets, application integration, one-page and multi-page output inspection |
+| Deployment technical acceptance | Open; no named Deployment owner acknowledgement or signed completion pack recorded | Named owner, target dates, issue-by-issue evidence and signed technical completion |
+| Independent Credit & Risk validation | Open; no independent reviewer conclusion/signature recorded | Reviewer identity, completed methodology/formula review, finding dispositions and written validation conclusion |
+
+No work in this evidence refresh authorises production use, merge, production deployment, production configuration changes, live client-data processing or automated credit decisions. Separate written Credit & Risk production-use clearance and a separate Founder release decision remain mandatory.
