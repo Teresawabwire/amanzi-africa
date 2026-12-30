@@ -9,6 +9,7 @@
     if (value === undefined || value === null || (typeof value === 'string' && value.trim() === '') || typeof value === 'boolean') {
       throw new TypeError(field + ' is required; missing values are not assumed to be zero.');
     }
+    if (typeof value !== 'number' && typeof value !== 'string') throw new TypeError(field + ' must be a number or numeric text.');
     const n = Number(value);
     if (!Number.isFinite(n) || (!allowNegative && n < 0)) {
       throw new TypeError(field + ' must be a finite ' + (allowNegative ? 'number' : 'non-negative number') + '.');
