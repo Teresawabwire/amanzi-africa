@@ -1,8 +1,8 @@
-# Independent calculation verification register — v1.0
+# Independent calculation verification register — v1.1
 
 **Repository:** Amanzi Africa Agritech  
 **Reference methodology:** AA-CR-MC-001 v1.0  
-**Status:** Synthetic verification pack; independent Credit & Risk sign-off still required  
+**Status:** Expanded synthetic verification pack; independent Credit & Risk sign-off still required  
 **Test file:** `tests/independent-calculation-verification.test.js`
 
 ## Verification design
@@ -11,7 +11,7 @@ The expected values below are independently derived from the stated formulas and
 
 All monetary values are KES. Working-capital inputs are annual flows and average balances for one consistent 365-day period. Financial statement values are one synthetic reporting period. The facility scenario assumes equal monthly amortisation, 12% nominal annual interest, 12 months, KES 1,200,000 principal, KES 180,000 monthly CFADS and KES 20,000 existing monthly debt service.
 
-## 16-case expected-output register
+## 28-case expected-output register
 
 | ID | Formula / check | Independent expected result | Automated assertion |
 |---|---|---:|---|
@@ -32,14 +32,28 @@ All monetary values are KES. Working-capital inputs are annual flows and average
 | V15 | Total interest = payment × 12 − principal | KES 79,422.55696812 | Numeric tolerance |
 | V16 | Downside DSCR = 144,000 / (108,309.97481419 + 20,000) | 1.1222821936x | Numeric tolerance |
 
+
+| V17 | EBIT = gross profit − operating expenses = 4,000,000 − 2,000,000 | KES 2,000,000 | Exact |
+| V18 | Profit before tax = EBIT − interest expense = 2,000,000 − 200,000 | KES 1,800,000 | Exact |
+| V19 | Quick assets = cash + trade receivables = 500,000 + 1,500,000 | KES 2,000,000 | Exact |
+| V20 | Quick ratio = 2,000,000 / 1,800,000 | 1.1111111111x | Numeric tolerance |
+| V21 | Total liabilities to equity = 4,300,000 / 3,700,000 | 1.1621621622x | Numeric tolerance |
+| V22 | Total liabilities to assets = 4,300,000 / 8,000,000 × 100 | 53.75% | Exact |
+| V23 | Interest coverage = EBIT / interest expense = 2,000,000 / 200,000 | 10.0x | Exact |
+| V24 | Return on assets = net profit / closing total assets × 100 = 1,350,000 / 8,000,000 × 100 | 16.875% | Exact |
+| V25 | Return on equity = net profit / closing equity × 100 = 1,350,000 / 3,700,000 × 100 | 36.4864864865% | Numeric tolerance |
+| V26 | Five-day inventory release = 24,000,000 / 365 × 5 | KES 328,767.12328767 | Numeric tolerance |
+| V27 | Five-day receivables release = 36,000,000 / 365 × 5 | KES 493,150.68493151 | Numeric tolerance |
+| V28 | Five-day payables preservation = 20,000,000 / 365 × 5 | KES 273,972.60273973 | Numeric tolerance |
+
 ## Actual-result recording
 
-The Node test suite asserts every case against the expected result. CI run status is the execution evidence; a passing run confirms these 16 assertions executed successfully on the tested commit. It does not replace a separately documented independent reviewer sign-off. Reviewer name, date, recalculation workpaper reference and disposition must be completed by Credit & Risk before any production-use clearance.
+The Node test suite asserts all 28 cases against the expected results. CI run status is the execution evidence; a passing run confirms these 28 assertions executed successfully on the tested commit. It does not replace a separately documented independent reviewer sign-off. Reviewer name, date, recalculation workpaper reference and disposition must be completed by Credit & Risk before any production-use clearance.
 
 ## Boundaries
 
 - The pack is synthetic and does not validate source data, accounting classifications or borrower-specific assumptions.
-- It verifies selected material calculations, not every ratio, every exception branch or every possible input combination.
+- It verifies an expanded selection of material calculations, including additional profitability, liquidity, leverage, return and working-capital sensitivity measures. It still does not cover every ratio, every exception branch or every possible input combination.
 - It does not establish credit appetite, DSCR or leverage thresholds, covenant terms or automated decisions.
 - CFADS methodology, DSO credit-sales input and DPO credit-purchases input remain subject to source-specific reconciliation and review.
 - The equal-amortisation formula is not a substitute for lender-specific repayment schedules, fees, grace periods, irregular dates or balloon structures.
