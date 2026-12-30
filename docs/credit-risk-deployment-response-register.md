@@ -373,3 +373,16 @@ A read-only Supabase inventory found one connected project, `amanzi-africa-clien
 - **Disposition: BLOCKED — staging target and cost/approval decision required.**
 - Evidence comment recorded on Issue #33, 30 December 2026.
 
+
+
+### CR-010 source-artwork recovery and current acceptance boundary — 30 December 2026
+
+The original `Amanzi_Africa_Letterhead_Designs.pdf` has been recovered from the Library into the working environment. Its source PDF remains unchanged. Source-derived first-page and continuation-page SVG renderings have been generated locally from the original PDF and visually inspected against the source. The first-page design retains the curved green header and footer; the continuation design retains the full-width green header and gold footer rule. The official logo remains a separate exact master asset and is to appear top-right on page one only. The continuation page must use sequential report pagination without a second logo.
+
+The SVG derivatives are still local working assets and are **not committed**. The current `hasibu-lite.js` still uses its custom HTML header/footer; no page-aware stationery renderer has been integrated. No application-generated one-page or three-page PDF has been accepted, and no live browser print QA is claimed.
+
+Latest source-level CI evidence on PR head `83ec3eef676d08f2c29f304763ab63ca5a4efadb`:
+- Push run `52773426264`: SUCCESS; `node-tests` completed.
+- Pull-request run `52773435929`: SUCCESS; `node-tests` completed.
+
+These CI results cover automated repository tests only. CR-010 remains open pending committed approved artwork, page-aware renderer integration, real application-generated PDF inspection and independent Credit & Risk disposition.
