@@ -28,3 +28,5 @@
 4. A passing automated test suite confirms only the assertions executed on that commit.
 5. A preview deployment marked READY is not browser QA or production-use clearance.
 6. No merge, production deployment, live client assessment, client document ingestion or third-party OCR/AI processing is authorised by this log.
+
+| 30 Dec 2026 | Independent calculation pack v1.1 | Expanded selected independent expected-output assertions from 16 to 28, adding EBIT, profit before tax, quick assets/ratio, liabilities-to-equity/assets, interest coverage, closing-balance returns and five-day working-capital illustrations. | tests/independent-calculation-verification.test.js; docs/independent-calculation-verification-register.md; docs/credit-risk-independent-review-workpaper-template.md. | Synthetic automated assertions only; independent Credit & Risk recalculation/sign-off remains outstanding. |
