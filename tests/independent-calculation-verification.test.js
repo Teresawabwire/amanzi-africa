@@ -63,3 +63,43 @@ test('V15 total interest: monthly payment x 12 - principal',()=>{
 test('V16 combined downside DSCR: reduced CFADS / stressed proposed payment plus existing debt service',()=>{
  close(calculateFacilityScenarios(facilityInput).stressScenarios[1].dscr,1.122282193637188,'combined downside DSCR');
 });
+
+
+// Expanded selected formula coverage. Expected values are independently derived
+// from the fixed synthetic inputs above; reviewer sign-off remains outstanding.
+test('V17 EBIT: gross profit less operating expenses',()=>{
+ assert.equal(calculateFinancialAnalysis(fsInput).incomeStatement.ebit,2000000);
+});
+test('V18 profit before tax: EBIT less interest expense',()=>{
+ assert.equal(calculateFinancialAnalysis(fsInput).incomeStatement.profitBeforeTax,1800000);
+});
+test('V19 quick assets: cash plus trade receivables',()=>{
+ assert.equal(calculateFinancialAnalysis(fsInput).balanceSheet.quickAssets,2000000);
+});
+test('V20 quick ratio: quick assets divided by current liabilities',()=>{
+ close(calculateFinancialAnalysis(fsInput).ratios.quickRatio,1.1111111111111112,'quick ratio');
+});
+test('V21 total liabilities to equity',()=>{
+ close(calculateFinancialAnalysis(fsInput).ratios.totalLiabilitiesToEquity,1.162162162162162,'liabilities to equity');
+});
+test('V22 total liabilities to assets percentage',()=>{
+ assert.equal(calculateFinancialAnalysis(fsInput).ratios.totalLiabilitiesToAssets,53.75);
+});
+test('V23 interest coverage: EBIT divided by interest expense',()=>{
+ assert.equal(calculateFinancialAnalysis(fsInput).ratios.interestCoverage,10);
+});
+test('V24 return on assets using closing total assets',()=>{
+ assert.equal(calculateFinancialAnalysis(fsInput).ratios.returnOnAssets,16.875);
+});
+test('V25 return on equity using closing equity',()=>{
+ close(calculateFinancialAnalysis(fsInput).ratios.returnOnEquity,36.486486486486484,'return on equity');
+});
+test('V26 five-day inventory release illustration',()=>{
+ close(calculateWorkingCapitalCycle(wcInput).fiveDayInventoryRelease,328767.1232876712,'five-day inventory release');
+});
+test('V27 five-day receivables release illustration',()=>{
+ close(calculateWorkingCapitalCycle(wcInput).fiveDayReceivablesRelease,493150.68493150687,'five-day receivables release');
+});
+test('V28 five-day payables preservation illustration',()=>{
+ close(calculateWorkingCapitalCycle(wcInput).fiveDayPayablesPreservation,273972.602739726,'five-day payables preservation');
+});
