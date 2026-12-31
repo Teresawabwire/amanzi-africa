@@ -10,6 +10,7 @@ test('Hasibu Lite report generation remains browser-local', () => {
   assert.doesNotMatch(source, /\bfetch\s*\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage/i);
   assert.match(source, /window\.open\(/);
   assert.match(source, /win\.document\.write\(report\)/);
+  assert.match(source, /<base href=\"\$\{window\.location\.origin\}\/\">/);
 });
 
 test('Hasibu Lite escapes business-supplied text before inserting it into report HTML', () => {
