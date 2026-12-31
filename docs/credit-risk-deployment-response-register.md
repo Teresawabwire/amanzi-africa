@@ -414,3 +414,19 @@ This corrects the older CR-010 note above, which recorded the earlier CI lookup 
 ## CI re-test — signed CCC working-capital correction — 30 December 2026
 
 The regression assertion was corrected in commit `73cdcd79347b0824fc2a29d8f2e819dd20e60d05`. GitHub Actions push run `52781395327` completed **SUCCESS** on this commit. Job `node-tests` completed all steps successfully: **165 tests passed, 0 failed**, including the signed-NOWC diagnostic and enquiry-handoff regression test. This verifies the automated Node suite on this commit only. It does not constitute browser QA, rendered PDF acceptance, independent Credit & Risk validation or production clearance.
+
+
+## Current-head evidence refresh — 31 December 2026
+
+This addendum supersedes earlier head-specific CI and preview references above where they differ. It records the latest verified state without changing the underlying Credit & Risk dispositions.
+
+- PR #31 head: `c3c5c6dc89efc832a4903429e3fa539f0a24f723`.
+- GitHub Actions push run `52912555453` and pull-request run `52912558744` both completed SUCCESS on this exact head. Both `node-tests` jobs ran `node --test tests/*.test.js`; the repository currently contains 16 test files.
+- The Hasibu report-privacy suite now asserts that generated report HTML sets the site origin as its base URL, supporting resolution of relative assets in the report window. This is a source-level regression assertion, not browser proof that every asset loads.
+- The Hasibu print-layout suite checks source/CSS contracts (including Garamond 12 pt, logo placement, wrapping and page-break rules). It does not generate or visually inspect an application PDF. Therefore one-page and three-page PDF output, page-aware stationery fidelity, pagination and print/Save-as-PDF acceptance remain open.
+- Exact-head Vercel preview deployment `dpl_A1xrLJDcCSEixmTTy8M5Vb256J7k` is READY at `https://amanzi-africa-f161h45qa-teresagaudensiaabongowabwire-1496.vercel.app`. READY is not interactive browser acceptance; desktop/mobile interaction remains untested.
+- The recovered original letterhead PDF remains unchanged. Its available page-two artwork contains a preprinted numeral `1`, which conflicts with the approved continuation-page requirement. The separately inspected `Amanzi Africa Letterhead Template.png` is a one-page template and is not a valid substitute. No artwork was altered or committed; exact approved continuation artwork remains unresolved.
+- CR-003 remains open: no independent Credit & Risk reviewer workpaper has been completed or signed. Automated tests are not independent recalculation.
+- CR-012 remains open under the zero-budget constraint: no isolated staging target or branch has been identified, so S01–S10 remain not executed. No SQL, grants, function, Auth, Storage, RLS or production configuration was changed.
+
+**Current conclusion:** the automated source test gate and exact-head preview build are verified. Interactive QA, rendered PDF acceptance, independent calculation validation, exact continuation stationery, and isolated security regression testing are not complete. PR #31 remains draft, open and unmerged; no production clearance is implied.
