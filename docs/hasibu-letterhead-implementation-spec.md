@@ -154,3 +154,14 @@ Fresh derivative hashes from this session:
 - Continuation background: `d0b2498c9a35dda37d252205c63527266553b392212abc1904cc7bc58924f5ee`.
 
 Both derivatives were visually inspected at full-page scale. The continuation numeral removal is confined to the page-number area. These fresh files currently exist only in the working container; they are **not committed or integrated**. The previous local-only derivatives and hashes in section 9 remain historical evidence and must not be confused with these fresh outputs. The renderer and application PDF acceptance gate remain open.
+
+
+## 14. Fresh local asset derivation and verification — 31 December 2026
+
+The source PDF was freshly rendered at 200 DPI from the unchanged Library master (SHA-256 `b1c57927c03673c0d29631136968c433ef0918a5745d5200b25fea666868282e`). Both page backgrounds are A4 at 1654 × 2339 px. The first-page image retains the source first-page artwork. The continuation image is derived from source page 2 and omits only the preprinted numeral in the lower-right page-number area, as explicitly required by the approved continuation-page specification; all other visible artwork, including the green header, gold footer rule, contact block and tagline, is retained.
+
+Current optimized 16-colour PNG outputs in the active working container:
+- `amanzi-letterhead-first-page.png` — 40,123 bytes; SHA-256 `68ec3e7f31c78c5510ac87faa58e4e22fb681703be1c5a88eb3f11d923ecde41`.
+- `amanzi-letterhead-continuation.png` — 39,416 bytes; SHA-256 `ccef10bb196dec37d92ff1c69e29c12f6a6413eb1b13e3d82048ace81fdf5bcd`.
+
+The continuation image was visually inspected at full-page scale: no preprinted page numeral remains and the rest of the footer artwork is intact. These are freshly derived working assets; they have **not yet been committed** to the repository. The renderer remains unchanged and page-aware integration, application-generated one-page/three-page PDF inspection, and browser print QA remain open. The hashes in this addendum supersede earlier local derivative hashes for these newly generated files; they do not alter the original source PDF or logo master.
