@@ -65,9 +65,11 @@
       if (!['unverified','management_declared','analyst_estimated','independently_verified'].includes(verificationStatus)) {
         throw new TypeError('Adjustment ' + id + ' has an unsupported verification status.');
       }
-      let reviewer = null, reviewedAt = null;
+      let reviewer = null, reviewerRole = null, reviewedAt = null;
       if (verificationStatus === 'independently_verified') {
         reviewer = requiredText(item.reviewer, 'Adjustment ' + id + ' independent reviewer');
+        reviewerRole = requiredText(item.reviewerRole, 'Adjustment ' + id + ' independent reviewer role');
+        if (!['credit_risk_reviewer','independent_verifier'].includes(reviewerRole)) throw new TypeError('Adjustment ' + id + ' requires an authorised independent reviewer role.');
         reviewedAt = requiredText(item.reviewedAt, 'Adjustment ' + id + ' review timestamp');
         if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(reviewedAt) || !Number.isFinite(Date.parse(reviewedAt))) {
           throw new TypeError('Adjustment ' + id + ' review timestamp must be ISO 8601 with timezone.');
@@ -81,7 +83,7 @@
         rationale: requiredText(item.rationale, 'Adjustment ' + id + ' rationale'),
         sourceReference, currency: adjustmentCurrency,
         periodStart: adjustmentPeriodStart, periodEnd: adjustmentPeriodEnd,
-        verificationStatus, reviewer, reviewedAt
+        verificationStatus, reviewer, reviewerRole, reviewedAt
       });
     });
     const totalAdjustments = finiteDerived(adjustments.reduce((sum, item) => sum + item.signedAmount, 0), 'Total CFADS adjustments');
@@ -94,7 +96,7 @@
       limitations: Object.freeze([
         'The bridge is specific to the supplied lender or analyst CFADS definition; no universal CFADS formula is imposed.',
         'Every adjustment must match the bridge currency and reporting period, have a unique ID and be checked for economically equivalent double counting.',
-        'Independently verified adjustments require a named reviewer and timestamp; this metadata does not itself authenticate the underlying evidence.',
+        'Independently verified adjustments require a named reviewer, authorised reviewer role and timestamp; these metadata fields do not themselves authenticate the reviewer or underlying evidence.',
         'Tax, working-capital movements, capital expenditure, non-recurring items and other adjustments are not inferred or silently added.',
         'Source verification status is preserved; a calculated bridge does not independently verify its inputs.',
         'The result is not a credit decision or a debt-service affordability conclusion.'
