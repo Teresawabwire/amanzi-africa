@@ -4,7 +4,7 @@
 **Related determination:** AA-CR-VAL-002  
 **Methodology:** AA-CR-MC-001 v1.0  
 **Implementation:** PR #31  
-**Register status:** CR-02 period controls, CR-03 D&A-basis control, CR-04 CFADS adjustment controls and CR-05 reporting/debt metrics partially implemented. CR-06 repayment-only guardrail added. Latest integrated CI and independent review remain outstanding.  
+**Register status:** CR-02 period controls, CR-03 D&A-basis and optional integrated income-statement reconciliation controls, CR-04 CFADS adjustment controls and CR-05 reporting/debt metrics partially implemented. CR-06 repayment-only guardrail added. Latest integrated CI and independent review remain outstanding.  
 **Scope:** Controlled development and synthetic QA only.
 
 ## Governance
@@ -23,7 +23,7 @@ Credit & Risk approved the corrective-action framework with conditions on 2 Janu
 | Finding | Required corrective action and acceptance evidence | Accountable owner | Target date | Baseline status |
 |---|---|---|---|---|
 | CR-02 | Enforce consistent reporting periods, flow periods and average/closing balance treatment. Correct five-day inventory and receivables release terminology so run-rate throughput is not represented as actual cash released. Add methodology disclosure for average balance and annual flow bases, explicit non-validation of period alignment, and synthetic regression tests. The engine now requires valid period start/end dates (360–366 inclusive days) and applies the actual inclusive day count to DIO, DSO, DPO and five-day throughput calculations; the public CCC diagnostic captures both dates. Source-level period/currency verification remains outstanding. | Deployment to assign | Deployment to propose | Partially implemented on 2 Jan 2027; see CR-02 evidence note below |
-| CR-03 | Define income-statement items and sign conventions; prevent D&A double counting; address operating/non-operating income and expenses and exceptional items; reconcile calculated subtotals to reported statement figures with synthetic examples. | Deployment to assign | Deployment to propose | Partially implemented; D&A basis controlled; other/exceptional items and reported-subtotal reconciliation remain open |
+| CR-03 | Define income-statement items and sign conventions; prevent D&A double counting; address operating/non-operating income and expenses and exceptional items; reconcile calculated subtotals to reported statement figures with synthetic examples. | Deployment to assign | Deployment to propose | Partially implemented; D&A basis and optional integrated reconciliation are implemented; source/accounting-policy verification and independent review remain open |
 | CR-04 | Control CFADS adjustment categories, period/currency matching and duplicate/equivalent adjustments; require reviewer sign-off. Reconcile tax, working-capital movements, maintenance capex, non-recurring items and existing debt obligations. | Deployment to assign | Deployment to propose | Partially implemented; reviewer-role control added 2 Jan 2027; broader reconciliation and independent review remain open |
 | CR-05 | Enforce period, currency and accounting-basis consistency. Distinguish interest-bearing debt from total liabilities; separately identify debt/equity and debt/EBITDA; label closing- and average-balance return calculations. | Deployment to assign | Deployment to propose | Approved to proceed; implementation/evidence not yet recorded here |
 | CR-06 | Restrict existing amortisation calculator to indicative monthly repayment calculations; do not describe it as facility sizing. Separately develop and test cash-flow-based facility sizing, seasonal/irregular repayment structures and affordability scenarios before operational use. | Deployment to assign | Deployment to propose | Approved to proceed; implementation/evidence not yet recorded here |
@@ -227,3 +227,13 @@ A manual preview deployment request for the current PR head was rejected by Verc
 ## CR-06 scope reconciliation — 2 January 2027
 
 A review of the current branch confirms that `facility-scenarios.js` contains both `calculateIndicativeCashFlowCeiling` and `calculateSeasonalRepaymentScenario`. The earlier register wording that no separate cash-flow ceiling helper existed was incomplete. The ceiling helper returns `facilitySizingPerformed: true`, but its output is explicitly an indicative mathematical ceiling under user-supplied assumptions, with no financing recommendation and no automatic decision. Its target DSCR is user-supplied and uncalibrated. The helper and seasonal repayment path have not received independent methodology validation or Credit & Risk acceptance. CR-06 therefore remains open; neither helper is cleared for client-facing facility sizing or production lending recommendations.
+
+
+## CR-03 integrated reconciliation evidence — 2 January 2027
+
+- **Implementation commits:** `4b11e1fdc4c2d9a24e24230e4aaa5d59a2cf455c` (financial-analysis module) and `4f9f3fff1b26ae15349584ed2f531316284b866e` (regression tests).
+- **Files:** `financial-analysis.js`, `tests/financial-analysis.test.js`, `docs/financial-engine-methodology.md`.
+- **Change:** financial-analysis version 0.6.0 now accepts an optional explicit `incomeStatement.reconciliation` object and attaches the separate arithmetic reconciliation result to the financial analysis record. The helper requires all other operating, non-operating and exceptional line items, an explicit exceptional-item classification and reported operating-profit/PBT subtotals. A variance is flagged for human review; it does not silently overwrite the core financial-analysis values. Omission is represented as `null`, not assumed zero.
+- **Tests:** new integrated tests cover exact match, non-zero reported-subtotal variance requiring human review, exceptional-item classification and omitted reconciliation. Existing standalone helper tests remain in place.
+- **Limitations:** this is an optional arithmetic cross-check. It does not authenticate source statements, verify accounting-policy comparability, or ensure every assessment supplies the reconciliation object. Source-level reconciliation and independent Credit & Risk review remain outstanding; CR-03 remains open.
+- **CI:** final integrated CI result on the current code head is pending; no test pass is claimed until GitHub Actions completes.
