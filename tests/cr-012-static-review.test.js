@@ -29,3 +29,12 @@ test('CR-012 preserves database-side administrator predicate as the security bou
   assert.match(review, /The administrator predicate is a meaningful control/);
   assert.match(review, /This is a client-side portal gate, not the security boundary/);
 });
+
+
+test('CR-012 portal S10 source path reads payment schedules and invoices for the admin workspace', () => {
+  assert.match(portal, /client\.from\(["']payment_schedule["']\)\s*\.select\(/);
+  assert.match(portal, /client\.from\(["']invoices["']\)\.select\(/);
+  assert.match(portal, /Invoices issued/);
+  assert.match(portal, /Generate invoice/);
+  assert.match(portal, /data-print-invoice/);
+});
