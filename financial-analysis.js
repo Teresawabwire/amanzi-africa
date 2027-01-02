@@ -23,9 +23,25 @@
     }
   }
   function ratio(numerator, denominator) { return denominator === 0 ? null : numerator / denominator; }
+  function isoDate(value, field) {
+    if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) throw new TypeError(field + ' must be an ISO date (YYYY-MM-DD).');
+    const [year, month, day] = value.split('-').map(Number);
+    const date = new Date(0); date.setUTCHours(0,0,0,0); date.setUTCFullYear(year,month-1,day);
+    if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month-1 || date.getUTCDate() !== day) throw new TypeError(field + ' must be a valid calendar date.');
+    return value;
+  }
   function percent(value) { return value === null ? null : value * 100; }
   function calculateFinancialAnalysis(input) {
     if (!input || typeof input !== 'object' || Array.isArray(input)) throw new TypeError('Financial statement inputs are required.');
+    const context = input.reportingContext || {};
+    const reportingCurrency = context.currency;
+    if (typeof reportingCurrency !== 'string' || !/^[A-Z]{3}$/.test(reportingCurrency)) throw new TypeError('Reporting currency must be a three-letter uppercase code.');
+    const periodStart = isoDate(context.periodStart, 'Reporting period start');
+    const periodEnd = isoDate(context.periodEnd, 'Reporting period end');
+    const balanceSheetAsOf = isoDate(context.balanceSheetAsOf, 'Balance sheet as-of date');
+    if (periodStart > periodEnd || balanceSheetAsOf !== periodEnd) throw new TypeError('Income statement and cash flow period must be ordered and the balance sheet date must equal the reporting period end.');
+    const accountingBasis = context.accountingBasis;
+    if (!['accrual','cash','mixed'].includes(accountingBasis)) throw new TypeError('Accounting basis must be explicitly declared as accrual, cash or mixed.');
     const i = input.incomeStatement || {}, b = input.balanceSheet || {}, c = input.cashFlow || {}, d = input.debtService || {};
     const revenue = amount(i.revenue, 'Revenue');
     const costOfSales = amount(i.costOfSales, 'Cost of sales');
@@ -53,6 +69,7 @@
     const cfads = amount(d.cashAvailableForDebtService, 'Cash available for debt service', true);
     const principal = amount(d.scheduledPrincipal, 'Scheduled principal');
     const scheduledInterest = amount(d.scheduledInterest, 'Scheduled interest');
+    const interestBearingDebt = amount(d.interestBearingDebt, 'Interest-bearing debt');
 
     const grossProfit = revenue - costOfSales;
     // If operating expenses already include D&A, EBIT is gross profit less that
@@ -82,7 +99,9 @@
       interestCoverage: ratio(ebit, interestExpense),
       returnOnAssets: percent(ratio(netProfit, totalAssets)),
       returnOnEquity: percent(ratio(netProfit, equity)),
-      debtServiceCoverage: ratio(cfads, totalDebtService)
+      debtServiceCoverage: ratio(cfads, totalDebtService),
+      interestBearingDebtToEquity: ratio(interestBearingDebt, equity),
+      interestBearingDebtToEBITDA: ratio(interestBearingDebt, ebitda)
     };
     const explanations = {
       grossProfitMargin: 'Gross profit as a percentage of revenue; indicates the amount remaining after direct cost of sales.',
@@ -96,13 +115,16 @@
       interestCoverage: 'EBIT divided by interest expense; a zero interest expense makes the ratio unavailable.',
       returnOnAssets: 'Net profit divided by closing total assets; use average assets for a period-average return measure.',
       returnOnEquity: 'Net profit divided by closing equity; use average equity and consider negative equity before interpretation.',
-      debtServiceCoverage: 'Cash available for debt service divided by scheduled principal plus interest for the same period.'
+      debtServiceCoverage: 'Cash available for debt service divided by scheduled principal plus interest for the same period.',
+      interestBearingDebtToEquity: 'Interest-bearing debt divided by reported equity; negative or near-zero equity makes the ratio difficult to interpret.',
+      interestBearingDebtToEBITDA: 'Interest-bearing debt divided by EBITDA; EBITDA must be positive and period-matched, and the ratio is descriptive only.'
     };
     const availability = Object.fromEntries(Object.entries(ratios).map(([key, value]) => [
       key, value === null ? 'Unavailable: denominator is zero; obtain the missing denominator or assess qualitatively.' : 'Calculated; interpretation requires period, sector, accounting policy and verified source data.'
     ]));
     const result = Object.freeze({
       methodologyVersion: VERSION,
+      reportingContext: Object.freeze({currency:reportingCurrency,periodStart,periodEnd,balanceSheetAsOf,accountingBasis}),
       incomeStatement: Object.freeze({
         revenue, costOfSales, grossProfit, operatingExpenses,
         operatingExpensesIncludeDepreciationAmortisation: i.operatingExpensesIncludeDepreciationAmortisation,
@@ -110,10 +132,12 @@
       }),
       balanceSheet: Object.freeze({ currentAssets, quickAssets, nonCurrentAssets, totalAssets, currentLiabilities, nonCurrentLiabilities, totalLiabilities, equity, netWorkingCapital, balanceSheetReconciliationDifference }),
       cashFlow: Object.freeze({ operatingCashFlow, capitalExpenditure, freeCashFlow: operatingCashFlow - capitalExpenditure, investingCashFlow, financingCashFlow, netCashMovement, openingCash, closingCash, cashReconciliationDifference }),
-      debtService: Object.freeze({ cashAvailableForDebtService: cfads, scheduledPrincipal: principal, scheduledInterest, totalDebtService }),
+      debtService: Object.freeze({ cashAvailableForDebtService: cfads, scheduledPrincipal: principal, scheduledInterest, totalDebtService, interestBearingDebt }),
       ratios: Object.freeze(ratios), explanations: Object.freeze(explanations), availability: Object.freeze(availability),
       limitations: Object.freeze([
         'Operating expenses must explicitly identify whether depreciation and amortisation are already included; the engine will not infer this basis.',
+        'Reporting currency, income-statement/cash-flow period, balance-sheet as-of date and accounting basis must be declared; this function checks metadata alignment but does not verify underlying source records.',
+        'Interest-bearing debt is separately supplied and must not be substituted with total liabilities; debt/equity and debt/EBITDA are descriptive only.',
         'Other operating income/expenses, non-operating items and exceptional items are not separately modelled in this version and must be reconciled and disclosed before interpretation.',
         'All figures must relate to the same reporting period and consistent currency and accounting basis.',
         'Ratios are descriptive calculations, not credit decisions or universal pass/fail thresholds.',
