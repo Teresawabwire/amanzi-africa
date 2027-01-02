@@ -63,13 +63,16 @@
       });
     });
     const result = Object.freeze({
-      methodologyVersion: VERSION,\n      resultScope: 'repayment_scenario_only_not_facility_sizing',\n      facilitySizingPerformed: false,
+      methodologyVersion: VERSION,
+      resultScope: 'repayment_scenario_only_not_facility_sizing',
+      facilitySizingPerformed: false,
       assumptions: Object.freeze([
         'Equal monthly amortising repayments.',
         'Nominal annual interest rate divided by 12 to derive a monthly rate.',
         'No arrangement fees, insurance premiums, taxes, balloon payments, grace periods or irregular repayment dates are included.',
         'Existing debt service is held constant in each scenario.',
-        'CFADS and existing debt service must be supplied on the same monthly basis.',\n        'This calculator illustrates repayments for a user-supplied principal; it does not calculate, recommend or approve a facility size.'
+        'CFADS and existing debt service must be supplied on the same monthly basis.',
+        'This calculator illustrates repayments for a user-supplied principal; it does not calculate, recommend or approve a facility size.'
       ]),
       base: Object.freeze({
         principal, annualInterestRatePercent: annualRate, tenorMonths: months,
