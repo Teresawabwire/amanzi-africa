@@ -1,7 +1,7 @@
 # Amanzi financial computation methodology — development baseline
 
 **Status:** Development baseline; Credit & Risk methodology validation outstanding.  
-**Financial analysis module:** 0.2.0  
+**Financial analysis module:** 0.3.0  
 **Working-capital engine:** 1.0.0
 
 ## Working-capital calculations
@@ -131,7 +131,7 @@ Other operating income/expenses, non-operating items and exceptional items are n
 
 ## Reporting context and interest-bearing debt — 2 January 2027
 
-Financial analysis version 0.2.0 requires a reporting context containing three-letter currency, reporting-period start/end, balance-sheet as-of date and an explicit accounting basis (`accrual`, `cash` or `mixed`). The reporting period must be ordered and the balance-sheet date must equal the period end. This is metadata validation, not independent source reconciliation.
+Financial analysis version 0.3.0 requires a reporting context containing three-letter currency, reporting-period start/end, balance-sheet as-of date and an explicit accounting basis (`accrual`, `cash` or `mixed`). The reporting period must be ordered and the balance-sheet date must equal the period end. This is metadata validation, not independent source reconciliation.
 
 The debt-service input separately requires interest-bearing debt. Two descriptive ratios are now returned: interest-bearing debt/equity and interest-bearing debt/EBITDA. Total liabilities remain a distinct balance-sheet measure and are not substituted for borrowings. The synthetic integrated assessment traces the additional interest-bearing-debt input to a source record. The ratios have no embedded thresholds and are not credit decisions.
 
