@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { calculateFacilityScenarios, calculateSeasonalRepaymentScenario } = require('../facility-scenarios');
+const { calculateFacilityScenarios, calculateSeasonalRepaymentScenario, calculateIndicativeCashFlowCeiling } = require('../facility-scenarios');
 
 const base = {
   principal: 1200000,
@@ -112,4 +112,45 @@ test('seasonal repayment scenario requires explicit day-count basis and period d
  const base={principal:100000,annualInterestRatePercent:12,periods:[{periodStart:'2026-01-01',periodEnd:'2026-01-31',cashAvailableForDebtService:20000,proposedPayment:10000,existingDebtService:0}]};
  assert.throws(()=>calculateSeasonalRepaymentScenario(base),/explicit actual\/365 or actual\/360/);
  assert.throws(()=>calculateSeasonalRepaymentScenario({...base,dayCountBasis:'actual_365',periods:[]}),/explicit repayment periods/);
+});
+
+test('cash-flow ceiling uses explicit CFADS, target DSCR and seasonal principal weights',()=>{
+ const r=calculateIndicativeCashFlowCeiling({
+  annualInterestRatePercent:12,minimumDscr:1.3,targetDscrReference:'SYN-POLICY-DSCR-01',targetDscrOwner:'Synthetic lender policy',
+  cfadsDefinitionReference:'SYN-CFADS-DEF-01',cfadsDefinitionOwner:'Synthetic lender definition',dayCountBasis:'actual_365',
+  periods:[
+   {periodStart:'2026-01-01',periodEnd:'2026-01-31',cashAvailableForDebtService:200000,existingDebtService:30000,principalRepaymentWeight:0.2},
+   {periodStart:'2026-02-01',periodEnd:'2026-02-28',cashAvailableForDebtService:180000,existingDebtService:30000,principalRepaymentWeight:0.3},
+   {periodStart:'2026-03-01',periodEnd:'2026-03-31',cashAvailableForDebtService:400000,existingDebtService:30000,principalRepaymentWeight:0.5}
+  ]
+ });
+ assert.equal(r.methodologyVersion,'0.2.0');
+ assert.equal(r.facilitySizingPerformed,true);
+ assert.equal(r.automatedDecision,false);
+ assert.equal(r.recommendation,null);
+ assert.equal(r.resultScope,'indicative_cash_flow_ceiling_not_financing_recommendation');
+ assert.ok(r.maximumPrincipalUnderSuppliedAssumptions>0);
+ assert.equal(r.bindingPeriodIndex,1);
+ assert.ok(r.schedule.every(x=>x.dscr>=1.3-1e-9));
+ assert.ok(r.schedule[1].cashSurplus<0.000001);
+});
+
+test('cash-flow ceiling rejects unreferenced target DSCR and invalid repayment weights',()=>{
+ const base={annualInterestRatePercent:12,minimumDscr:1.25,targetDscrReference:'SYN-POLICY-01',targetDscrOwner:'Synthetic policy',cfadsDefinitionReference:'SYN-CFADS-01',cfadsDefinitionOwner:'Synthetic definition',dayCountBasis:'actual_365',periods:[
+  {periodStart:'2026-01-01',periodEnd:'2026-01-31',cashAvailableForDebtService:200000,existingDebtService:30000,principalRepaymentWeight:0.4},
+  {periodStart:'2026-02-01',periodEnd:'2026-02-28',cashAvailableForDebtService:200000,existingDebtService:30000,principalRepaymentWeight:0.6}
+ ]};
+ assert.throws(()=>calculateIndicativeCashFlowCeiling({...base,targetDscrReference:''}),/Target DSCR source reference is required/);
+ assert.throws(()=>calculateIndicativeCashFlowCeiling({...base,periods:[{...base.periods[0],principalRepaymentWeight:0.2},base.periods[1]]}),/must sum to exactly 1/);
+ assert.throws(()=>calculateIndicativeCashFlowCeiling({...base,periods:[...base.periods,{...base.periods[1],periodStart:'2026-03-02',periodEnd:'2026-03-31'}]}),/contiguous/);
+});
+
+test('cash-flow ceiling returns zero rather than a positive amount when CFADS cannot cover existing debt service',()=>{
+ const r=calculateIndicativeCashFlowCeiling({
+  annualInterestRatePercent:10,minimumDscr:1.2,targetDscrReference:'SYN-DSCR-01',targetDscrOwner:'Synthetic policy',
+  cfadsDefinitionReference:'SYN-CFADS-01',cfadsDefinitionOwner:'Synthetic definition',dayCountBasis:'actual_365',
+  periods:[{periodStart:'2026-01-01',periodEnd:'2026-01-31',cashAvailableForDebtService:20000,existingDebtService:30000,principalRepaymentWeight:1}]
+ });
+ assert.equal(r.maximumPrincipalUnderSuppliedAssumptions,0);
+ assert.equal(r.schedule[0].proposedPayment,0);
 });
