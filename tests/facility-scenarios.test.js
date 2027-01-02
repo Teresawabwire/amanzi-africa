@@ -157,3 +157,11 @@ test('cash-flow ceiling returns zero rather than a positive amount when CFADS ca
  assert.equal(r.sizingStatus,'no_positive_principal_supported_by_supplied_inputs');
  assert.equal(r.schedule[0].proposedPayment,0);
 });
+
+test('cash-flow ceiling requires one explicit ISO-style currency code',()=>{
+ const base={currency:'KES',annualInterestRatePercent:12,minimumDscr:1.25,targetDscrReference:'SYN-POLICY-01',targetDscrOwner:'Synthetic policy',cfadsDefinitionReference:'SYN-CFADS-01',cfadsDefinitionOwner:'Synthetic definition',dayCountBasis:'actual_365',periods:[
+  {periodStart:'2026-01-01',periodEnd:'2026-01-31',cashAvailableForDebtService:200000,existingDebtService:30000,principalRepaymentWeight:0.4},
+  {periodStart:'2026-02-01',periodEnd:'2026-02-28',cashAvailableForDebtService:200000,existingDebtService:30000,principalRepaymentWeight:0.6}
+ ]};
+ assert.throws(()=>calculateIndicativeCashFlowCeiling({...base,currency:'KES/USD'}),/three-letter uppercase code/);
+});
