@@ -4,7 +4,7 @@
 **Related determination:** AA-CR-VAL-002  
 **Methodology:** AA-CR-MC-001 v1.0  
 **Implementation:** PR #31  
-**Register status (2 January 2027):** CR-02 to CR-06 have implementation evidence recorded and remain partially implemented pending source-level reconciliation and independent validation. CR-07 interim descriptive classification is implemented without calibration. CR-08/CR-09 metadata and reviewer-role controls, CR-10 proposed transition validation, and CR-11 synthetic HTML rendering are implemented in part; trusted identity, persistence, print QA and independent acceptance remain open. CR-12 exact-head preview and staging permission tests remain blocked. Integrated CI passed on code commit `e50789cfb7c319bf9507baa1e93962404bcee93b` (210 tests, 0 failures); this is development evidence only.  
+**Register status (2 January 2027):** CR-02 to CR-06 have implementation evidence recorded and remain partially implemented pending source-level reconciliation and independent validation. CR-07 interim descriptive classification is implemented without calibration. CR-08/CR-09 metadata and reviewer-role controls, CR-10 proposed transition validation, and CR-11 synthetic HTML rendering are implemented in part; trusted identity, persistence, print QA and independent acceptance remain open. CR-12 exact-head preview and staging permission tests remain blocked. Integrated CI passed on exact current PR head `27f982b5687a0923cbfc7a53b64a3e7748418079` in GitHub Actions run `53295674667` (211 tests, 0 failures); this is development evidence only.  
 **Scope:** Controlled development and synthetic QA only.
 
 ## Governance
