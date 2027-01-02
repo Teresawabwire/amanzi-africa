@@ -268,3 +268,8 @@ A review of the current branch confirms that `facility-scenarios.js` contains bo
 - Current read-only Supabase security check returned warnings for anonymous and authenticated execution of the SECURITY DEFINER invoice RPC, plus disabled leaked-password protection. The internal admin predicate rejects non-admins, but the exposed RPC remains an advisor finding. Keep authenticated EXECUTE while the browser portal calls the RPC; do not revoke it until a trusted backend replacement is implemented and separately tested.
 - Leaked-password protection is a separate Auth configuration change. It remains disabled and unmodified pending explicit Founder approval.
 - S10 portal list/payment-schedule read behaviour, exact deployed grant remediation, staging evidence, trusted backend migration and independent acceptance remain open.
+
+
+## Auth security warning cost disposition — 2 January 2027
+
+Supabase's current password-security documentation states that leaked-password protection is available on the Pro plan and above. The connected Amanzi organisation is on the Free plan. Under the standing no-budget direction, do not upgrade the organisation or attempt to enable this feature. Record the disabled setting as a known plan-level security limitation; revisit only if the organisation's plan changes through a separately approved funding decision. No Auth configuration was changed.
