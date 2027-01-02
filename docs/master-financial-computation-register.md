@@ -68,12 +68,12 @@ Ratios are descriptive calculations only. A zero denominator returns unavailable
 
 ## D. CFADS reconciliation
 
-**Module:** `cfads-reconciliation.js` — methodology version 1.0.0
+**Module:** `cfads-reconciliation.js` — methodology version 1.1.0
 
 | ID | Computation | Formula | Required controls |
 |---|---|---|---|
-| CF-01 | Signed adjustment | Add = +amount; subtract = −amount | Unique ID, category, description, rationale, source reference and verification status required |
-| CF-02 | Total adjustments | Sum of signed adjustments | No duplicate adjustment IDs; review double counting |
+| CF-01 | Signed adjustment | Add = +amount; subtract = −amount | Unique ID, category, description, rationale, source reference, matching currency and exact matching period required; independent verification requires reviewer and timestamp |
+| CF-02 | Total adjustments | Sum of signed adjustments | Duplicate IDs and equivalent adjustments with matching category, amount, direction, source, currency and period are rejected; review for other forms of economic double counting |
 | CF-03 | CFADS | Starting operating cash flow + total signed adjustments | No default bridge or inferred tax, capex, working-capital or non-recurring adjustments; source verification is not automatic | V29
 
 The CFADS definition is case-specific and must be reconciled to the applicable lender/analyst definition. A calculated bridge is not a credit decision or affordability conclusion.
@@ -110,4 +110,4 @@ The model has no default facility size, rate, tenor, DSCR threshold or policy li
 
 The current automated independent verification pack contains 34 selected synthetic cases V01–V34. Coverage remains selective and does not replace independent reviewer recalculation or review of every exception branch. It does not cover every formula, proxy, source class, period mismatch, accounting treatment or exception branch. Credit & Risk must independently recalculate material formulas, sign off the register, identify additional edge cases and document reviewer name/date/workpaper references.
 
-**CR-03 partial correction:** Explicit D&A inclusion basis is now required; other operating/non-operating/exceptional items remain outside the module and require documented reconciliation. **Production status:** Not cleared. This register is an implementation inventory and review aid only.
+**CR-03 partial correction:** Explicit D&A inclusion basis is now required; other operating/non-operating/exceptional items remain outside the module and require documented reconciliation. **CR-04 partial correction:** CFADS adjustments now require matching currency and period, reject equivalent duplicate entries, and require reviewer identity/timestamp for independently verified status. Source authenticity and reviewer competence remain unproven. **Production status:** Not cleared. This register is an implementation inventory and review aid only.
