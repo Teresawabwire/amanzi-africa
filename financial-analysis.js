@@ -31,6 +31,60 @@
     return value;
   }
   function percent(value) { return value === null ? null : value * 100; }
+
+  function reconcileIncomeStatementItems(input) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) throw new TypeError('Income-statement reconciliation inputs are required.');
+    const revenue = amount(input.revenue, 'Revenue');
+    const costOfSales = amount(input.costOfSales, 'Cost of sales');
+    const operatingExpenses = amount(input.operatingExpenses, 'Operating expenses');
+    const depreciationAmortisation = amount(input.depreciationAmortisation, 'Depreciation and amortisation');
+    if (typeof input.operatingExpensesIncludeDepreciationAmortisation !== 'boolean') {
+      throw new TypeError('Operating expenses basis must explicitly state whether it includes depreciation and amortisation.');
+    }
+    const otherOperatingIncome = amount(input.otherOperatingIncome, 'Other operating income');
+    const otherOperatingExpenses = amount(input.otherOperatingExpenses, 'Other operating expenses');
+    const nonOperatingIncome = amount(input.nonOperatingIncome, 'Non-operating income');
+    const nonOperatingExpenses = amount(input.nonOperatingExpenses, 'Non-operating expenses');
+    const exceptionalItems = amount(input.exceptionalItems, 'Exceptional items', true);
+    const exceptionalItemsClassification = input.exceptionalItemsClassification;
+    if (!['operating','non_operating'].includes(exceptionalItemsClassification)) {
+      throw new TypeError('Exceptional items must be explicitly classified as operating or non-operating.');
+    }
+    const interestExpense = amount(input.interestExpense, 'Interest expense');
+    const taxExpense = amount(input.taxExpense, 'Tax expense', true);
+    const reportedOperatingProfit = amount(input.reportedOperatingProfit, 'Reported operating profit', true);
+    const reportedProfitBeforeTax = amount(input.reportedProfitBeforeTax, 'Reported profit before tax', true);
+    const grossProfit = revenue - costOfSales;
+    const operatingProfitBeforeExceptional = grossProfit - operatingExpenses -
+      (input.operatingExpensesIncludeDepreciationAmortisation ? 0 : depreciationAmortisation) +
+      otherOperatingIncome - otherOperatingExpenses;
+    const operatingProfit = operatingProfitBeforeExceptional +
+      (exceptionalItemsClassification === 'operating' ? exceptionalItems : 0);
+    const ebitda = operatingProfit + depreciationAmortisation;
+    const profitBeforeTax = operatingProfit + nonOperatingIncome - nonOperatingExpenses -
+      interestExpense + (exceptionalItemsClassification === 'non_operating' ? exceptionalItems : 0);
+    const netProfit = profitBeforeTax - taxExpense;
+    const operatingProfitVariance = operatingProfit - reportedOperatingProfit;
+    const profitBeforeTaxVariance = profitBeforeTax - reportedProfitBeforeTax;
+    for (const [field, value] of Object.entries({grossProfit, operatingProfit, ebitda, profitBeforeTax, netProfit, operatingProfitVariance, profitBeforeTaxVariance})) {
+      if (!Number.isFinite(value)) throw new RangeError(field + ' is outside the supported numeric range.');
+    }
+    return Object.freeze({
+      methodologyVersion: VERSION,
+      signConvention: 'income_and_expense_inputs_are_non_negative; exceptional_items_are_signed_positive_for_income_and_negative_for_expense',
+      exceptionalItemsClassification,
+      operatingExpensesIncludeDepreciationAmortisation: input.operatingExpensesIncludeDepreciationAmortisation,
+      calculated: Object.freeze({grossProfit, operatingProfit, ebitda, profitBeforeTax, netProfit}),
+      reported: Object.freeze({operatingProfit: reportedOperatingProfit, profitBeforeTax: reportedProfitBeforeTax}),
+      variance: Object.freeze({operatingProfit: operatingProfitVariance, profitBeforeTax: profitBeforeTaxVariance}),
+      reconciliationStatus: operatingProfitVariance === 0 && profitBeforeTaxVariance === 0 ? 'matched_exactly' : 'variance_requires_human_review',
+      limitations: Object.freeze([
+        'Exceptional items must be explicitly classified; the function does not infer whether they are operating or non-operating.',
+        'The reported subtotal comparison is exact arithmetic only; any non-zero variance requires human reconciliation and is not automatically accepted.',
+        'This helper does not authenticate source statements or establish accounting-policy compliance.'
+      ])
+    });
+  }
   function calculateFinancialAnalysis(input) {
     if (!input || typeof input !== 'object' || Array.isArray(input)) throw new TypeError('Financial statement inputs are required.');
     const context = input.reportingContext || {};
@@ -150,5 +204,5 @@
     assertFiniteDerivedValues(result, 'Financial analysis output');
     return result;
   }
-  return Object.freeze({ calculateFinancialAnalysis, methodologyVersion: VERSION });
+  return Object.freeze({ calculateFinancialAnalysis, reconcileIncomeStatementItems, methodologyVersion: VERSION });
 });
