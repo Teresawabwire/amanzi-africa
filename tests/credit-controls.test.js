@@ -58,7 +58,7 @@ test('rejects malformed control records, non-text optional values and impossible
 
 test('verified pre-drawdown conditions require evidence, reviewer and valid timestamp',()=>{
  const base={id:'P-VER',facilityReference:'F',description:'Verify contract',rationale:'Repayment source',evidenceRequired:'Executed contract',verificationProcedure:'Independent confirmation',verificationOwner:'Credit reviewer',status:'verified'};
- assert.throws(()=>createPreDrawdownCondition(base),/requires evidence, reviewer and timestamp/);
+ assert.throws(()=>createPreDrawdownCondition(base),/authorised reviewer role/);
  assert.throws(()=>createPreDrawdownCondition({...base,evidenceReference:'DOC-1',verifiedBy:'reviewer',verifiedAt:'2026-02-31T10:00:00Z'}),/valid calendar date/);
  const ok=createPreDrawdownCondition({...base,evidenceReference:'DOC-1',verifiedBy:'reviewer',verifiedByRole:'credit_risk_reviewer',verifiedAt:'2026-12-29T10:00:00Z'});
  assert.equal(ok.status,'verified');
@@ -81,7 +81,7 @@ test('monitoring risk links are unique and reviewer timestamps require reviewer 
 
 test('lender waiver of a pre-drawdown condition requires a complete audit trail',()=>{
  const base={id:'P-WAIVE',facilityReference:'F',description:'Verify contract',rationale:'Repayment evidence',evidenceRequired:'Executed contract',verificationProcedure:'Confirm with counterparty',verificationOwner:'Credit reviewer',status:'waived_by_authorised_lender'};
- assert.throws(()=>createPreDrawdownCondition(base),/requires authority evidence, authorised reviewer, timestamp and audit note/);
+ assert.throws(()=>createPreDrawdownCondition(base),/authorised lender representative/);
  const waived=createPreDrawdownCondition({...base,evidenceReference:'LENDER-WAIVER-01',verifiedBy:'authorised-lender-reviewer',verifiedByRole:'authorised_lender_representative',verifiedAt:'2026-12-29T12:00:00Z',auditNote:'Waiver recorded under lender authority.'});
  assert.equal(waived.status,'waived_by_authorised_lender');
  assert.equal(waived.verifiedByRole,'authorised_lender_representative');
