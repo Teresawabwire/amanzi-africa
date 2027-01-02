@@ -150,7 +150,7 @@
       ]
     });
     const indicativeCashFlowCeiling = facilityModule.calculateIndicativeCashFlowCeiling({
-      annualInterestRatePercent:12,minimumDscr:1.3,
+      currency:'KES',annualInterestRatePercent:12,minimumDscr:1.3,
       targetDscrReference:'SYN-POLICY-DSCR-01',targetDscrOwner:'Synthetic lender policy',
       cfadsDefinitionReference:'SYN-CFADS-DEF-01',cfadsDefinitionOwner:'Synthetic lender definition',
       dayCountBasis:'actual_365',
