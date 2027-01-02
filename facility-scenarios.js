@@ -4,7 +4,7 @@
   if (root) root.AmanziFacilityScenarios = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSION = '0.1.0';
+  const VERSION = '0.2.0';
   function number(value, field, allowNegative) {
     if (value === undefined || value === null || (typeof value === 'string' && value.trim() === '') || typeof value === 'boolean') {
       throw new TypeError(field + ' is required.');
@@ -29,6 +29,80 @@
     if (monthlyRate === 0) return principal / months;
     const factor = Math.pow(1 + monthlyRate, months);
     return principal * monthlyRate * factor / (factor - 1);
+  }
+
+  function validPeriodDate(value, field) {
+    if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) throw new TypeError(field + ' must be a valid ISO date (YYYY-MM-DD).');
+    const [year, month, day] = value.split('-').map(Number);
+    const date = new Date(0);
+    date.setUTCHours(0,0,0,0);
+    date.setUTCFullYear(year,month-1,day);
+    if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month-1 || date.getUTCDate() !== day) throw new TypeError(field + ' must be a valid calendar date.');
+    return value;
+  }
+  function calculateSeasonalRepaymentScenario(input) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) throw new TypeError('Seasonal repayment scenario inputs are required.');
+    const principal = number(input.principal, 'Proposed facility principal');
+    const annualRate = number(input.annualInterestRatePercent, 'Annual interest rate');
+    if (principal <= 0) throw new RangeError('Proposed facility principal must be greater than zero.');
+    const dayCountBasis = input.dayCountBasis;
+    if (!['actual_365','actual_360'].includes(dayCountBasis)) throw new TypeError('An explicit actual/365 or actual/360 day-count basis is required.');
+    if (!Array.isArray(input.periods) || input.periods.length === 0 || input.periods.length > 24) {
+      throw new TypeError('Provide between 1 and 24 explicit repayment periods.');
+    }
+    const denominator = dayCountBasis === 'actual_365' ? 365 : 360;
+    let openingBalance = principal;
+    let previousEnd = null;
+    const schedule = input.periods.map((period,index) => {
+      if (!period || typeof period !== 'object' || Array.isArray(period)) throw new TypeError('Repayment period ' + (index+1) + ' must be an object.');
+      const periodStart = validPeriodDate(period.periodStart, 'Repayment period ' + (index+1) + ' start');
+      const periodEnd = validPeriodDate(period.periodEnd, 'Repayment period ' + (index+1) + ' end');
+      if (periodStart > periodEnd) throw new TypeError('Repayment period ' + (index+1) + ' must be ordered.');
+      if (previousEnd !== null) {
+        const next = new Date(previousEnd + 'T00:00:00Z');
+        next.setUTCDate(next.getUTCDate()+1);
+        if (next.toISOString().slice(0,10) !== periodStart) throw new TypeError('Seasonal repayment periods must be contiguous without gaps or overlap.');
+      }
+      previousEnd = periodEnd;
+      const start = new Date(periodStart+'T00:00:00Z');
+      const end = new Date(periodEnd+'T00:00:00Z');
+      const periodDays = Math.round((end-start)/86400000)+1;
+      const cashAvailable = number(period.cashAvailableForDebtService,'Period ' +(index+1)+' CFADS',true);
+      const proposedPayment = number(period.proposedPayment,'Period ' +(index+1)+' proposed payment');
+      const existingDebtService = number(period.existingDebtService,'Period ' +(index+1)+' existing debt service');
+      const interestAccrued = openingBalance * (annualRate/100) * (periodDays/denominator);
+      if (proposedPayment + 0.000001 < interestAccrued) throw new RangeError('Period ' +(index+1)+' proposed payment is below accrued interest and would cause negative amortisation.');
+      if (proposedPayment - interestAccrued > openingBalance + 0.000001) throw new RangeError('Period ' +(index+1)+' proposed payment exceeds the outstanding balance and accrued interest.');
+      const principalRepaid = Math.min(openingBalance, Math.max(0,proposedPayment-interestAccrued));
+      const closingBalance = Math.max(0,openingBalance-principalRepaid);
+      const totalDebtService = proposedPayment+existingDebtService;
+      const dscr = totalDebtService === 0 ? null : cashAvailable/totalDebtService;
+      const cashSurplus = cashAvailable-totalDebtService;
+      const result = Object.freeze({
+        periodStart,periodEnd,periodDays,openingBalance,interestAccrued,
+        proposedPayment,principalRepaid,existingDebtService,totalDebtService,
+        cashAvailableForDebtService:cashAvailable,dscr,cashSurplus,closingBalance
+      });
+      openingBalance = closingBalance;
+      return result;
+    });
+    const output = Object.freeze({
+      methodologyVersion:VERSION,
+      resultScope:'seasonal_repayment_scenario_only_not_facility_sizing',
+      facilitySizingPerformed:false,
+      principal,annualInterestRatePercent:annualRate,dayCountBasis,
+      schedule:Object.freeze(schedule),
+      outstandingPrincipalAtEnd:openingBalance,
+      assumptions:Object.freeze([
+        'Each period payment is supplied by the user; no repayment amount is recommended or sized.',
+        'Interest accrues on opening principal using the declared actual/365 or actual/360 basis.',
+        'Periods must be contiguous and are calculated using inclusive calendar days.',
+        'No fees, insurance premiums, taxes, balloon payment, grace period or lender-specific interest conventions are included.',
+        'The result is a repayment scenario only and is not a facility sizing or credit decision.'
+      ])
+    });
+    assertFiniteDerivedValues(output,'Seasonal repayment scenario output');
+    return output;
   }
   function calculateFacilityScenarios(input) {
     if (!input || typeof input !== 'object') throw new TypeError('Facility scenario inputs are required.');
@@ -89,5 +163,5 @@
     assertFiniteDerivedValues(result, 'Facility scenario output');
     return result;
   }
-  return Object.freeze({ calculateFacilityScenarios, methodologyVersion: VERSION });
+  return Object.freeze({ calculateFacilityScenarios, calculateSeasonalRepaymentScenario, methodologyVersion: VERSION });
 });
