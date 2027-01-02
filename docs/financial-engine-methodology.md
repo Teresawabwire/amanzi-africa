@@ -139,3 +139,8 @@ The debt-service input separately requires interest-bearing debt. Two descriptiv
 ## Explicit CCC reporting period — 2 January 2027
 
 Working-capital methodology version 1.0.2 requires ISO reporting-period start and end dates. The period must be valid, ordered and 360–366 days inclusive. DIO, DSO and DPO use the actual inclusive day count for that period rather than silently applying 365 to every period. Five-day throughput equivalents use the same day count. Synthetic fixtures and the public manual-entry CCC diagnostic now capture the period dates. Average balance basis remains explicit in the UI. The function checks dates and arithmetic; it cannot independently verify that submitted source balances and flows truly belong to that period or currency.
+
+
+## Explicit income-statement line-item reconciliation — 2 January 2027
+
+The financial analysis module exposes `reconcileIncomeStatementItems` as a separate, explicit reconciliation path. It requires other operating income and expenses, non-operating income and expenses, signed exceptional items, an explicit operating/non-operating classification for exceptional items, the D&A inclusion basis, and reported operating-profit and profit-before-tax subtotals. It calculates EBIT, EBITDA, profit before tax and net profit, then compares calculated subtotals to the supplied reported figures. Any non-zero difference is flagged `variance_requires_human_review`; no tolerance, auto-adjustment or automatic acceptance is applied. The synthetic integrated assessment includes this reconciliation in its report. Source statement evidence and accounting-policy compliance still require independent review.
