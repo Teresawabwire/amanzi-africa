@@ -45,3 +45,8 @@ Evidence verification status is retained. AI-generated observations default to n
 - No risk appetite, credit threshold, sector limit, lending pass/fail, automated credit decision or production classification is implemented.
 - The module is application-level only; no database or production configuration changes.
 - Final risk matrix calibration and operational validation remain with Credit & Risk.
+
+
+## Independent risk-evidence reviewer provenance — 2 January 2027
+
+Risk evidence marked `independently_verified` now requires reviewer identity, reviewer role (`credit_risk_reviewer` or `independent_verifier`) and timestamp. A reviewed risk record also requires reviewer identity, authorised reviewer role and timestamp. These metadata controls do not authenticate evidence or user identity and do not enforce account permissions.
