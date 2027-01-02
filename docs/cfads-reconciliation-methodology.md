@@ -42,3 +42,8 @@ Version 1.1.0 requires every adjustment to state its currency and reporting-peri
 ## Independent reviewer role control — 2 January 2027
 
 When an adjustment is marked `independently_verified`, the record must include reviewer identity, reviewer role and timestamp. Permitted role values are `credit_risk_reviewer` and `independent_verifier`. Missing or other role values are rejected. These are data-level assertions only; they do not authenticate the reviewer, verify role assignment or establish source-document authenticity. Those controls remain a separate security and operational requirement.
+
+
+## Explicit CFADS definition and cash-flow basis — 2 January 2027
+
+CFADS methodology v1.2.0 requires a definition reference, definition owner and explicit starting cash-flow basis. When starting from reported after-tax operating cash flow, tax paid cannot be deducted again. When starting from pre-tax operating cash flow, an explicit tax-paid adjustment is required (including an explicit zero where applicable) and must be subtracting. Existing debt service is not accepted as a CFADS adjustment; it belongs in the debt-service denominator. This prevents two common double-counting paths while retaining lender-defined treatment for other adjustments. These checks do not establish the completeness or correctness of the supplied CFADS definition or source inputs.
