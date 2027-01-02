@@ -1,6 +1,6 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {createCovenant,createPreDrawdownCondition,createMonitoringEvent,createMitigationAction}=require('../credit-controls.js');
+const {createCovenant,createPreDrawdownCondition,createMonitoringEvent,createMitigationAction,createControlTransition}=require('../credit-controls.js');
 
 test('covenant requires rationale, measurement, evidence, frequency, breach and remedy',()=>{
  const c=createCovenant({id:'C-01',category:'reporting_information',rationale:'Timely information supports monitoring',measurement:'Monthly management accounts received',evidenceRequired:'Management accounts',testingFrequency:'Monthly',responsibleParty:'Borrower finance lead',breachTrigger:'Reporting deadline missed',remedialProcess:'Refer to lender monitoring officer',createdAt:'2026-12-29T12:00:00Z',createdBy:'synthetic'});
@@ -102,4 +102,18 @@ test('pre-drawdown verification and waiver reject unauthorised reviewer roles',(
  const waiver={...base,status:'waived_by_authorised_lender',verifiedByRole:'credit_risk_reviewer',auditNote:'Waiver recorded.'};
  assert.throws(()=>createPreDrawdownCondition(waiver),/authorised lender representative/);
  assert.equal(createPreDrawdownCondition({...waiver,verifiedByRole:'authorised_lender_representative'}).status,'waived_by_authorised_lender');
+});
+
+test('covenant, mitigation and monitoring lifecycle transitions require evidence and authorised human roles',()=>{
+ const base={actor:'reviewer-01',evidenceReference:'SYN-EVIDENCE-01',reason:'Synthetic evidence supports the recorded transition.',transitionedAt:'2026-12-30T10:00:00Z'};
+ const approved=createControlTransition({...base,controlType:'covenant',fromStatus:'proposed_not_approved',toStatus:'approved_pending_execution',actorRole:'authorised_lender_representative'});
+ assert.equal(approved.automatedDecision,false);
+ assert.throws(()=>createControlTransition({...base,controlType:'covenant',fromStatus:'proposed_not_approved',toStatus:'approved_pending_execution',actorRole:'credit_risk_reviewer'}),/authorised lender representative/);
+ const closed=createControlTransition({...base,controlType:'mitigation',fromStatus:'implemented_pending_verification',toStatus:'verified_closed',actorRole:'credit_risk_reviewer'});
+ assert.equal(closed.toStatus,'verified_closed');
+ assert.throws(()=>createControlTransition({...base,controlType:'mitigation',fromStatus:'implemented_pending_verification',toStatus:'verified_closed',actorRole:'management_owner'}),/authorised reviewer/);
+ const alert=createControlTransition({...base,controlType:'alert',fromStatus:'under_review',toStatus:'escalated',actorRole:'credit_risk_reviewer'});
+ assert.equal(alert.toStatus,'escalated');
+ assert.throws(()=>createControlTransition({...base,controlType:'alert',fromStatus:'resolved',toStatus:'closed_no_action',actorRole:'management_owner'}),/authorised lender representative/);
+ assert.throws(()=>createControlTransition({...base,controlType:'covenant',fromStatus:'proposed_not_approved',toStatus:'active_monitoring',actorRole:'authorised_lender_representative'}),/not permitted/);
 });
