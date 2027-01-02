@@ -67,7 +67,7 @@ test('allows signed equity and cash flow values but preserves limitations', () =
 
 test('exposes formula interpretation notes and methodology version', () => {
   const r = calculateFinancialAnalysis(sample);
-  assert.equal(r.methodologyVersion, '0.4.0');
+  assert.equal(r.methodologyVersion, '0.5.0');
   assert.match(r.explanations.quickRatio, /excludes inventory/);
   assert.match(r.explanations.debtServiceCoverage, /principal plus interest/);
 });
@@ -189,4 +189,28 @@ test('income-statement reconciliation rejects missing line items and unclassifie
   assert.throws(()=>reconcileIncomeStatementItems({...input,otherOperatingIncome:undefined}),/required/);
   assert.throws(()=>reconcileIncomeStatementItems({...input,exceptionalItemsClassification:undefined}),/explicitly classified/);
   assert.throws(()=>reconcileIncomeStatementItems({...input,operatingExpensesIncludeDepreciationAmortisation:undefined}),/explicitly state/);
+});
+
+test('labels closing-balance and average-balance return metrics separately', () => {
+  const input = structuredClone(sample);
+  input.balanceSheet.openingTotalAssets = 7000000;
+  input.balanceSheet.openingEquity = 3400000;
+  const r = calculateFinancialAnalysis(input);
+  assert.equal(r.balanceSheet.averageTotalAssets,7500000);
+  assert.equal(r.balanceSheet.averageEquity,3550000);
+  assert.equal(r.ratios.returnOnAssets,1350000/8000000*100);
+  assert.equal(r.ratios.returnOnEquity,1350000/3700000*100);
+  assert.equal(r.ratios.returnOnAverageAssets,1350000/7500000*100);
+  assert.equal(r.ratios.returnOnAverageEquity,1350000/3550000*100);
+  assert.match(r.explanations.returnOnAssets,/closing total assets/);
+  assert.match(r.explanations.returnOnAverageAssets,/average of opening and closing total assets/);
+});
+
+test('does not assume missing opening balances equal closing balances for average returns', () => {
+  const r = calculateFinancialAnalysis(sample);
+  assert.equal(r.ratios.returnOnAverageAssets,null);
+  assert.equal(r.ratios.returnOnAverageEquity,null);
+  assert.match(r.availability.returnOnAverageAssets,/opening total assets were not supplied/);
+  assert.match(r.availability.returnOnAverageEquity,/opening equity was not supplied/);
+  assert.throws(()=>calculateFinancialAnalysis({...sample,balanceSheet:{...sample.balanceSheet,openingTotalAssets:-1}}),/non-negative/);
 });
