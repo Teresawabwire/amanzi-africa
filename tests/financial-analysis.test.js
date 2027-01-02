@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { calculateFinancialAnalysis } = require('../financial-analysis');
+const { calculateFinancialAnalysis, reconcileIncomeStatementItems } = require('../financial-analysis');
 
 const sample = {
   reportingContext: { currency: 'KES', periodStart: '2025-07-01', periodEnd: '2026-06-30', balanceSheetAsOf: '2026-06-30', accountingBasis: 'accrual' },
@@ -141,4 +141,52 @@ test('separately reports interest-bearing debt ratios rather than substituting t
   assert.equal(r.debtService.interestBearingDebt, 2500000);
   assert.equal(r.ratios.interestBearingDebtToEquity, 2500000 / 3700000);
   assert.equal(r.ratios.interestBearingDebtToEBITDA, 2500000 / 2300000);
+});
+
+test('reconciles other operating, non-operating and exceptional income-statement items explicitly', () => {
+  const r = reconcileIncomeStatementItems({
+    revenue:10000000,costOfSales:6000000,operatingExpenses:2000000,
+    depreciationAmortisation:300000,operatingExpensesIncludeDepreciationAmortisation:true,
+    otherOperatingIncome:100000,otherOperatingExpenses:50000,
+    nonOperatingIncome:50000,nonOperatingExpenses:20000,
+    exceptionalItems:-25000,exceptionalItemsClassification:'operating',
+    interestExpense:200000,taxExpense:450000,
+    reportedOperatingProfit:2025000,reportedProfitBeforeTax:1855000
+  });
+  assert.equal(r.calculated.operatingProfit,2025000);
+  assert.equal(r.calculated.ebitda,2325000);
+  assert.equal(r.calculated.profitBeforeTax,1855000);
+  assert.equal(r.calculated.netProfit,1405000);
+  assert.equal(r.reconciliationStatus,'matched_exactly');
+  assert.equal(r.variance.operatingProfit,0);
+  assert.equal(r.variance.profitBeforeTax,0);
+});
+
+test('classifies exceptional items explicitly and flags reported-subtotal variances for human review', () => {
+  const input = {
+    revenue:10000000,costOfSales:6000000,operatingExpenses:2000000,
+    depreciationAmortisation:300000,operatingExpensesIncludeDepreciationAmortisation:true,
+    otherOperatingIncome:0,otherOperatingExpenses:0,nonOperatingIncome:0,nonOperatingExpenses:0,
+    exceptionalItems:100000,exceptionalItemsClassification:'non_operating',
+    interestExpense:200000,taxExpense:450000,
+    reportedOperatingProfit:2000000,reportedProfitBeforeTax:1900000
+  };
+  const r = reconcileIncomeStatementItems(input);
+  assert.equal(r.calculated.operatingProfit,2000000);
+  assert.equal(r.calculated.profitBeforeTax,1900000);
+  assert.equal(r.reconciliationStatus,'matched_exactly');
+  assert.equal(reconcileIncomeStatementItems({...input,reportedProfitBeforeTax:1890000}).reconciliationStatus,'variance_requires_human_review');
+});
+
+test('income-statement reconciliation rejects missing line items and unclassified exceptional items', () => {
+  const input = {
+    revenue:10000000,costOfSales:6000000,operatingExpenses:2000000,
+    depreciationAmortisation:300000,operatingExpensesIncludeDepreciationAmortisation:true,
+    otherOperatingIncome:0,otherOperatingExpenses:0,nonOperatingIncome:0,nonOperatingExpenses:0,
+    exceptionalItems:0,exceptionalItemsClassification:'operating',
+    interestExpense:200000,taxExpense:450000,reportedOperatingProfit:2000000,reportedProfitBeforeTax:1800000
+  };
+  assert.throws(()=>reconcileIncomeStatementItems({...input,otherOperatingIncome:undefined}),/required/);
+  assert.throws(()=>reconcileIncomeStatementItems({...input,exceptionalItemsClassification:undefined}),/explicitly classified/);
+  assert.throws(()=>reconcileIncomeStatementItems({...input,operatingExpensesIncludeDepreciationAmortisation:undefined}),/explicitly state/);
 });
