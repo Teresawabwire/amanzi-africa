@@ -1,6 +1,6 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {createSyntheticAssessment,validateReport}=require('../integrated-credit-assessment.js');
+const {createSyntheticAssessment,validateReport,renderSyntheticReportHtml}=require('../integrated-credit-assessment.js');
 
 test('integrates financial computation, working capital, facility, risk and controls',()=>{
  const report=createSyntheticAssessment();
@@ -115,4 +115,14 @@ test('validator rejects a synthetic report with blocking source traceability def
  const report=createSyntheticAssessment();
  const altered={...report,calculationTraceability:{...report.calculationTraceability,blockingIssueCount:1,status:'incomplete_or_conflicted'}};
  assert.throws(()=>validateReport(altered),/source traceability/);
+});
+
+test('renders all sixteen synthetic report sections and escapes untrusted content',()=>{
+ const report=createSyntheticAssessment();
+ const altered={...report,sections:report.sections.map((section,index)=>index===0?{...section,title:'<script>alert(1)</script>'}:section)};
+ const html=renderSyntheticReportHtml(altered);
+ assert.equal((html.match(/class="report-section"/g)||[]).length,16);
+ assert.match(html,/NOT FOR CLIENT OR LENDER USE/);
+ assert.match(html,/&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+ assert.doesNotMatch(html,/<script>alert\(1\)<\/script>/);
 });
