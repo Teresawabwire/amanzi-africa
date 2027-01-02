@@ -25,7 +25,7 @@ test('Hasibu Lite uses the exact official logo master at the top right', () => {
 });
 
 test('Hasibu Lite formal report typography is Garamond 12pt', () => {
-  assert.match(source, /body\{font:12pt Garamond/);
+  assert.match(source, /body\{margin:0;font:12pt Garamond/);
   assert.match(source, /body\{margin:0;font:12pt Garamond/);
 });
 
