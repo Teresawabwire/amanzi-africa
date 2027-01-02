@@ -56,7 +56,7 @@
       id:'FIN-INPUT-'+String(index+1).padStart(2,'0'),metric:x.field,value:x.value,currency:'KES',
       periodStart:x.periodStart,periodEnd:x.periodEnd,sourceType:'management_accounts',
       verificationStatus:'management_declared',source:{reference:x.reference},
-      capturedAt:'2026-12-29T12:00:00Z',methodologyVersion:'0.1.0'
+      capturedAt:'2026-12-29T12:00:00Z',methodologyVersion:'0.3.0'
     }));
 
     const facility = facilityModule.calculateFacilityScenarios({
