@@ -1,5 +1,8 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const crypto=require('node:crypto');
 const {createSyntheticAssessment,validateReport,renderSyntheticReportHtml}=require('../integrated-credit-assessment.js');
 
 test('integrates financial computation, working capital, facility, risk and controls',()=>{
@@ -160,4 +163,10 @@ test('integrated report includes a parameterised cash-flow ceiling without a fin
  assert.equal(sizing.targetDscrReference,'SYN-POLICY-DSCR-01');
  assert.equal(report.sections[6].content.indicativeCashFlowCeiling.maximumPrincipalUnderSuppliedAssumptions,sizing.maximumPrincipalUnderSuppliedAssumptions);
  assert.ok(sizing.schedule.every(period=>period.dscr>=sizing.minimumDscr-1e-9));
+});
+
+test('official logo master asset remains byte-identical to the approved source',()=>{
+ const logo=fs.readFileSync(path.join(__dirname,'..','assets','AMANZI_AFRICA_OFFICIAL_LOGO_MASTER.webp'));
+ const sha=crypto.createHash('sha256').update(logo).digest('hex');
+ assert.equal(sha,'0be999ab035185b0f9c442c5dfda1d5080bbbd33fa299abd38b8e997a1b6b86f');
 });
