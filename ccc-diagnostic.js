@@ -10,8 +10,8 @@
   function updateProgress(){
     const entered=fields.filter(k=>form.elements[k].value.trim()!=='').length;
     count.textContent=entered+' of 8 entered';
-    status.textContent=entered===6?'All figures entered — ready to calculate':entered===0?'Your figures are ready when you are':'Good progress — keep entering your figures';
-    bar.style.width=(entered/6*100)+'%';
+    status.textContent=entered===8?'All figures entered — ready to calculate':entered===0?'Your figures are ready when you are':'Good progress — keep entering your figures';
+    bar.style.width=(entered/8*100)+'%';
   }
   fields.forEach(k=>form.elements[k].addEventListener('input',updateProgress));
   form.addEventListener('submit',e=>{
