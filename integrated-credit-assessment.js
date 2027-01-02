@@ -36,6 +36,20 @@
       debtService:{cashAvailableForDebtService:cfadsReconciliation.cashAvailableForDebtService,scheduledPrincipal:250000,scheduledInterest:90000,interestBearingDebt:1700000}
     };
     const analysis = analysisModule.calculateFinancialAnalysis(financialStatements);
+    const incomeStatementReconciliation = analysisModule.reconcileIncomeStatementItems({
+      revenue:financialStatements.incomeStatement.revenue,
+      costOfSales:financialStatements.incomeStatement.costOfSales,
+      operatingExpenses:financialStatements.incomeStatement.operatingExpenses,
+      depreciationAmortisation:financialStatements.incomeStatement.depreciationAmortisation,
+      operatingExpensesIncludeDepreciationAmortisation:financialStatements.incomeStatement.operatingExpensesIncludeDepreciationAmortisation,
+      otherOperatingIncome:0,otherOperatingExpenses:0,
+      nonOperatingIncome:0,nonOperatingExpenses:0,
+      exceptionalItems:0,exceptionalItemsClassification:'operating',
+      interestExpense:financialStatements.incomeStatement.interestExpense,
+      taxExpense:financialStatements.incomeStatement.taxExpense,
+      reportedOperatingProfit:analysis.incomeStatement.ebit,
+      reportedProfitBeforeTax:analysis.incomeStatement.profitBeforeTax
+    });
     const workingCapital = engine.calculateWorkingCapitalCycle({periodStart:'2025-07-01',periodEnd:'2026-06-30',cogs:7800000,sales:12000000,purchases:7200000,inventory:2100000,receivables:1600000,payables:1450000});
     const annualPeriod = {periodStart:'2025-07-01',periodEnd:'2026-06-30'};
     const closingPeriod = {periodStart:'2026-06-30',periodEnd:'2026-06-30'};
@@ -173,6 +187,7 @@
         humanReviewRequired:true
       },
       financialAnalysis:analysis,
+      incomeStatementReconciliation,
       calculationTraceability,
       financialInterpretations:Object.freeze(financialInterpretations),
       cfadsReconciliation,
@@ -208,9 +223,9 @@
     };
     report.sections = Object.freeze([
       {number:1,title:'Business and financing overview',status:'synthetic_only',content:{caseReference:assessmentCase.caseId,clientReference:assessmentCase.clientReference,facilityPurpose:'Illustrative working-capital scenario only.'}},
-      {number:2,title:'Financial performance and position',status:'calculated_from_synthetic_inputs',content:{incomeStatement:analysis.incomeStatement,balanceSheet:analysis.balanceSheet}},
+      {number:2,title:'Financial performance and position',status:'calculated_from_synthetic_inputs',content:{incomeStatement:analysis.incomeStatement,incomeStatementReconciliation,balanceSheet:analysis.balanceSheet}},
       {number:3,title:'Financial computations and explanations',status:'calculated_with_limitations',content:{ratios:analysis.ratios,explanations:analysis.explanations,availability:analysis.availability,financialInterpretations}},
-      {number:4,title:'Trends and reconciliations',status:'requires_period_comparatives_and_review',content:{balanceSheetReconciliationDifference:analysis.balanceSheet.balanceSheetReconciliationDifference,cashReconciliationDifference:analysis.cashFlow.cashReconciliationDifference,workingCapital}},
+      {number:4,title:'Trends and reconciliations',status:'requires_period_comparatives_and_review',content:{balanceSheetReconciliationDifference:analysis.balanceSheet.balanceSheetReconciliationDifference,cashReconciliationDifference:analysis.cashFlow.cashReconciliationDifference,incomeStatementReconciliation,workingCapital}},
       {number:5,title:'Short- and long-term credit analysis',status:'not_concluded',content:{note:'Requires verified maturity profile, debt schedule, asset quality, operating cycle and repayment source evidence.'}},
       {number:6,title:'Cash flow and repayment analysis',status:'illustrative_inputs_only',content:{cashFlow:analysis.cashFlow,cfadsReconciliation,debtService:analysis.debtService,dscr:analysis.ratios.debtServiceCoverage}},
       {number:7,title:'Facility sizing and repayment scenarios',status:'illustrative_not_recommended',content:facility},
