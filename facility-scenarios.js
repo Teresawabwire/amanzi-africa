@@ -14,6 +14,10 @@
     if (!Number.isFinite(n) || (!allowNegative && n < 0)) throw new TypeError(field + ' must be a finite ' + (allowNegative ? 'number' : 'non-negative number') + '.');
     return n;
   }
+  function requiredText(value, field) {
+    if (typeof value !== 'string' || !value.trim()) throw new TypeError(field + ' is required.');
+    return value.trim();
+  }
   function assertFiniteDerivedValues(value, path) {
     if (typeof value === 'number' && !Number.isFinite(value)) {
       throw new RangeError(path + ' is outside the supported numeric range.');
