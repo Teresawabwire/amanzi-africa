@@ -51,3 +51,38 @@ test('Hasibu Lite reports five-day throughput equivalents without implying cash 
   assert.doesNotMatch(source, /v\.(?:sales|cogs|purchases)\/365\*5/);
   assert.doesNotMatch(source, /could release about/);
 });
+
+test('Hasibu Lite runtime passes period dates to the engine and renders engine-derived throughput values', () => {
+  const vm = require('node:vm');
+  let clickHandler;
+  let engineInput;
+  let rendered = '';
+  const form = { elements: {
+    periodStart:{value:'2023-07-01'}, periodEnd:{value:'2024-06-30'},
+    cogs:{value:'24000000'}, sales:{value:'36000000'}, purchases:{value:'20000000'},
+    inventory:{value:'3500000'}, receivables:{value:'4000000'}, payables:{value:'2000000'},
+    businessName:{value:'Synthetic Test Ltd'}, businessType:{value:'Agribusiness'},
+    fundingPurpose:{value:'Stock and inventory'}
+  }};
+  const status = {textContent:'YOUR REPORT IS READY'};
+  const results = {querySelector:()=>({textContent:status.textContent})};
+  const document = {getElementById:(id)=>id==='ccc-form'?form:id==='hasibu-download'?{addEventListener:(name,fn)=>{clickHandler=fn;}}:id==='ccc-results'?results:null};
+  const win = {document:{open(){},write(value){rendered=value;},close(){} }};
+  const window = {
+    location:{origin:'https://example.test'},
+    open:()=>win,
+    AmanziFinancialEngine:{calculateWorkingCapitalCycle:(input)=>{
+      engineInput=input;
+      return {periodStart:input.periodStart,periodEnd:input.periodEnd,periodDays:366,inventoryDays:53.4,receivableDays:40.6,payableDays:36.5,cashConversionCycle:57.5,netOperatingWorkingCapital:5500000,fiveDayReceivablesThroughputEquivalent:491803.28,fiveDayInventoryThroughputEquivalent:327868.85,fiveDayPayablesThroughputEquivalent:273224.04};
+    }},
+    AmanziHasibuGuidance:{buildGuidance:()=>({facility:'Illustrative only',tenor:'Subject to cash flow',practices:['Maintain records'],interpretation:'Synthetic interpretation'})}
+  };
+  vm.runInNewContext(source,{document,window,Intl,Date,Number,String});
+  assert.equal(typeof clickHandler,'function');
+  clickHandler();
+  assert.equal(engineInput.periodStart,'2023-07-01');
+  assert.equal(engineInput.periodEnd,'2024-06-30');
+  assert.match(rendered,/Reporting period: 2023-07-01 to 2024-06-30 \(366 days\)/);
+  assert.match(rendered,/Five-day receivables throughput equivalent: KES 491,803/);
+  assert.doesNotMatch(rendered,/could release about/);
+});
