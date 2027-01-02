@@ -253,3 +253,28 @@ test('rejects identifiers reused across different assessment registers',()=>{
  assert.throws(()=>createAssessmentCase(base),/unique across all assessment registers/);
  assert.throws(()=>createAssessmentCase({...base,financialRecords:[record({id:'FIN-UNIQUE'})],covenants:[{id:'R-CROSS',category:'reporting',rationale:'Reason',measurement:'Monthly'}]}),/unique across all assessment registers/);
 });
+
+test('independently verified financial records require reviewer role, identity, timestamp and review state', () => {
+  const verified = record({
+    verificationStatus: 'independently_verified',
+    reviewStatus: 'accepted',
+    source: { documentName: 'Verified statements', reference: 'DOC-VER-01', page: 2 },
+    reviewer: { id: 'reviewer-01', role: 'credit_risk_reviewer', reviewedAt: '2026-12-30T10:00:00Z' }
+  });
+  const result = createFinancialInputRecord(verified);
+  assert.equal(result.review.reviewerRole, 'credit_risk_reviewer');
+  assert.equal(result.review.reviewerId, 'reviewer-01');
+  assert.equal(result.review.reviewedAt, '2026-12-30T10:00:00Z');
+  assert.throws(() => createFinancialInputRecord(record({
+    verificationStatus: 'independently_verified',
+    reviewStatus: 'accepted',
+    source: { reference: 'DOC-VER-01' },
+    reviewer: { id: 'reviewer-01', reviewedAt: '2026-12-30T10:00:00Z' }
+  })), /authorised reviewer role/);
+  assert.throws(() => createFinancialInputRecord(record({
+    verificationStatus: 'independently_verified',
+    reviewStatus: 'accepted',
+    source: { reference: 'DOC-VER-01' },
+    reviewer: { id: 'reviewer-01', role: 'sales_user', reviewedAt: '2026-12-30T10:00:00Z' }
+  })), /authorised reviewer role/);
+});
