@@ -45,7 +45,7 @@ test('zero and negative values are preserved with context flags', () => {
 
 test('source classes are described without automatically promoting verification', () => {
   const audited = interpretFinancialObservation({ ...base, sourceType: 'audited_financial_statements', verificationStatus: 'unverified' });
-  const bank = interpretFinancialObservation({ ...base, sourceType: 'bank_verified_transaction', verificationStatus: 'independently_verified' });
+  const bank = interpretFinancialObservation({ ...base, sourceType: 'bank_verified_transaction', verificationStatus: 'independently_verified', sourceReference:'SYN-BANK-01', reviewerId:'CR-REVIEWER-01', reviewerRole:'credit_risk_reviewer', reviewedAt:'2026-12-29T12:00:00Z', reviewStatus:'accepted' });
   const ai = interpretFinancialObservation({ ...base, sourceType: 'ai_generated_observation', verificationStatus: 'unverified' });
   assert.ok(audited.flags.includes('audit_opinion_and_scope_not_inferred'));
   assert.ok(audited.flags.includes('source_not_independently_verified'));
