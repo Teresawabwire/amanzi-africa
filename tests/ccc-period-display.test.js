@@ -17,5 +17,5 @@ test('CCC user interface uses the calculation engine period for five-day through
 test('CCC result displays the exact reporting period and actual day count', () => {
   assert.match(page, /id="ccc-period"/);
   assert.match(script, /result\.periodStart\s*\+\s*' to '\s*\+\s*result\.periodEnd/);
-  assert.ok(script.includes("result.periodDays+' days'"));
+  assert.ok(script.includes("result.periodDays+' days)'"));
 });
