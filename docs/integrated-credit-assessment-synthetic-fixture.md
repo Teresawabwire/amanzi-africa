@@ -41,3 +41,8 @@ This fixture demonstrates how the shared financial engine, financial analysis, s
 ## Synthetic HTML report renderer — 2 January 2027
 
 The integrated assessment module now exposes `renderSyntheticReportHtml(report)`. It validates the synthetic-only report guardrails, renders all 16 ordered sections, includes the internal-only/no-credit-decision disclaimer, and HTML-escapes section titles and JSON content. The output is a browser-printable HTML representation, not a PDF acceptance artefact. It remains synthetic-only and must not be used for client or lender decisions.
+
+
+## Official logo in first-page report header — 2 January 2027
+
+The synthetic HTML report renderer now references the exact repository master asset `assets/AMANZI_AFRICA_OFFICIAL_LOGO_MASTER.webp` in its first-page header. The image is not redrawn, recoloured or cropped. The header is not repeated on continuation pages. This is a logo placement improvement only; official letterhead background integration and actual PDF pagination acceptance remain outstanding.
