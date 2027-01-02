@@ -165,3 +165,13 @@ test('cash-flow ceiling requires one explicit ISO-style currency code',()=>{
  ]};
  assert.throws(()=>calculateIndicativeCashFlowCeiling({...base,currency:'KES/USD'}),/three-letter uppercase code/);
 });
+
+test('cash-flow ceiling changes with the explicitly selected actual/365 versus actual/360 basis',()=>{
+ const base={currency:'KES',annualInterestRatePercent:12,minimumDscr:1.3,targetDscrReference:'SYN-DSCR-01',targetDscrOwner:'Synthetic policy',cfadsDefinitionReference:'SYN-CFADS-01',cfadsDefinitionOwner:'Synthetic definition',periods:[
+  {periodStart:'2026-01-01',periodEnd:'2026-01-31',cashAvailableForDebtService:200000,existingDebtService:30000,principalRepaymentWeight:0.4},
+  {periodStart:'2026-02-01',periodEnd:'2026-02-28',cashAvailableForDebtService:220000,existingDebtService:30000,principalRepaymentWeight:0.6}
+ ]};
+ const a365=calculateIndicativeCashFlowCeiling({...base,dayCountBasis:'actual_365'});
+ const a360=calculateIndicativeCashFlowCeiling({...base,dayCountBasis:'actual_360'});
+ assert.ok(a360.maximumPrincipalUnderSuppliedAssumptions<a365.maximumPrincipalUnderSuppliedAssumptions);
+});
