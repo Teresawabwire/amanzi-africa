@@ -111,6 +111,8 @@
 
   function calculateIndicativeCashFlowCeiling(input) {
     if (!input || typeof input !== 'object' || Array.isArray(input)) throw new TypeError('Cash-flow ceiling inputs are required.');
+    const currency = requiredText(input.currency, 'Currency');
+    if (!/^[A-Z]{3}$/.test(currency)) throw new TypeError('Currency must be a three-letter uppercase code.');
     const annualRate = number(input.annualInterestRatePercent, 'Annual interest rate');
     const targetDscr = number(input.minimumDscr, 'User-supplied target DSCR');
     if (targetDscr <= 0) throw new RangeError('User-supplied target DSCR must be greater than zero.');
@@ -191,8 +193,9 @@
       recommendation:null,
       maximumPrincipalUnderSuppliedAssumptions:maximumPrincipal,
       annualInterestRatePercent:annualRate,minimumDscr:targetDscr,
-      targetDscrReference,targetDscrOwner,cfadsDefinitionReference,cfadsDefinitionOwner,
+      currency,targetDscrReference,targetDscrOwner,cfadsDefinitionReference,cfadsDefinitionOwner,
       dayCountBasis,bindingPeriodIndex,
+      sizingStatus:maximumPrincipal===0?'no_positive_principal_supported_by_supplied_inputs':'indicative_ceiling_calculated_subject_to_validation',
       schedule:Object.freeze(schedule),
       limitations:Object.freeze([
         'The output is a mathematical ceiling under user-supplied CFADS, existing debt service, target DSCR, interest rate and principal repayment weights; it is not a financing recommendation or approved facility amount.',
