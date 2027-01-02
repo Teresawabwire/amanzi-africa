@@ -123,6 +123,7 @@ test('renders all sixteen synthetic report sections and escapes untrusted conten
  const html=renderSyntheticReportHtml(altered);
  assert.equal((html.match(/class="report-section"/g)||[]).length,16);
  assert.match(html,/NOT FOR CLIENT OR LENDER USE/);
+ assert.match(html,/assets\\/AMANZI_AFRICA_OFFICIAL_LOGO_MASTER\\.webp/);
  assert.match(html,/&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
  assert.doesNotMatch(html,/<script>alert\(1\)<\/script>/);
 });
