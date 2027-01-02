@@ -48,6 +48,63 @@
     if (!Number.isFinite(Date.parse(s))) throw new TypeError(field + ' must be a valid timestamp.');
     return s;
   }
+
+  const CONTROL_TRANSITIONS = Object.freeze({
+    covenant: Object.freeze({
+      proposed_not_approved: Object.freeze(['approved_pending_execution']),
+      approved_pending_execution: Object.freeze(['active_monitoring']),
+      active_monitoring: Object.freeze(['breach_under_review','closed']),
+      breach_under_review: Object.freeze(['cure_in_progress','waived_by_authorised_lender']),
+      cure_in_progress: Object.freeze(['active_monitoring','breach_under_review']),
+      waived_by_authorised_lender: Object.freeze(['closed']),
+      closed: Object.freeze([])
+    }),
+    mitigation: Object.freeze({
+      open: Object.freeze(['in_progress','overdue']),
+      in_progress: Object.freeze(['implemented_pending_verification','overdue']),
+      implemented_pending_verification: Object.freeze(['verified_closed','in_progress','overdue']),
+      overdue: Object.freeze(['in_progress','implemented_pending_verification']),
+      verified_closed: Object.freeze([])
+    }),
+    alert: Object.freeze({
+      open: Object.freeze(['under_review','escalated']),
+      under_review: Object.freeze(['open','escalated','resolved']),
+      escalated: Object.freeze(['under_review','resolved']),
+      resolved: Object.freeze(['closed_no_action']),
+      closed_no_action: Object.freeze([])
+    })
+  });
+  function createControlTransition(input) {
+    recordObject(input, 'Control transition');
+    const type = oneOf(input.controlType, ['covenant','mitigation','alert'], 'Control type');
+    const fromStatus = required(input.fromStatus, 'Previous control status');
+    const toStatus = required(input.toStatus, 'Next control status');
+    const allowed = CONTROL_TRANSITIONS[type][fromStatus];
+    if (!allowed || !allowed.includes(toStatus)) throw new TypeError('Control status transition is not permitted.');
+    const actor = required(input.actor, 'Transition actor');
+    const actorRole = oneOf(input.actorRole, ['credit_risk_reviewer','independent_verifier','authorised_lender_representative','management_owner'], 'Transition actor role');
+    const evidenceReference = required(input.evidenceReference, 'Transition evidence reference');
+    const reason = required(input.reason, 'Transition reason');
+    const transitionedAt = timestamp(input.transitionedAt, 'Transition timestamp');
+    const lenderOnly = (type === 'covenant' && ['approved_pending_execution','active_monitoring','waived_by_authorised_lender','closed'].includes(toStatus)) ||
+      (type === 'alert' && toStatus === 'closed_no_action');
+    if (lenderOnly && actorRole !== 'authorised_lender_representative') throw new TypeError('This transition requires an authorised lender representative.');
+    if (type === 'mitigation' && toStatus === 'verified_closed' && !['credit_risk_reviewer','independent_verifier'].includes(actorRole)) {
+      throw new TypeError('Verified mitigation closure requires an authorised reviewer.');
+    }
+    if (type === 'covenant' && ['breach_under_review','cure_in_progress'].includes(toStatus) && !['credit_risk_reviewer','authorised_lender_representative'].includes(actorRole)) {
+      throw new TypeError('Covenant breach and cure transitions require Credit & Risk or lender authority.');
+    }
+    if (type === 'alert' && ['under_review','escalated','resolved'].includes(toStatus) && !['credit_risk_reviewer','independent_verifier','authorised_lender_representative'].includes(actorRole)) {
+      throw new TypeError('Monitoring alert review requires an authorised reviewer.');
+    }
+    return Object.freeze({
+      schemaVersion: VERSION, controlType: type, fromStatus, toStatus,
+      actor, actorRole, evidenceReference, reason, transitionedAt,
+      automatedDecision: false,
+      note: 'This is an auditable proposed transition record; an authorised human workflow must apply and retain it.'
+    });
+  }
   function createCovenant(input) {
     recordObject(input, 'Covenant');
     const threshold = optional(input.threshold);
@@ -147,5 +204,5 @@
     if (result.status === 'verified_closed' && (!result.completionEvidence || !result.verifiedBy || !result.verifiedAt)) throw new TypeError('A verified mitigation closure requires completion evidence, reviewer and timestamp.');
     return result;
   }
-  return Object.freeze({ VERSION, COVENANT_CATEGORIES, CONDITION_STATES, MITIGATION_STATES, ALERT_STATES, createCovenant, createPreDrawdownCondition, createMonitoringEvent, createMitigationAction });
+  return Object.freeze({ VERSION, COVENANT_CATEGORIES, CONDITION_STATES, MITIGATION_STATES, ALERT_STATES, CONTROL_TRANSITIONS, createControlTransition, createCovenant, createPreDrawdownCondition, createMonitoringEvent, createMitigationAction });
 });
