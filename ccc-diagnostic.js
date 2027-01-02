@@ -44,7 +44,7 @@
       message+=' The largest balance component is '+ranked[0][2].toLowerCase()+'.';
       $('ccc-insight-text').textContent=message;
       const actions=[];
-      const receivablesThroughput=v.sales/365*5, inventoryThroughput=v.cogs/365*5, payablesThroughput=v.purchases/365*5;
+      const receivablesThroughput=result.fiveDayReceivablesThroughputEquivalent, inventoryThroughput=result.fiveDayInventoryThroughputEquivalent, payablesThroughput=result.fiveDayPayablesThroughputEquivalent;
       actions.push('Review debtor ageing, buyer terms, invoice accuracy, delivery evidence, disputes and collection follow-up. Five-day receivables throughput equivalent: '+fmt(receivablesThroughput)+'. This is a run-rate illustration, not a forecast or cash release.');
       actions.push('Review stock movement, production lead times, purchasing frequency, spoilage or obsolescence and demand planning. Five-day inventory throughput equivalent: '+fmt(inventoryThroughput)+'. This is not a forecast or realised cash release.');
       actions.push('Discuss supplier payment terms in writing and keep payments within agreed terms. Do not extend payable days by paying late. Five-day purchases throughput equivalent: '+fmt(payablesThroughput)+'. This does not establish additional supplier credit.');
