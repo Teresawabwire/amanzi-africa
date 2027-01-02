@@ -148,3 +148,15 @@ test('integrated report includes a seasonal irregular repayment scenario without
  assert.equal(report.sections[6].content.seasonalRepaymentScenario.resultScope,'seasonal_repayment_scenario_only_not_facility_sizing');
  assert.equal(report.sections[6].content.seasonalRepaymentScenario.schedule[1].proposedPayment,80000);
 });
+
+test('integrated report includes a parameterised cash-flow ceiling without a financing recommendation',()=>{
+ const report=createSyntheticAssessment();
+ const sizing=report.indicativeCashFlowCeiling;
+ assert.equal(sizing.facilitySizingPerformed,true);
+ assert.equal(sizing.automatedDecision,false);
+ assert.equal(sizing.recommendation,null);
+ assert.equal(sizing.resultScope,'indicative_cash_flow_ceiling_not_financing_recommendation');
+ assert.equal(sizing.targetDscrReference,'SYN-POLICY-DSCR-01');
+ assert.equal(report.sections[6].content.indicativeCashFlowCeiling.maximumPrincipalUnderSuppliedAssumptions,sizing.maximumPrincipalUnderSuppliedAssumptions);
+ assert.ok(sizing.schedule.every(period=>period.dscr>=sizing.minimumDscr-1e-9));
+});
