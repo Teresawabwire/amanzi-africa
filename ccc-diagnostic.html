@@ -29,7 +29,9 @@
     <div class="ccc-input-panel">
       <div class="ccc-panel-heading"><span>01 / YOUR BUSINESS FIGURES</span><h2 id="ccc-input-title">Enter your operating information</h2><p>Use average balances and annual totals for the same 12-month period. Enter figures in KES, excluding VAT where possible.</p></div>
       <form id="ccc-form" novalidate><div class="hasibu-profile"><label>Business name (optional)<input name="businessName" type="text" maxlength="90" placeholder="Your business name"></label><label>Business activity<select name="businessType"><option>Agribusiness / farming</option><option>Aggregation / trading</option><option>Agro-processing / manufacturing</option><option>Wholesale / distribution</option><option>Other SME activity</option></select></label><label>Primary financing purpose<select name="fundingPurpose"><option>Stock and inventory</option><option>Supplier payments / procurement</option><option>Order or contract fulfilment</option><option>Receivables / invoice bridging</option><option>Seasonal production</option><option>Equipment / machinery</option></select></label></div>
-        <div class="ccc-entry-progress" aria-live="polite"><div class="ccc-entry-progress-top"><strong id="ccc-entry-status">Your figures are ready when you are</strong><span id="ccc-entry-count">0 of 6 entered</span></div><div class="ccc-entry-track"><i id="ccc-entry-bar"></i></div></div><div class="ccc-field-grid">
+        <div class="ccc-entry-progress" aria-live="polite"><div class="ccc-entry-progress-top"><strong id="ccc-entry-status">Your figures are ready when you are</strong><span id="ccc-entry-count">0 of 8 entered</span></div><div class="ccc-entry-track"><i id="ccc-entry-bar"></i></div></div><div class="ccc-field-grid">
+          <label>Reporting period start<input name="periodStart" type="date" required><small>Start of the 12-month financial period.</small></label>
+          <label>Reporting period end<input name="periodEnd" type="date" required><small>End of the same 12-month period.</small></label>
           <label>Annual cost of sales (KES)<input name="cogs" type="number" min="0" step="0.01" required placeholder="e.g. 24,000,000"><small>Direct costs of goods sold or services delivered.</small></label>
           <label>Annual credit sales (KES)<input name="sales" type="number" min="0" step="0.01" required placeholder="e.g. 36,000,000"><small>Sales made on credit, not cash sales.</small></label>
           <label>Annual credit purchases (KES)<input name="purchases" type="number" min="0" step="0.01" required placeholder="e.g. 20,000,000"><small>Purchases made on supplier credit.</small></label>
@@ -58,7 +60,7 @@
       <div class="ccc-result-top"><span>02 / YOUR DIAGNOSTIC</span><span class="ccc-result-status">AWAITING FIGURES</span></div>
       <div class="ccc-empty-state"><div class="ccc-empty-symbol" aria-hidden="true">AA</div><h2>Your Cash Conversion Cycle report</h2><p>As you enter your figures, we will prepare a clear picture of how long cash is tied up and where working capital is concentrated.</p></div>
       <div class="ccc-result-content" hidden>
-        <div class="ccc-report-heading"><span>YOUR CASH CONVERSION CYCLE</span><div class="ccc-big-number"><strong id="ccc-days">—</strong><span>days<br>cash conversion cycle</span></div><p id="ccc-cycle-verdict">Your operating cycle report</p></div>
+        <div class="ccc-report-heading"><span>YOUR CASH CONVERSION CYCLE</span><div class="ccc-big-number"><strong id="ccc-days">—</strong><span>days<br>cash conversion cycle</span></div><p id="ccc-cycle-verdict">Your operating cycle report</p><p class="ccc-period-note" id="ccc-period">Reporting period: —</p></div>
         <p class="ccc-formula">Inventory days + Receivable days − Payable days</p>
         <div class="ccc-days-grid">
           <div><span>INVENTORY DAYS</span><strong id="dio">—</strong></div>
@@ -82,5 +84,6 @@
   <section class="ccc-close"><div><span class="section-kicker">FROM DIAGNOSTIC TO ACTION</span><h2>Know where the pressure sits. Then decide what to do about it.</h2><p>Amanzi can help review the operating cycle, test the cash requirement and identify which evidence and financing pathways may be relevant.</p></div><a class="button button-gold" href="apply.html">START A CONVERSATION WITH AMANZI <span aria-hidden="true">→</span></a></section>
 </main>
 <footer class="site-footer"><a href="index.html"><img src="assets/amanzi-africa-logo.webp" alt="Amanzi Africa"></a><p>SME Financing • Growth • Capital Advisory</p><span>Juhudi Leo, Imara Kesho</span><small>© <span id="year"></span> Amanzi Africa Agritech Limited. All rights reserved.</small><small><a href="privacy.html">Privacy Notice</a></small></footer>
-<script src="script.js"></script><script src="ccc-diagnostic.js"></script><script src="hasibu-lite.js"></script>
+<script src="script.js"></script><script src="financial-engine.js"></script>
+  <script src="hasibu-guidance.js"></script><script src="ccc-diagnostic.js"></script><script src="hasibu-lite.js"></script>
 </body></html>
