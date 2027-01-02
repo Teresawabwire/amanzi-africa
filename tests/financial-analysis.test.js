@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const { calculateFinancialAnalysis } = require('../financial-analysis');
 
 const sample = {
-  incomeStatement: { revenue: 10000000, costOfSales: 6000000, operatingExpenses: 2000000, depreciationAmortisation: 300000, interestExpense: 200000, taxExpense: 450000 },
+  incomeStatement: { revenue: 10000000, costOfSales: 6000000, operatingExpenses: 2000000, depreciationAmortisation: 300000, operatingExpensesIncludeDepreciationAmortisation: true, interestExpense: 200000, taxExpense: 450000 },
   balanceSheet: { cash: 500000, tradeReceivables: 1500000, inventory: 2000000, otherCurrentAssets: 100000, nonCurrentAssets: 3900000, currentLiabilities: 1800000, nonCurrentLiabilities: 2500000, equity: 3700000 },
   cashFlow: { netCashFromOperatingActivities: 1200000, capitalExpenditure: 400000, netCashFromInvestingActivities: -400000, netCashFromFinancingActivities: 100000, openingCash: 900000, closingCash: 1800000 },
   debtService: { cashAvailableForDebtService: 1500000, scheduledPrincipal: 600000, scheduledInterest: 200000 }
@@ -66,7 +66,7 @@ test('allows signed equity and cash flow values but preserves limitations', () =
 
 test('exposes formula interpretation notes and methodology version', () => {
   const r = calculateFinancialAnalysis(sample);
-  assert.equal(r.methodologyVersion, '0.1.0');
+  assert.equal(r.methodologyVersion, '0.2.0');
   assert.match(r.explanations.quickRatio, /excludes inventory/);
   assert.match(r.explanations.debtServiceCoverage, /principal plus interest/);
 });
@@ -104,4 +104,26 @@ test('rejects finite statement inputs whose derived totals overflow', () => {
     () => calculateFinancialAnalysis(extreme),
     /outside the supported numeric range/
   );
+});
+
+test('requires an explicit operating-expense D&A inclusion basis', () => {
+  const input = structuredClone(sample);
+  delete input.incomeStatement.operatingExpensesIncludeDepreciationAmortisation;
+  assert.throws(() => calculateFinancialAnalysis(input), /must explicitly state/);
+});
+
+test('deducts D&A once when operating expenses exclude it', () => {
+  const input = structuredClone(sample);
+  input.incomeStatement.operatingExpensesIncludeDepreciationAmortisation = false;
+  const r = calculateFinancialAnalysis(input);
+  assert.equal(r.incomeStatement.ebit, 1700000);
+  assert.equal(r.incomeStatement.ebitda, 2000000);
+});
+
+test('adds D&A back once when operating expenses already include it', () => {
+  const input = structuredClone(sample);
+  input.incomeStatement.operatingExpensesIncludeDepreciationAmortisation = true;
+  const r = calculateFinancialAnalysis(input);
+  assert.equal(r.incomeStatement.ebit, 2000000);
+  assert.equal(r.incomeStatement.ebitda, 2300000);
 });
