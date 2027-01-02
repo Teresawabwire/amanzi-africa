@@ -21,6 +21,9 @@ test('calculates equal monthly amortising repayment and base DSCR', () => {
   assert.equal(r.base.totalMonthlyDebtService, r.base.proposedMonthlyPayment + 20000);
   assert.equal(r.base.dscr, 180000 / r.base.totalMonthlyDebtService);
   assert.equal(r.base.totalProposedRepayments, r.base.proposedMonthlyPayment * 12);
+  assert.equal(r.resultScope, 'repayment_scenario_only_not_facility_sizing');
+  assert.equal(r.facilitySizingPerformed, false);
+  assert.ok(r.assumptions.some(x => x.includes('does not calculate, recommend or approve a facility size')));
 });
 
 test('zero interest rate produces straight-line principal repayments', () => {
