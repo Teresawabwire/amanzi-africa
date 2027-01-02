@@ -17,7 +17,7 @@ test('CCC accounts upload remains explicitly disabled pending approval', () => {
 });
 
 test('CCC page continues to provide manual entry and does not process uploaded files', () => {
-  for (const field of ['cogs', 'sales', 'purchases', 'inventory', 'receivables', 'payables']) {
+  for (const field of ['cogs', 'sales', 'purchases', 'inventory', 'receivables', 'payables', 'periodStart', 'periodEnd']) {
     assert.match(html, new RegExp('name="' + field + '"'));
   }
   assert.doesNotMatch(script, /financial-accounts-pdf|\.files\[0\]|storage\.from\(/i);
