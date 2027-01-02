@@ -152,3 +152,11 @@ Deployment internal QA does not replace independent recalculation and review.
 All work under this register remains limited to controlled development, synthetic data and non-production testing. This register does not authorise PR merge, production deployment, production Supabase changes, genuine client document ingestion, OCR/AI processing of genuine client records, autonomous credit decisions, production lending recommendations, automated covenant approval/waiver or automated pre-drawdown acceptance.
 
 **Current overall status:** Corrective-action framework approved with conditions. CR-02, CR-04 and other items have partial implementation evidence; all findings remain open pending complete corrective evidence and independent Credit & Risk acceptance.
+
+
+## Hasibu Lite period-alignment correction — 2 January 2027
+
+- **Implementation commits:** `676d9d1578b1b9641863352a392ead7a1ae68383`, `d4dfcfef931f17058b18bbe1c7d11aba75ef175b`.
+- **Change:** Hasibu Lite now passes the user's declared reporting-period start and end dates into the working-capital calculation engine. The report displays the exact period and actual day count. Its five-day amounts are sourced from engine-derived throughput equivalents and are labelled as run-rate illustrations, not cash released or supplier credit created.
+- **Tests:** added source regression tests for period propagation, period display, use of engine throughput outputs and removal of hard-coded 365-day/cash-release wording.
+- **Limitations:** the report remains a browser-generated HTML/print artefact. Official first-page/continuation letterhead artwork and actual one-page/multi-page PDF pagination acceptance remain outstanding.
