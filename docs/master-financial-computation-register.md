@@ -8,7 +8,7 @@
 
 ## A. Working-capital computation engine
 
-**Module:** `financial-engine.js` — methodology version 1.0.0  
+**Module:** `financial-engine.js` — methodology version 1.0.1  
 **Day-count:** 365 days.  
 **Period:** Annual flow inputs and average balance inputs must represent a consistent period.
 
@@ -19,9 +19,9 @@
 | WC-03 | Days payable outstanding (DPO) | Average trade payables ÷ annual credit purchases × 365 | Average trade payables; annual credit purchases | Credit purchases preferred; cost of sales proxy must be disclosed and justified; denominator must be greater than zero | V03 |
 | WC-04 | Cash conversion cycle (CCC) | DIO + DSO − DPO | DIO; DSO; DPO | Do not force CCC on business models where inventory, receivables or payables are not meaningful; assess seasonality | V04 |
 | WC-05 | Net operating working capital (NOWC) | Average inventory + average trade receivables − average trade payables | Three average balances | Scope must be consistent; distinguish operating balances from other current assets/liabilities | V05 |
-| WC-06 | Five-day inventory release illustration | Annual cost of sales ÷ 365 × 5 | Annual cost of sales | Illustrative sensitivity only; not a forecast, realised saving or guaranteed cash release | V26–V28 |
-| WC-07 | Five-day receivables release illustration | Annual credit sales ÷ 365 × 5 | Annual credit sales | Illustrative sensitivity only; collection improvement is not assured | Existing working-capital engine tests |
-| WC-08 | Five-day payables preservation illustration | Annual credit purchases ÷ 365 × 5 | Annual credit purchases | Illustrative sensitivity only; must not imply supplier terms can be extended without agreement | Existing working-capital engine tests |
+| WC-06 | Five-day inventory throughput equivalent | Annual cost of sales ÷ 365 × 5 | Annual cost of sales | Run-rate arithmetic only; not a cash release, forecast or realised saving. Actual cash conversion depends on operational change and timing. | V26 |
+| WC-07 | Five-day receivables throughput equivalent | Annual credit sales ÷ 365 × 5 | Annual credit sales | Run-rate arithmetic only; does not establish collectability or cash received. | V27 |
+| WC-08 | Five-day purchases throughput equivalent | Annual credit purchases ÷ 365 × 5 | Annual credit purchases | Does not establish additional supplier credit or permission to pay outside agreed terms. | V28 |
 
 ## B. Financial statement computations
 
@@ -108,6 +108,6 @@ The model has no default facility size, rate, tenor, DSCR threshold or policy li
 
 ## G. Test and validation status
 
-The current automated independent verification pack contains 28 selected synthetic cases V01–V28. Coverage remains selective and does not replace independent reviewer recalculation or review of every exception branch. It does not cover every formula, proxy, source class, period mismatch, accounting treatment or exception branch. Credit & Risk must independently recalculate material formulas, sign off the register, identify additional edge cases and document reviewer name/date/workpaper references.
+The current automated independent verification pack contains 34 selected synthetic cases V01–V34. Coverage remains selective and does not replace independent reviewer recalculation or review of every exception branch. It does not cover every formula, proxy, source class, period mismatch, accounting treatment or exception branch. Credit & Risk must independently recalculate material formulas, sign off the register, identify additional edge cases and document reviewer name/date/workpaper references.
 
 **Production status:** Not cleared. This register is an implementation inventory and review aid only.
