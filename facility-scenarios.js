@@ -32,7 +32,7 @@
   }
 
   function validPeriodDate(value, field) {
-    if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) throw new TypeError(field + ' must be a valid ISO date (YYYY-MM-DD).');
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new TypeError(field + ' must be a valid ISO date (YYYY-MM-DD).');
     const [year, month, day] = value.split('-').map(Number);
     const date = new Date(0);
     date.setUTCHours(0,0,0,0);
