@@ -7,7 +7,7 @@ const { calculateFacilityScenarios } = require('../facility-scenarios');
 const { createCfadsReconciliation } = require('../cfads-reconciliation');
 
 const close = (actual, expected, label) => assert.ok(Math.abs(actual - expected) < 1e-8, label + ': expected ' + expected + ', received ' + actual);
-const wcInput = { cogs:24000000, sales:36000000, purchases:20000000, inventory:3500000, receivables:4000000, payables:2000000 };
+const wcInput = { periodStart:'2025-07-01',periodEnd:'2026-06-30',cogs:24000000, sales:36000000, purchases:20000000, inventory:3500000, receivables:4000000, payables:2000000 };
 const fsInput = {
   reportingContext:{currency:'KES',periodStart:'2025-07-01',periodEnd:'2026-06-30',balanceSheetAsOf:'2026-06-30',accountingBasis:'accrual'},
   incomeStatement:{revenue:10000000,costOfSales:6000000,operatingExpenses:2000000,depreciationAmortisation:300000,operatingExpensesIncludeDepreciationAmortisation:true,interestExpense:200000,taxExpense:450000},
