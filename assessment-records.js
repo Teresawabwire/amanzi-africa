@@ -112,8 +112,11 @@
     const value = amount(input.value, 'Financial value');
     const currency = requiredText(input.currency, 'Currency').toUpperCase();
     if (!/^[A-Z]{3}$/.test(currency)) throw new TypeError('Currency must be a three-letter ISO currency code.');
-    if (verificationStatus === 'independently_verified' && !optionalText(source.reference, 'Source reference')) {
-      throw new TypeError('Independently verified information requires a source reference.');
+    if (verificationStatus === 'independently_verified') {
+      if (!optionalText(source.reference, 'Source reference')) throw new TypeError('Independently verified information requires a source reference.');
+      if (!optionalText(reviewer.id, 'Reviewer identifier') || !reviewer.reviewedAt) throw new TypeError('Independently verified information requires reviewer identity and timestamp.');
+      if (!['credit_risk_reviewer','independent_verifier'].includes(reviewer.role)) throw new TypeError('Independently verified information requires an authorised reviewer role.');
+      if (reviewStatus === 'not_reviewed') throw new TypeError('Independently verified information must have a recorded human review status.');
     }
     if (reviewStatus !== 'not_reviewed' && !optionalText(reviewer.id, 'Reviewer identifier')) {
       throw new TypeError('A reviewer identifier is required when a review status is recorded.');
@@ -144,6 +147,7 @@
       review: Object.freeze({
         status: reviewStatus,
         reviewerId: optionalText(reviewer.id),
+        reviewerRole: optionalText(reviewer.role, 'Reviewer role'),
         reviewedAt: reviewer.reviewedAt === undefined || reviewer.reviewedAt === null || reviewer.reviewedAt === '' ? null : timestamp(reviewer.reviewedAt, 'Review timestamp'),
         note: optionalText(reviewer.note)
       }),
