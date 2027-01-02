@@ -54,10 +54,21 @@ test('source classes are described without automatically promoting verification'
   assert.ok(ai.flags.includes('human_review_pending'));
 });
 
-test('independent verification requires a source reference', () => {
+test('independent verification requires source, reviewer identity, timestamp, role and human review', () => {
   assert.throws(() => interpretFinancialObservation({
     ...base, verificationStatus: 'independently_verified', sourceReference: null
   }), /requires a source reference/);
+  const verified = interpretFinancialObservation({
+    ...base, verificationStatus: 'independently_verified', sourceReference: 'SYN-SOURCE-01',
+    reviewerId: 'CR-REVIEWER-01', reviewerRole: 'credit_risk_reviewer',
+    reviewedAt: '2026-12-29T12:00:00Z', reviewStatus: 'accepted'
+  });
+  assert.equal(verified.source.reviewerRole, 'credit_risk_reviewer');
+  assert.throws(() => interpretFinancialObservation({
+    ...base, verificationStatus: 'independently_verified', sourceReference: 'SYN-SOURCE-01',
+    reviewerId: 'REVIEWER', reviewerRole: 'sales_user',
+    reviewedAt: '2026-12-29T12:00:00Z', reviewStatus: 'accepted'
+  }), /authorised reviewer role/);
 });
 
 test('review states other than not reviewed require a reviewer identifier', () => {
