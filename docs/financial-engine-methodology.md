@@ -1,7 +1,7 @@
 # Amanzi financial computation methodology — development baseline
 
 **Status:** Development baseline; Credit & Risk methodology validation outstanding.  
-**Financial analysis module:** 0.1.0  
+**Financial analysis module:** 0.2.0  
 **Working-capital engine:** 1.0.0
 
 ## Working-capital calculations
@@ -18,7 +18,7 @@ The annual sales and purchases inputs must be credit-based for receivable and pa
 
 The `calculateFinancialAnalysis` function accepts four objects:
 
-- `incomeStatement`: revenue, costOfSales, operatingExpenses, depreciationAmortisation, interestExpense and taxExpense.
+- `incomeStatement`: revenue, costOfSales, operatingExpenses, depreciationAmortisation, an explicit Boolean `operatingExpensesIncludeDepreciationAmortisation`, interestExpense and taxExpense.
 - `balanceSheet`: cash, tradeReceivables, inventory, otherCurrentAssets, nonCurrentAssets, currentLiabilities, nonCurrentLiabilities and equity.
 - `cashFlow`: netCashFromOperatingActivities, capitalExpenditure, netCashFromInvestingActivities, netCashFromFinancingActivities, openingCash and closingCash.
 - `debtService`: cashAvailableForDebtService, scheduledPrincipal and scheduledInterest.
@@ -120,3 +120,10 @@ Regression coverage includes the full 23-input map and a deliberate source-value
 - Tested code head: `c6f917a592b1993ef5a0e00bd4866977f60532ac`.
 - Push run `52577094546` — SUCCESS.
 - Pull-request run `52577102149` — SUCCESS.
+
+
+## Income-statement D&A basis control — 2 January 2027
+
+The financial analysis input now requires `operatingExpensesIncludeDepreciationAmortisation` to be explicitly set to `true` or `false`. When true, D&A is assumed to be included in operating expenses and is added back once to EBIT to calculate EBITDA. When false, D&A is deducted separately in deriving EBIT and then added back once in EBITDA. Missing or non-Boolean basis declarations are rejected. This prevents an ambiguous operating-expense classification from silently producing EBITDA.
+
+Other operating income/expenses, non-operating items and exceptional items are not separately modelled in version 0.2.0. They remain an explicit reconciliation and disclosure requirement; they must not be silently netted into operating expenses or ignored in a decision-grade analysis. This is a partial CR-03 correction, not finding closure.
