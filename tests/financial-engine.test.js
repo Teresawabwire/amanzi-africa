@@ -14,7 +14,7 @@ test('calculates CCC components using average balances and aligned annual flow i
   assert.equal(r.netOperatingWorkingCapital, 5500000);
   assert.equal(r.methodology.version, '1.0.2');
   assert.equal(r.methodology.balanceBasis, 'average balances');
-  assert.equal(r.methodology.flowBasis, 'annual flows');
+  assert.equal(r.methodology.flowBasis, 'period totals');
   assert.match(r.methodology.limitations[0], /does not verify that alignment/);
 });
 
