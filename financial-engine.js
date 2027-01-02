@@ -4,7 +4,6 @@
   if (root) root.AmanziFinancialEngine = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const DAYS_PER_YEAR = 365;
   function finiteNonNegative(value, field) {
     if (value === undefined || value === null || (typeof value === 'string' && value.trim() === '') || typeof value === 'boolean') {
       throw new TypeError(field + ' is required; missing values are not assumed to be zero.');
@@ -29,7 +28,11 @@
   }
   function calculateWorkingCapitalCycle(input) {
     if (!input || typeof input !== 'object' || Array.isArray(input)) throw new TypeError('Financial inputs are required.');
-    const periodStart = validIsoDate(input.periodStart, 'Reporting period start');\n    const periodEnd = validIsoDate(input.periodEnd, 'Reporting period end');\n    const periodDays = (Date.parse(periodEnd + 'T00:00:00Z') - Date.parse(periodStart + 'T00:00:00Z')) / 86400000 + 1;\n    if (periodStart > periodEnd || periodDays < 360 || periodDays > 366) throw new RangeError('A consistent annual reporting period of 360 to 366 days is required.');\n    const cogs = finiteNonNegative(input.cogs, 'Cost of sales');
+    const periodStart = validIsoDate(input.periodStart, 'Reporting period start');
+    const periodEnd = validIsoDate(input.periodEnd, 'Reporting period end');
+    const periodDays = (Date.parse(periodEnd + 'T00:00:00Z') - Date.parse(periodStart + 'T00:00:00Z')) / 86400000 + 1;
+    if (periodStart > periodEnd || periodDays < 360 || periodDays > 366) throw new RangeError('A consistent annual reporting period of 360 to 366 days is required.');
+    const cogs = finiteNonNegative(input.cogs, 'Cost of sales');
     const sales = finiteNonNegative(input.sales, 'Credit sales');
     const purchases = finiteNonNegative(input.purchases, 'Credit purchases');
     const inventory = finiteNonNegative(input.inventory, 'Average inventory');
@@ -39,8 +42,8 @@
       throw new RangeError('Cost of sales, credit sales and credit purchases must be greater than zero.');
     }
     const inventoryDays = inventory / cogs * periodDays;
-    const receivableDays = receivables / sales * DAYS_PER_YEAR;
-    const payableDays = payables / purchases * DAYS_PER_YEAR;
+    const receivableDays = receivables / sales * periodDays;
+    const payableDays = payables / purchases * periodDays;
     const cashConversionCycle = inventoryDays + receivableDays - payableDays;
     const netOperatingWorkingCapital = inventory + receivables - payables;
     finiteResult(inventoryDays, 'Inventory days');
@@ -49,8 +52,6 @@
     finiteResult(cashConversionCycle, 'Cash conversion cycle');
     finiteResult(netOperatingWorkingCapital, 'Net operating working capital');
     // These are five-day run-rate throughput equivalents, not realised cash releases.
-    // Actual cash impact depends on operational changes, timing, collectability,
-    // inventory conversion, supplier agreements and whether the change is sustained.
     const fiveDayInventoryThroughputEquivalent = cogs / periodDays * 5;
     const fiveDayReceivablesThroughputEquivalent = sales / periodDays * 5;
     const fiveDayPayablesThroughputEquivalent = purchases / periodDays * 5;
@@ -58,28 +59,29 @@
     finiteResult(fiveDayReceivablesThroughputEquivalent, 'Five-day receivables throughput equivalent');
     finiteResult(fiveDayPayablesThroughputEquivalent, 'Five-day payables throughput equivalent');
     return Object.freeze({
-      periodStart, periodEnd, periodDays,\n      inventoryDays, receivableDays, payableDays, cashConversionCycle,
+      periodStart, periodEnd, periodDays,
+      inventoryDays, receivableDays, payableDays, cashConversionCycle,
       netOperatingWorkingCapital,
       fiveDayInventoryThroughputEquivalent,
       fiveDayReceivablesThroughputEquivalent,
       fiveDayPayablesThroughputEquivalent,
       methodology: Object.freeze({
-        version: '1.0.1',
-        daysPerYear: DAYS_PER_YEAR,
+        version: '1.0.2',
+        periodStart, periodEnd, periodDays,
         balanceBasis: 'average balances',
-        flowBasis: 'annual flows',
+        flowBasis: 'period totals',
         formulas: Object.freeze({
-          inventoryDays: 'averageInventory / annualCostOfSales * 365',
-          receivableDays: 'averageTradeReceivables / annualCreditSales * 365',
-          payableDays: 'averageTradePayables / annualCreditPurchases * 365',
+          inventoryDays: 'averageInventory / periodCostOfSales * periodDays',
+          receivableDays: 'averageTradeReceivables / periodCreditSales * periodDays',
+          payableDays: 'averageTradePayables / periodCreditPurchases * periodDays',
           cashConversionCycle: 'inventoryDays + receivableDays - payableDays',
           netOperatingWorkingCapital: 'averageInventory + averageTradeReceivables - averageTradePayables',
-          fiveDayInventoryThroughputEquivalent: 'annualCostOfSales / periodDays * 5',
-          fiveDayReceivablesThroughputEquivalent: 'annualCreditSales / periodDays * 5',
-          fiveDayPayablesThroughputEquivalent: 'annualCreditPurchases / periodDays * 5'
+          fiveDayInventoryThroughputEquivalent: 'periodCostOfSales / periodDays * 5',
+          fiveDayReceivablesThroughputEquivalent: 'periodCreditSales / periodDays * 5',
+          fiveDayPayablesThroughputEquivalent: 'periodCreditPurchases / periodDays * 5'
         }),
         limitations: Object.freeze([
-          'Annual flow inputs and average balance inputs are assumed to cover the declared 360–366-day reporting period; the function validates dates but cannot independently verify the source periods or currency.',
+          'Flow totals and average balances are assumed to cover the declared 360–366-day reporting period; the function validates dates but cannot independently verify source periods or currency.',
           'A five-day throughput equivalent is an arithmetic run-rate illustration, not a forecast, cash release, realised saving or financing amount.',
           'Inventory throughput does not establish saleability or cash conversion; receivables throughput does not establish collectability; payables throughput does not establish agreed supplier credit.',
           'Use average balances for these turnover-day formulas. A closing balance substituted for an average balance changes the measure and must be clearly identified outside this calculation.'
@@ -87,5 +89,5 @@
       })
     });
   }
-  return Object.freeze({ calculateWorkingCapitalCycle, DAYS_PER_YEAR });
+  return Object.freeze({ calculateWorkingCapitalCycle });
 });
