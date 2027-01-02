@@ -81,7 +81,7 @@ The CFADS definition is case-specific and must be reconciled to the applicable l
 
 ## E. Facility repayment and stress scenarios
 
-**Module:** `facility-scenarios.js` — methodology version 0.1.0
+**Module:** `facility-scenarios.js` — methodology version 0.2.0
 
 | ID | Computation | Formula | Required controls |
 |---|---|---|---|
@@ -93,6 +93,7 @@ The CFADS definition is case-specific and must be reconciled to the applicable l
 | FAC-06 | Stressed CFADS | Base CFADS × (1 − CFADS reduction %) | Scenario reduction explicitly supplied; no silent stress assumption | V33
 | FAC-07 | Stressed payment | FAC-02 using annual rate plus supplied rate increase | Scenario-specific rate shock explicitly supplied | V34
 | FAC-08 | Stressed DSCR | Stressed CFADS ÷ (stressed proposed payment + existing monthly debt service) | Existing debt service is held constant by the current model; this assumption must be reviewed for each case |
+| FAC-09 | Seasonal / irregular repayment scenario | User-supplied period payments; interest accrued on opening balance using actual/365 or actual/360 day count | Periods must be contiguous; payment must cover accrued interest and not exceed balance plus interest; CFADS, existing debt service and payment are period-specific; scenario only, not facility sizing | Facility-scenario tests |
 
 The model has no default facility size, rate, tenor, DSCR threshold or policy limit. Results are scenarios, not a facility recommendation or lending approval.
 
