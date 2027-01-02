@@ -30,7 +30,7 @@
       const result=window.AmanziFinancialEngine.calculateWorkingCapitalCycle(v);
       const dio=result.inventoryDays, dso=result.receivableDays, dpo=result.payableDays, ccc=result.cashConversionCycle;
       const net=result.netOperatingWorkingCapital;
-      $('ccc-days').textContent=ccc.toFixed(1);
+      $('ccc-days').textContent=ccc.toFixed(1);\n      $('ccc-period').textContent='Reporting period: '+result.periodStart+' to '+result.periodEnd+' ('+result.periodDays+' days)';
       $('dio').textContent=dio.toFixed(1)+' days';$('dso').textContent=dso.toFixed(1)+' days';$('dpo').textContent=dpo.toFixed(1)+' days';
       $('ccc-net').textContent=fmt(net);
       $('ccc-inventory').textContent=fmt(v.inventory);$('ccc-receivables').textContent=fmt(v.receivables);$('ccc-payables').textContent=fmt(v.payables);
