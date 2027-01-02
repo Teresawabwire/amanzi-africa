@@ -160,3 +160,11 @@ All work under this register remains limited to controlled development, syntheti
 - **Change:** Hasibu Lite now passes the user's declared reporting-period start and end dates into the working-capital calculation engine. The report displays the exact period and actual day count. Its five-day amounts are sourced from engine-derived throughput equivalents and are labelled as run-rate illustrations, not cash released or supplier credit created.
 - **Tests:** added source regression tests for period propagation, period display, use of engine throughput outputs and removal of hard-coded 365-day/cash-release wording.
 - **Limitations:** the report remains a browser-generated HTML/print artefact. Official first-page/continuation letterhead artwork and actual one-page/multi-page PDF pagination acceptance remain outstanding.
+
+
+## CR-012 no-cost static regression evidence — 2 January 2027
+
+- **Implementation commit:** `e05d72212ea04caa268ca144c25d34c9671281d9`; test corrections: `1e9fd0a1a2800f39ba713bfce67d42a7008c17b8`, `570e5ac248ab12746850da9f85a54c0cbfadf9e7`.
+- **Change:** added source-level tests confirming the authenticated browser RPC caller remains present, the existing database-side `private.is_admin()` check is documented as the server-side authorisation control, and the no-cost staging plan continues to prohibit production changes and does not claim S01–S10 were executed.
+- **Tests:** GitHub Actions runs 53271394168 (push) and 53271398020 (pull request) succeeded; 186 tests passed, 0 failed on commit `570e5ac248ab12746850da9f85a54c0cbfadf9e7`.
+- **Limitations:** these are static repository tests only. No anonymous, non-admin or admin RPC call was made; no staging project exists; S01–S10 remain not executed; no SQL/grant/Auth/function/production configuration was changed. CR-012 remains open.
