@@ -43,7 +43,7 @@
       ...Object.entries(financialStatements.incomeStatement).filter(([key])=>['revenue','costOfSales','operatingExpenses','depreciationAmortisation','interestExpense','taxExpense'].includes(key)).map(([key,value])=>({field:'incomeStatement.'+key,value,...annualPeriod,reference:'SYN-DOC-INCOME-STATEMENT'})),
       ...Object.entries(financialStatements.balanceSheet).filter(([key])=>['cash','tradeReceivables','inventory','otherCurrentAssets','nonCurrentAssets','currentLiabilities','nonCurrentLiabilities','equity'].includes(key)).map(([key,value])=>({field:'balanceSheet.'+key,value,...closingPeriod,reference:'SYN-DOC-BALANCE-SHEET'})),
       ...Object.entries(financialStatements.cashFlow).map(([key,value])=>({field:'cashFlow.'+(key==='netCashFromOperatingActivities'?'operatingCashFlow':key==='netCashFromInvestingActivities'?'investingCashFlow':key==='netCashFromFinancingActivities'?'financingCashFlow':key),value,...annualPeriod,reference:'SYN-DOC-CASH-FLOW'})),
-      ...Object.entries(financialStatements.debtService).filter(([key])=>['cashAvailableForDebtService','scheduledPrincipal','scheduledInterest'].includes(key)).map(([key,value])=>({field:'debtService.'+key,value,...annualPeriod,reference:'SYN-DOC-DEBT-SERVICE'}))
+      ...Object.entries(financialStatements.debtService).filter(([key])=>['cashAvailableForDebtService','scheduledPrincipal','scheduledInterest','interestBearingDebt'].includes(key)).map(([key,value])=>({field:'debtService.'+key,value,...annualPeriod,reference:'SYN-DOC-DEBT-SERVICE'}))
     ];
     const existingSourceIds = {
       'incomeStatement.revenue':'FIN-IS-01',
@@ -252,7 +252,7 @@
     const monitoring = report.monitoringRegister;
     const covenants = report.covenantRegister;
     const conditions = report.preDrawdownRegister;
-    if (report.case.financialRecords.length !== 23 || caseRisks.length !== 1 || caseCovenants.length !== 1 || caseConditions.length !== 1 ||
+    if (report.case.financialRecords.length !== 24 || caseRisks.length !== 1 || caseCovenants.length !== 1 || caseConditions.length !== 1 ||
         risks.length !== 1 || mitigations.length !== 1 || monitoring.length !== 1 || covenants.length !== 1 || conditions.length !== 1) {
       throw new Error('Synthetic assessment register completeness has been altered.');
     }
