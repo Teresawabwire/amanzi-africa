@@ -83,6 +83,6 @@ test('Hasibu Lite runtime passes period dates to the engine and renders engine-d
   assert.equal(engineInput.periodStart,'2023-07-01');
   assert.equal(engineInput.periodEnd,'2024-06-30');
   assert.match(rendered,/Reporting period: 2023-07-01 to 2024-06-30 \(366 days\)/);
-  assert.match(rendered,/Five-day receivables throughput equivalent: KES 491,803/);
+  assert.match(rendered,/Five-day receivables throughput equivalent: Ksh\\s*491,803/);
   assert.doesNotMatch(rendered,/could release about/);
 });
