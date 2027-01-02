@@ -9,7 +9,7 @@ const { createCfadsReconciliation } = require('../cfads-reconciliation');
 const close = (actual, expected, label) => assert.ok(Math.abs(actual - expected) < 1e-8, label + ': expected ' + expected + ', received ' + actual);
 const wcInput = { cogs:24000000, sales:36000000, purchases:20000000, inventory:3500000, receivables:4000000, payables:2000000 };
 const fsInput = {
-  incomeStatement:{revenue:10000000,costOfSales:6000000,operatingExpenses:2000000,depreciationAmortisation:300000,interestExpense:200000,taxExpense:450000},
+  incomeStatement:{revenue:10000000,costOfSales:6000000,operatingExpenses:2000000,depreciationAmortisation:300000,operatingExpensesIncludeDepreciationAmortisation:true,interestExpense:200000,taxExpense:450000},
   balanceSheet:{cash:500000,tradeReceivables:1500000,inventory:2000000,otherCurrentAssets:100000,nonCurrentAssets:3900000,currentLiabilities:1800000,nonCurrentLiabilities:2500000,equity:3700000},
   cashFlow:{netCashFromOperatingActivities:1200000,capitalExpenditure:400000,netCashFromInvestingActivities:-400000,netCashFromFinancingActivities:100000,openingCash:900000,closingCash:1800000},
   debtService:{cashAvailableForDebtService:1500000,scheduledPrincipal:600000,scheduledInterest:200000}
