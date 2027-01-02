@@ -4,7 +4,7 @@
   if (root) root.AmanziFinancialAnalysis = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSION = '0.5.0';
+  const VERSION = '0.6.0';
   function amount(value, field, allowNegative) {
     if (value === undefined || value === null || (typeof value === 'string' && value.trim() === '') || typeof value === 'boolean') {
       throw new TypeError(field + ' is required; missing values are not assumed to be zero.');
@@ -127,6 +127,9 @@
     const scheduledInterest = amount(d.scheduledInterest, 'Scheduled interest');
     const interestBearingDebt = amount(d.interestBearingDebt, 'Interest-bearing debt');
 
+    const incomeStatementReconciliation = i.reconciliation === undefined || i.reconciliation === null
+      ? null
+      : reconcileIncomeStatementItems(i.reconciliation);
     const grossProfit = revenue - costOfSales;
     // If operating expenses already include D&A, EBIT is gross profit less that
     // total. Otherwise D&A is deducted separately before the EBITDA add-back.
@@ -190,7 +193,8 @@
       incomeStatement: Object.freeze({
         revenue, costOfSales, grossProfit, operatingExpenses,
         operatingExpensesIncludeDepreciationAmortisation: i.operatingExpensesIncludeDepreciationAmortisation,
-        depreciationAmortisation, ebit, ebitda, interestExpense, profitBeforeTax, taxExpense, netProfit
+        depreciationAmortisation, ebit, ebitda, interestExpense, profitBeforeTax, taxExpense, netProfit,
+        reconciliation: incomeStatementReconciliation
       }),
       balanceSheet: Object.freeze({ currentAssets, quickAssets, nonCurrentAssets, totalAssets, openingTotalAssets, averageTotalAssets, currentLiabilities, nonCurrentLiabilities, totalLiabilities, equity, openingEquity, averageEquity, netWorkingCapital, balanceSheetReconciliationDifference }),
       cashFlow: Object.freeze({ operatingCashFlow, capitalExpenditure, freeCashFlow: operatingCashFlow - capitalExpenditure, investingCashFlow, financingCashFlow, netCashMovement, openingCash, closingCash, cashReconciliationDifference }),
@@ -200,7 +204,8 @@
         'Operating expenses must explicitly identify whether depreciation and amortisation are already included; the engine will not infer this basis.',
         'Reporting currency, income-statement/cash-flow period, balance-sheet as-of date and accounting basis must be declared; this function checks metadata alignment but does not verify underlying source records.',
         'Interest-bearing debt is separately supplied and must not be substituted with total liabilities; debt/equity and debt/EBITDA are descriptive only.',
-        'Other operating income/expenses, non-operating items and exceptional items are not separately modelled in this version and must be reconciled and disclosed before interpretation.',
+        'Other operating income/expenses, non-operating items and exceptional items are included only when an explicit incomeStatement.reconciliation object is supplied; otherwise they remain outside the core subtotals and must be reconciled and disclosed before interpretation.',
+        'An attached income-statement reconciliation is a separate arithmetic cross-check. A variance requires human review and does not automatically replace the core statement values or authenticate the source statement.',
         'All figures must relate to the same reporting period and consistent currency and accounting basis.',
         'Ratios are descriptive calculations, not credit decisions or universal pass/fail thresholds.',
         'Return on assets and return on equity use closing balances. Average-balance return metrics are separately calculated only when opening assets/equity are supplied; missing opening balances are not assumed to equal closing balances.',
