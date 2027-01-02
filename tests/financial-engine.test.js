@@ -5,7 +5,7 @@ const { calculateWorkingCapitalCycle } = require('../financial-engine');
 
 const sample = { periodStart: '2025-07-01', periodEnd: '2026-06-30', cogs: 24000000, sales: 36000000, purchases: 20000000, inventory: 3500000, receivables: 4000000, payables: 2000000 };
 
-test('calculates CCC components using average balances and aligned annual flow inputs', () => {
+test('calculates CCC components using average balances and declared period totals', () => {
   const r = calculateWorkingCapitalCycle(sample);
   assert.equal(r.inventoryDays, 3500000 / 24000000 * 365);
   assert.equal(r.receivableDays, 4000000 / 36000000 * 365);
@@ -15,7 +15,7 @@ test('calculates CCC components using average balances and aligned annual flow i
   assert.equal(r.methodology.version, '1.0.2');
   assert.equal(r.methodology.balanceBasis, 'average balances');
   assert.equal(r.methodology.flowBasis, 'period totals');
-  assert.match(r.methodology.limitations[0], /does not verify that alignment/);
+  assert.match(r.methodology.limitations[0], /cannot independently verify source periods/);
 });
 
 test('accepts zero average balances', () => {
