@@ -174,7 +174,7 @@ test('official logo master asset remains byte-identical to the approved source',
 
 test('synthetic report print stylesheet adds browser page numbering and heading pagination safeguards',()=>{
  const html=renderSyntheticReportHtml(createSyntheticAssessment());
- assert.match(html,/@bottom-right\\{content:"Page " counter\\(page\\) " of " counter\\(pages\\)/);
+ assert.match(html,/@bottom-right\{content:"Page " counter\(page\) " of " counter\(pages\)/);
  assert.match(html,/page-break-after:avoid/);
  assert.match(html,/orphans:3;widows:3/);
 });
