@@ -5,14 +5,17 @@ const { calculateWorkingCapitalCycle } = require('../financial-engine');
 
 const sample = { cogs: 24000000, sales: 36000000, purchases: 20000000, inventory: 3500000, receivables: 4000000, payables: 2000000 };
 
-test('calculates CCC components and net operating working capital', () => {
+test('calculates CCC components using average balances and aligned annual flow inputs', () => {
   const r = calculateWorkingCapitalCycle(sample);
   assert.equal(r.inventoryDays, 3500000 / 24000000 * 365);
   assert.equal(r.receivableDays, 4000000 / 36000000 * 365);
   assert.equal(r.payableDays, 2000000 / 20000000 * 365);
   assert.equal(r.cashConversionCycle, r.inventoryDays + r.receivableDays - r.payableDays);
   assert.equal(r.netOperatingWorkingCapital, 5500000);
-  assert.equal(r.methodology.version, '1.0.0');
+  assert.equal(r.methodology.version, '1.0.1');
+  assert.equal(r.methodology.balanceBasis, 'average balances');
+  assert.equal(r.methodology.flowBasis, 'annual flows');
+  assert.match(r.methodology.limitations[0], /does not verify that alignment/);
 });
 
 test('accepts zero average balances', () => {
@@ -34,6 +37,7 @@ test('rejects array and object coercion rather than converting them to numbers',
   for (const invalid of [[], [1], {}, { amount: 100 }]) {
     assert.throws(() => calculateWorkingCapitalCycle({ ...sample, inventory: invalid }), /number or numeric text/);
   }
+  assert.throws(() => calculateWorkingCapitalCycle([]), /required/);
 });
 
 test('rejects zero denominators', () => {
@@ -42,11 +46,14 @@ test('rejects zero denominators', () => {
   assert.throws(() => calculateWorkingCapitalCycle({ ...sample, purchases: 0 }), /greater than zero/);
 });
 
-test('returns transparent five-day cash-release estimates', () => {
+test('returns five-day throughput equivalents and explicitly not cash-release estimates', () => {
   const r = calculateWorkingCapitalCycle(sample);
-  assert.equal(r.fiveDayInventoryRelease, 24000000 / 365 * 5);
-  assert.equal(r.fiveDayReceivablesRelease, 36000000 / 365 * 5);
-  assert.equal(r.fiveDayPayablesPreservation, 20000000 / 365 * 5);
+  assert.equal(r.fiveDayInventoryThroughputEquivalent, 24000000 / 365 * 5);
+  assert.equal(r.fiveDayReceivablesThroughputEquivalent, 36000000 / 365 * 5);
+  assert.equal(r.fiveDayPayablesThroughputEquivalent, 20000000 / 365 * 5);
+  assert.equal(Object.hasOwn(r, 'fiveDayInventoryRelease'), false);
+  assert.equal(Object.hasOwn(r, 'fiveDayReceivablesRelease'), false);
+  assert.equal(Object.hasOwn(r, 'fiveDayPayablesPreservation'), false);
 });
 
 test('rejects finite inputs whose derived metrics overflow the supported numeric range', () => {
