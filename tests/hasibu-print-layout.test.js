@@ -26,7 +26,7 @@ test('Hasibu Lite uses the exact official logo master at the top right', () => {
 
 test('Hasibu Lite formal report typography is Garamond 12pt', () => {
   assert.match(source, /body\{font:12pt Garamond/);
-  assert.match(source, /header b\{align-self:flex-end;font:12pt Garamond/);
+  assert.match(source, /body\{margin:0;font:12pt Garamond/);
 });
 
 
@@ -89,12 +89,12 @@ test('Hasibu Lite runtime passes period dates to the engine and renders engine-d
 
 
 test('Hasibu Lite uses approved first-page and continuation A4 stationery with sequential print page numbers', () => {
-  assert.match(source, /@page\\{size:A4;margin:36mm 22mm 32mm 22mm/);
-  assert.match(source, /assets\\/letterhead\\/amanzi-letterhead-continuation\\.png/);
-  assert.match(source, /@page:first\\{background-image:url\\('assets\\/letterhead\\/amanzi-letterhead-first-page\\.png'\\)/);
-  assert.match(source, /@bottom-right\\{content:counter\\(page\\)/);
-  assert.match(source, /@page:first\\{[^}]*@bottom-right\\{content:""\\}/);
-  assert.match(source, /<img class="first-page-logo" src="assets\\/AMANZI_AFRICA_OFFICIAL_LOGO_MASTER\\.webp"/);
+  assert.match(source, /@page\{size:A4;margin:36mm 22mm 32mm 22mm/);
+  assert.match(source, /assets\/letterhead\/amanzi-letterhead-continuation\.png/);
+  assert.match(source, /@page:first\{background-image:url\('assets\/letterhead\/amanzi-letterhead-first-page\.png'\)/);
+  assert.match(source, /@bottom-right\{content:counter\(page\)/);
+  assert.match(source, /@page:first\{[^}]*@bottom-right\{content:""\}/);
+  assert.match(source, /<img class="first-page-logo" src="assets\/AMANZI_AFRICA_OFFICIAL_LOGO_MASTER\.webp"/);
   assert.doesNotMatch(source, /<header>/);
   assert.doesNotMatch(source, /<footer>/);
 });
