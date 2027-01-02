@@ -25,7 +25,7 @@
 
 ## B. Financial statement computations
 
-**Module:** `financial-analysis.js` — methodology version 0.2.0  
+**Module:** `financial-analysis.js` — methodology version 0.3.0  
 **Required statement inputs:** income statement, balance sheet, cash flow statement and debt-service inputs. The module rejects missing required values rather than assuming zero. Reporting currency, flow period, balance-sheet as-of date and accounting basis must be declared and internally aligned. Operating expenses must explicitly declare whether they include depreciation and amortisation; D&A is added back exactly once in EBITDA. Interest-bearing debt is separately required and is not substituted with total liabilities.
 
 | ID | Computation | Formula | Key controls / limitations | Test coverage |
