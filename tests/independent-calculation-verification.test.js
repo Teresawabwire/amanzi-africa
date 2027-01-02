@@ -110,6 +110,7 @@ test('V28 five-day purchases throughput equivalent does not establish supplier c
 test('V29 CFADS bridge: starting operating cash flow less explicit capital expenditure',()=>{
  const r=createCfadsReconciliation({
   currency:'KES',periodStart:'2025-07-01',periodEnd:'2026-06-30',
+  definitionReference:'SYN-CFADS-DEF-01',definitionOwner:'Synthetic lender definition',startingCashFlowBasis:'reported_operating_cash_flow_after_tax',
   startingOperatingCashFlow:950000,
   adjustments:[{id:'ADJ-01',category:'capital_expenditure',description:'Cash capital expenditure',amount:250000,direction:'subtract',rationale:'Synthetic test adjustment',sourceReference:'SYN-CF-01',currency:'KES',periodStart:'2025-07-01',periodEnd:'2026-06-30',verificationStatus:'management_declared'}]
  });
