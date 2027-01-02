@@ -4,7 +4,7 @@
   if (root) root.AmanziCfadsReconciliation = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSION = '1.0.0';
+  const VERSION = '1.1.0';
   function requiredText(value, field) {
     if (typeof value !== 'string' || !value.trim()) throw new TypeError(field + ' is required.');
     return value.trim();
@@ -20,15 +20,11 @@
     const text = requiredText(value, field);
     const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
     if (!match) throw new TypeError(field + ' must be a valid ISO date (YYYY-MM-DD).');
-    const year = Number(match[1]);
-    const month = Number(match[2]);
-    const day = Number(match[3]);
+    const year = Number(match[1]), month = Number(match[2]), day = Number(match[3]);
     const date = new Date(0);
     date.setUTCHours(0, 0, 0, 0);
     date.setUTCFullYear(year, month - 1, day);
-    if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
-      throw new TypeError(field + ' must be a valid calendar date.');
-    }
+    if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) throw new TypeError(field + ' must be a valid calendar date.');
     return text;
   }
   function finiteDerived(value, field) {
@@ -44,7 +40,7 @@
     if (periodStart > periodEnd) throw new TypeError('A valid, ordered reporting period is required.');
     const opening = finiteAmount(input.startingOperatingCashFlow, 'Starting operating cash flow', true);
     if (!Array.isArray(input.adjustments) || input.adjustments.length === 0) throw new TypeError('Provide explicit CFADS reconciliation adjustments; no standard bridge is assumed.');
-    const ids = new Set();
+    const ids = new Set(), equivalentAdjustments = new Set();
     const adjustments = input.adjustments.map((item, index) => {
       if (!item || typeof item !== 'object' || Array.isArray(item)) throw new TypeError('Adjustment ' + (index + 1) + ' must be an object.');
       const id = requiredText(item.id, 'Adjustment ' + (index + 1) + ' identifier');
@@ -53,40 +49,52 @@
       const direction = item.direction;
       if (!['add','subtract'].includes(direction)) throw new TypeError('Adjustment direction must be add or subtract.');
       const amount = finiteAmount(item.amount, 'Adjustment ' + id + ' amount', false);
+      const category = requiredText(item.category, 'Adjustment ' + id + ' category');
+      const sourceReference = requiredText(item.sourceReference, 'Adjustment ' + id + ' source reference');
+      const adjustmentCurrency = requiredText(item.currency, 'Adjustment ' + id + ' currency');
+      if (!/^[A-Z]{3}$/.test(adjustmentCurrency) || adjustmentCurrency !== currency) throw new TypeError('Adjustment ' + id + ' currency must match the CFADS reconciliation currency.');
+      const adjustmentPeriodStart = validIsoDate(item.periodStart, 'Adjustment ' + id + ' period start');
+      const adjustmentPeriodEnd = validIsoDate(item.periodEnd, 'Adjustment ' + id + ' period end');
+      if (adjustmentPeriodStart > adjustmentPeriodEnd || adjustmentPeriodStart !== periodStart || adjustmentPeriodEnd !== periodEnd) {
+        throw new TypeError('Adjustment ' + id + ' period must exactly match the CFADS reconciliation period.');
+      }
+      const equivalentKey = [category.toLowerCase(), amount, direction, sourceReference.toLowerCase(), adjustmentCurrency, adjustmentPeriodStart, adjustmentPeriodEnd].join('|');
+      if (equivalentAdjustments.has(equivalentKey)) throw new TypeError('Equivalent CFADS adjustment appears more than once; review for duplicate or double counting.');
+      equivalentAdjustments.add(equivalentKey);
+      const verificationStatus = item.verificationStatus === undefined ? 'unverified' : item.verificationStatus;
+      if (!['unverified','management_declared','analyst_estimated','independently_verified'].includes(verificationStatus)) {
+        throw new TypeError('Adjustment ' + id + ' has an unsupported verification status.');
+      }
+      let reviewer = null, reviewedAt = null;
+      if (verificationStatus === 'independently_verified') {
+        reviewer = requiredText(item.reviewer, 'Adjustment ' + id + ' independent reviewer');
+        reviewedAt = requiredText(item.reviewedAt, 'Adjustment ' + id + ' review timestamp');
+        if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(reviewedAt) || !Number.isFinite(Date.parse(reviewedAt))) {
+          throw new TypeError('Adjustment ' + id + ' review timestamp must be ISO 8601 with timezone.');
+        }
+      }
       const signedAmount = direction === 'add' ? amount : -amount;
       return Object.freeze({
-        id,
-        category: requiredText(item.category, 'Adjustment ' + id + ' category'),
+        id, category,
         description: requiredText(item.description, 'Adjustment ' + id + ' description'),
-        amount,
-        direction,
-        signedAmount,
+        amount, direction, signedAmount,
         rationale: requiredText(item.rationale, 'Adjustment ' + id + ' rationale'),
-        sourceReference: requiredText(item.sourceReference, 'Adjustment ' + id + ' source reference'),
-        verificationStatus: (() => {
-          const status = item.verificationStatus === undefined ? 'unverified' : item.verificationStatus;
-          if (!['unverified','management_declared','analyst_estimated','independently_verified'].includes(status)) {
-            throw new TypeError('Adjustment ' + id + ' has an unsupported verification status.');
-          }
-          return status;
-        })()
+        sourceReference, currency: adjustmentCurrency,
+        periodStart: adjustmentPeriodStart, periodEnd: adjustmentPeriodEnd,
+        verificationStatus, reviewer, reviewedAt
       });
     });
     const totalAdjustments = finiteDerived(adjustments.reduce((sum, item) => sum + item.signedAmount, 0), 'Total CFADS adjustments');
     const cashAvailableForDebtService = finiteDerived(opening + totalAdjustments, 'Cash available for debt service');
     return Object.freeze({
-      methodologyVersion: VERSION,
-      currency,
-      periodStart,
-      periodEnd,
-      startingOperatingCashFlow: opening,
-      adjustments: Object.freeze(adjustments),
-      totalAdjustments,
-      cashAvailableForDebtService,
+      methodologyVersion: VERSION, currency, periodStart, periodEnd,
+      startingOperatingCashFlow: opening, adjustments: Object.freeze(adjustments),
+      totalAdjustments, cashAvailableForDebtService,
       reconciliationStatus: 'calculated_subject_to_source_verification',
       limitations: Object.freeze([
         'The bridge is specific to the supplied lender or analyst CFADS definition; no universal CFADS formula is imposed.',
-        'Every adjustment must be justified, period-matched and checked for double counting.',
+        'Every adjustment must match the bridge currency and reporting period, have a unique ID and be checked for economically equivalent double counting.',
+        'Independently verified adjustments require a named reviewer and timestamp; this metadata does not itself authenticate the underlying evidence.',
         'Tax, working-capital movements, capital expenditure, non-recurring items and other adjustments are not inferred or silently added.',
         'Source verification status is preserved; a calculated bridge does not independently verify its inputs.',
         'The result is not a credit decision or a debt-service affordability conclusion.'
