@@ -42,9 +42,9 @@ All monetary values are KES. Working-capital inputs are annual flows and average
 | V23 | Interest coverage = EBIT / interest expense = 2,000,000 / 200,000 | 10.0x | Exact |
 | V24 | Return on assets = net profit / closing total assets × 100 = 1,350,000 / 8,000,000 × 100 | 16.875% | Exact |
 | V25 | Return on equity = net profit / closing equity × 100 = 1,350,000 / 3,700,000 × 100 | 36.4864864865% | Numeric tolerance |
-| V26 | Five-day inventory release = 24,000,000 / 365 × 5 | KES 328,767.12328767 | Numeric tolerance |
-| V27 | Five-day receivables release = 36,000,000 / 365 × 5 | KES 493,150.68493151 | Numeric tolerance |
-| V28 | Five-day payables preservation = 20,000,000 / 365 × 5 | KES 273,972.60273973 | Numeric tolerance |
+| V26 | Five-day inventory throughput equivalent = 24,000,000 / 365 × 5 | KES 328,767.12328767 | Numeric tolerance |
+| V27 | Five-day receivables throughput equivalent = 36,000,000 / 365 × 5 | KES 493,150.68493151 | Numeric tolerance |
+| V28 | Five-day purchases throughput equivalent = 20,000,000 / 365 × 5 | KES 273,972.60273973 | Numeric tolerance |
 
 
 | V29 | CFADS = KES 950,000 starting operating cash flow − KES 250,000 explicit capex adjustment | KES 700,000 | Exact |
@@ -63,6 +63,6 @@ The Node test suite asserts all 34 cases against the expected results. CI run st
 - The pack is synthetic and does not validate source data, accounting classifications or borrower-specific assumptions.
 - It verifies an expanded selection of material calculations, including additional profitability, liquidity, leverage, return and working-capital sensitivity measures. It still does not cover every ratio, every exception branch or every possible input combination.
 - It does not establish credit appetite, DSCR or leverage thresholds, covenant terms or automated decisions.
-- CFADS methodology, DSO credit-sales input and DPO credit-purchases input remain subject to source-specific reconciliation and review.
+- Five-day throughput equivalents are run-rate arithmetic illustrations, not realised cash releases, savings, forecasts or supplier credit. Actual cash impact requires evidence of operational change and timing.\n- Flow periods, currency and balance bases must be explicitly aligned and evidenced; this calculation function does not itself validate period consistency.\n- CFADS methodology, DSO credit-sales input and DPO credit-purchases input remain subject to source-specific reconciliation and review.
 - The equal-amortisation formula is not a substitute for lender-specific repayment schedules, fees, grace periods, irregular dates or balloon structures.
 - Production reliance remains prohibited pending full independent formula review, expanded edge-case coverage and separate written Credit & Risk production-use clearance.
