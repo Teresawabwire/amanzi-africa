@@ -31,6 +31,7 @@ The user must explicitly select actual/365 or actual/360. The function rejects p
 Inputs required:
 
 - Currency.
+- Single reporting currency for all CFADS and debt-service amounts.
 - Annual interest rate.
 - User-supplied minimum DSCR, its source reference and owner.
 - CFADS definition reference and owner.
@@ -69,7 +70,7 @@ This calculation assumes interest is paid in each period and principal is repaid
 - The target DSCR is an input, not an Amanzi-calibrated threshold.
 - The ceiling is conditional on the supplied cash flows, existing debt service, repayment weights, rate, day-count convention and definition.
 - It does not account for liquidity reserves, working-capital peaks outside the supplied periods, fees, insurance, tax not already reflected in CFADS, collateral, covenants, legal constraints or lender policy.
-- The calculated ceiling is not an amount to offer, borrow, approve or recommend.
+- The output records whether an indicative ceiling was calculated or no positive principal was supported by the supplied inputs. The calculated ceiling is not an amount to offer, borrow, approve or recommend.
 - Independent Credit & Risk validation and a separate production-use clearance are required before operational use.
 
 ## 5. Synthetic testing
