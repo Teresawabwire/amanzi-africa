@@ -17,7 +17,8 @@
   form.addEventListener('submit',e=>{
     e.preventDefault();
     const v={};['cogs','sales','purchases','inventory','receivables','payables'].forEach(k=>v[k]=num(k));v.periodStart=form.elements.periodStart.value;v.periodEnd=form.elements.periodEnd.value;
-    const numericFields=['cogs','sales','purchases','inventory','receivables','payables'];\n    const valid=numericFields.every(k=>form.elements[k].value.trim()!==''&&Number.isFinite(v[k])&&v[k]>=0)&&v.cogs>0&&v.sales>0&&v.purchases>0&&v.periodStart!==''&&v.periodEnd!=='';
+    const numericFields=['cogs','sales','purchases','inventory','receivables','payables'];
+    const valid=numericFields.every(k=>form.elements[k].value.trim()!==''&&Number.isFinite(v[k])&&v[k]>=0)&&v.cogs>0&&v.sales>0&&v.purchases>0&&v.periodStart!==''&&v.periodEnd!=='';
     if(!valid){error.hidden=false;status.textContent='Please check the figures and try again';return;}
     error.hidden=true;calculate.disabled=true;
     const original=calculate.innerHTML;
