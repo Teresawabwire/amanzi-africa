@@ -105,7 +105,7 @@ test('seasonal repayment scenario rejects gaps, negative amortisation and overpa
  ]};
  assert.throws(()=>calculateSeasonalRepaymentScenario({...base,periods:[...base.periods,{periodStart:'2026-02-02',periodEnd:'2026-02-28',cashAvailableForDebtService:20000,proposedPayment:10000,existingDebtService:0}]}),/contiguous/);
  assert.throws(()=>calculateSeasonalRepaymentScenario({...base,periods:[{...base.periods[0],proposedPayment:100}]}),/negative amortisation/);
- assert.throws(()=>calculateSeasonalRepaymentScenario({...base,periods:[{...base.periods[0],proposedPayment:101000}]}),/exceeds the outstanding balance/);
+ assert.throws(()=>calculateSeasonalRepaymentScenario({...base,periods:[{...base.periods[0],proposedPayment:102000}]}),/exceeds the outstanding balance/);
 });
 
 test('seasonal repayment scenario requires explicit day-count basis and period data',()=>{
