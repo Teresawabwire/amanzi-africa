@@ -9,10 +9,11 @@ const { createCfadsReconciliation } = require('../cfads-reconciliation');
 const close = (actual, expected, label) => assert.ok(Math.abs(actual - expected) < 1e-8, label + ': expected ' + expected + ', received ' + actual);
 const wcInput = { cogs:24000000, sales:36000000, purchases:20000000, inventory:3500000, receivables:4000000, payables:2000000 };
 const fsInput = {
+  reportingContext:{currency:'KES',periodStart:'2025-07-01',periodEnd:'2026-06-30',balanceSheetAsOf:'2026-06-30',accountingBasis:'accrual'},
   incomeStatement:{revenue:10000000,costOfSales:6000000,operatingExpenses:2000000,depreciationAmortisation:300000,operatingExpensesIncludeDepreciationAmortisation:true,interestExpense:200000,taxExpense:450000},
   balanceSheet:{cash:500000,tradeReceivables:1500000,inventory:2000000,otherCurrentAssets:100000,nonCurrentAssets:3900000,currentLiabilities:1800000,nonCurrentLiabilities:2500000,equity:3700000},
   cashFlow:{netCashFromOperatingActivities:1200000,capitalExpenditure:400000,netCashFromInvestingActivities:-400000,netCashFromFinancingActivities:100000,openingCash:900000,closingCash:1800000},
-  debtService:{cashAvailableForDebtService:1500000,scheduledPrincipal:600000,scheduledInterest:200000}
+  debtService:{cashAvailableForDebtService:1500000,scheduledPrincipal:600000,scheduledInterest:200000,interestBearingDebt:2500000}
 };
 const facilityInput = {principal:1200000,annualInterestRatePercent:12,tenorMonths:12,monthlyCashAvailableForDebtService:180000,existingMonthlyDebtService:20000,stressScenarios:[{name:'Sales delay',cfadsReductionPercent:20,annualRateIncreasePercentagePoints:0},{name:'Combined pressure',cfadsReductionPercent:20,annualRateIncreasePercentagePoints:3}]};
 
