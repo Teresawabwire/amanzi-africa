@@ -4,7 +4,7 @@
   if (root) root.AmanziFinancialAnalysis = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSION = '0.4.0';
+  const VERSION = '0.5.0';
   function amount(value, field, allowNegative) {
     if (value === undefined || value === null || (typeof value === 'string' && value.trim() === '') || typeof value === 'boolean') {
       throw new TypeError(field + ' is required; missing values are not assumed to be zero.');
@@ -114,6 +114,8 @@
     const currentLiabilities = amount(b.currentLiabilities, 'Current liabilities');
     const nonCurrentLiabilities = amount(b.nonCurrentLiabilities, 'Non-current liabilities');
     const equity = amount(b.equity, 'Equity', true);
+    const openingTotalAssets = b.openingTotalAssets === undefined || b.openingTotalAssets === null ? null : amount(b.openingTotalAssets, 'Opening total assets');
+    const openingEquity = b.openingEquity === undefined || b.openingEquity === null ? null : amount(b.openingEquity, 'Opening equity', true);
     const operatingCashFlow = amount(c.netCashFromOperatingActivities, 'Net cash from operating activities', true);
     const capitalExpenditure = amount(c.capitalExpenditure, 'Capital expenditure');
     const investingCashFlow = amount(c.netCashFromInvestingActivities, 'Net cash from investing activities', true);
@@ -134,6 +136,8 @@
     const netProfit = profitBeforeTax - taxExpense;
     const currentAssets = cash + receivables + inventory + otherCurrentAssets;
     const totalAssets = currentAssets + nonCurrentAssets;
+    const averageTotalAssets = openingTotalAssets === null ? null : (openingTotalAssets + totalAssets) / 2;
+    const averageEquity = openingEquity === null ? null : (openingEquity + equity) / 2;
     const totalLiabilities = currentLiabilities + nonCurrentLiabilities;
     const netWorkingCapital = currentAssets - currentLiabilities;
     const balanceSheetReconciliationDifference = totalAssets - (totalLiabilities + equity);
@@ -153,6 +157,8 @@
       interestCoverage: ratio(ebit, interestExpense),
       returnOnAssets: percent(ratio(netProfit, totalAssets)),
       returnOnEquity: percent(ratio(netProfit, equity)),
+      returnOnAverageAssets: averageTotalAssets === null ? null : percent(ratio(netProfit, averageTotalAssets)),
+      returnOnAverageEquity: averageEquity === null ? null : percent(ratio(netProfit, averageEquity)),
       debtServiceCoverage: ratio(cfads, totalDebtService),
       interestBearingDebtToEquity: ratio(interestBearingDebt, equity),
       interestBearingDebtToEBITDA: ratio(interestBearingDebt, ebitda)
@@ -168,13 +174,15 @@
       totalLiabilitiesToAssets: 'Total liabilities as a percentage of total assets; this is a broad solvency measure, not interest-bearing debt alone.',
       interestCoverage: 'EBIT divided by interest expense; a zero interest expense makes the ratio unavailable.',
       returnOnAssets: 'Net profit divided by closing total assets; use average assets for a period-average return measure.',
-      returnOnEquity: 'Net profit divided by closing equity; use average equity and consider negative equity before interpretation.',
+      returnOnEquity: 'Net profit divided by closing equity; this is a closing-balance return measure.',
+      returnOnAverageAssets: 'Net profit divided by the average of opening and closing total assets; unavailable unless opening total assets are supplied.',
+      returnOnAverageEquity: 'Net profit divided by the average of opening and closing equity; unavailable unless opening equity is supplied and negative/near-zero average equity is considered.',
       debtServiceCoverage: 'Cash available for debt service divided by scheduled principal plus interest for the same period.',
       interestBearingDebtToEquity: 'Interest-bearing debt divided by reported equity; negative or near-zero equity makes the ratio difficult to interpret.',
       interestBearingDebtToEBITDA: 'Interest-bearing debt divided by EBITDA; EBITDA must be positive and period-matched, and the ratio is descriptive only.'
     };
     const availability = Object.fromEntries(Object.entries(ratios).map(([key, value]) => [
-      key, value === null ? 'Unavailable: denominator is zero; obtain the missing denominator or assess qualitatively.' : 'Calculated; interpretation requires period, sector, accounting policy and verified source data.'
+      key, value === null ? (key === 'returnOnAverageAssets' && openingTotalAssets === null ? 'Unavailable: opening total assets were not supplied; do not substitute closing assets.' : key === 'returnOnAverageEquity' && openingEquity === null ? 'Unavailable: opening equity was not supplied; do not substitute closing equity.' : 'Unavailable: denominator is zero; obtain the missing denominator or assess qualitatively.') : 'Calculated; interpretation requires period, sector, accounting policy and verified source data.'
     ]));
     const result = Object.freeze({
       methodologyVersion: VERSION,
@@ -184,7 +192,7 @@
         operatingExpensesIncludeDepreciationAmortisation: i.operatingExpensesIncludeDepreciationAmortisation,
         depreciationAmortisation, ebit, ebitda, interestExpense, profitBeforeTax, taxExpense, netProfit
       }),
-      balanceSheet: Object.freeze({ currentAssets, quickAssets, nonCurrentAssets, totalAssets, currentLiabilities, nonCurrentLiabilities, totalLiabilities, equity, netWorkingCapital, balanceSheetReconciliationDifference }),
+      balanceSheet: Object.freeze({ currentAssets, quickAssets, nonCurrentAssets, totalAssets, openingTotalAssets, averageTotalAssets, currentLiabilities, nonCurrentLiabilities, totalLiabilities, equity, openingEquity, averageEquity, netWorkingCapital, balanceSheetReconciliationDifference }),
       cashFlow: Object.freeze({ operatingCashFlow, capitalExpenditure, freeCashFlow: operatingCashFlow - capitalExpenditure, investingCashFlow, financingCashFlow, netCashMovement, openingCash, closingCash, cashReconciliationDifference }),
       debtService: Object.freeze({ cashAvailableForDebtService: cfads, scheduledPrincipal: principal, scheduledInterest, totalDebtService, interestBearingDebt }),
       ratios: Object.freeze(ratios), explanations: Object.freeze(explanations), availability: Object.freeze(availability),
@@ -195,7 +203,7 @@
         'Other operating income/expenses, non-operating items and exceptional items are not separately modelled in this version and must be reconciled and disclosed before interpretation.',
         'All figures must relate to the same reporting period and consistent currency and accounting basis.',
         'Ratios are descriptive calculations, not credit decisions or universal pass/fail thresholds.',
-        'Return on assets and return on equity use closing balances; average balances are preferable for period returns.',
+        'Return on assets and return on equity use closing balances. Average-balance return metrics are separately calculated only when opening assets/equity are supplied; missing opening balances are not assumed to equal closing balances.',
         'Total liabilities are not the same as interest-bearing borrowings.',
         'Cash available for debt service must be independently defined and reconciled; do not assume it equals EBITDA or operating cash flow.',
         'Cash reconciliation differences require investigation of non-cash movements, foreign exchange, acquisitions, disposals and classification.'
