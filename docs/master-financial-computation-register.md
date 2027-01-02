@@ -25,14 +25,14 @@
 
 ## B. Financial statement computations
 
-**Module:** `financial-analysis.js` — methodology version 0.1.0  
-**Required statement inputs:** income statement, balance sheet, cash flow statement and debt-service inputs. The module rejects missing required values rather than assuming zero.
+**Module:** `financial-analysis.js` — methodology version 0.2.0  
+**Required statement inputs:** income statement, balance sheet, cash flow statement and debt-service inputs. The module rejects missing required values rather than assuming zero. Operating expenses must explicitly declare whether they include depreciation and amortisation; D&A is added back exactly once in EBITDA.
 
 | ID | Computation | Formula | Key controls / limitations | Test coverage |
 |---|---|---|---|---|
 | FS-01 | Gross profit | Revenue − cost of sales | Confirm revenue and cost-of-sales classifications and matching period | V06 |
-| FS-02 | EBIT | Gross profit − operating expenses | Classification and non-recurring items require review | V17 |
-| FS-03 | EBITDA | EBIT + depreciation and amortisation | EBITDA is not operating cash flow or CFADS | V07 |
+| FS-02 | EBIT | Gross profit − operating expenses, less D&A separately only when the declared operating-expense basis excludes D&A | Explicit Boolean inclusion basis required; other operating/non-operating/exceptional items still require separate reconciliation | V17 plus D&A-basis regression tests |
+| FS-03 | EBITDA | EBIT + depreciation and amortisation | D&A added back exactly once; EBITDA is not operating cash flow or CFADS | V07 plus D&A-basis regression tests |
 | FS-04 | Profit before tax | EBIT − interest expense | Depends on supplied interest and EBIT classifications | V18 |
 | FS-05 | Net profit | Profit before tax − tax expense | Tax expense may be signed; accounting/tax basis requires review | V08 |
 | FS-06 | Current assets | Cash + trade receivables + inventory + other current assets | Assess asset quality, ageing, restrictions and realisability | Financial-analysis tests |
@@ -110,4 +110,4 @@ The model has no default facility size, rate, tenor, DSCR threshold or policy li
 
 The current automated independent verification pack contains 34 selected synthetic cases V01–V34. Coverage remains selective and does not replace independent reviewer recalculation or review of every exception branch. It does not cover every formula, proxy, source class, period mismatch, accounting treatment or exception branch. Credit & Risk must independently recalculate material formulas, sign off the register, identify additional edge cases and document reviewer name/date/workpaper references.
 
-**Production status:** Not cleared. This register is an implementation inventory and review aid only.
+**CR-03 partial correction:** Explicit D&A inclusion basis is now required; other operating/non-operating/exceptional items remain outside the module and require documented reconciliation. **Production status:** Not cleared. This register is an implementation inventory and review aid only.
