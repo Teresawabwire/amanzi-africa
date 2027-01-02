@@ -5,19 +5,19 @@
   const fmt=n=>new Intl.NumberFormat('en-KE',{style:'currency',currency:'KES',maximumFractionDigits:0}).format(n);
   const num=name=>Number(form.elements[name].value);
   const error=$('ccc-error'), empty=document.querySelector('.ccc-empty-state'), content=document.querySelector('.ccc-result-content');
-  const fields=['cogs','sales','purchases','inventory','receivables','payables'];
+  const fields=['cogs','sales','purchases','inventory','receivables','payables','periodStart','periodEnd'];
   const calculate=$('ccc-calculate'), status=$('ccc-entry-status'), count=$('ccc-entry-count'), bar=$('ccc-entry-bar');
   function updateProgress(){
     const entered=fields.filter(k=>form.elements[k].value.trim()!=='').length;
-    count.textContent=entered+' of 6 entered';
+    count.textContent=entered+' of 8 entered';
     status.textContent=entered===6?'All figures entered — ready to calculate':entered===0?'Your figures are ready when you are':'Good progress — keep entering your figures';
     bar.style.width=(entered/6*100)+'%';
   }
   fields.forEach(k=>form.elements[k].addEventListener('input',updateProgress));
   form.addEventListener('submit',e=>{
     e.preventDefault();
-    const v={};fields.forEach(k=>v[k]=num(k));
-    const valid=fields.every(k=>form.elements[k].value.trim()!==''&&Number.isFinite(v[k])&&v[k]>=0)&&v.cogs>0&&v.sales>0&&v.purchases>0;
+    const v={};['cogs','sales','purchases','inventory','receivables','payables'].forEach(k=>v[k]=num(k));v.periodStart=form.elements.periodStart.value;v.periodEnd=form.elements.periodEnd.value;
+    const numericFields=['cogs','sales','purchases','inventory','receivables','payables'];\n    const valid=numericFields.every(k=>form.elements[k].value.trim()!==''&&Number.isFinite(v[k])&&v[k]>=0)&&v.cogs>0&&v.sales>0&&v.purchases>0&&v.periodStart!==''&&v.periodEnd!=='';
     if(!valid){error.hidden=false;status.textContent='Please check the figures and try again';return;}
     error.hidden=true;calculate.disabled=true;
     const original=calculate.innerHTML;
@@ -68,7 +68,7 @@
   form.addEventListener('reset',()=>{
     error.hidden=true;empty.hidden=false;content.hidden=true;
     $('ccc-results').querySelector('.ccc-result-status').textContent='AWAITING FIGURES';
-    calculate.disabled=false;status.textContent='Your figures are ready when you are';count.textContent='0 of 6 entered';bar.style.width='0%';
+    calculate.disabled=false;status.textContent='Your figures are ready when you are';count.textContent='0 of 8 entered';bar.style.width='0%';
   });
   updateProgress();
 })();
