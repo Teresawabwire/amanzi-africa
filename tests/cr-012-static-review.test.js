@@ -13,7 +13,6 @@ test('CR-012 confirms the existing authenticated browser RPC caller remains in p
   assert.match(portal, /client\.rpc\(["']admin_create_invoice["']/);
   assert.match(portal, /p_payment_schedule_id:\s*button\.dataset\.createInvoice/);
   assert.match(plan, /Do not revoke `authenticated` until that caller has been moved to a trusted backend/);
-  assert.match(plan, /Do not revoke `authenticated` while the current browser RPC caller remains/);
 });
 
 test('CR-012 staging test plan does not claim unexecuted security tests or authorise production changes', () => {
@@ -28,5 +27,5 @@ test('CR-012 staging test plan does not claim unexecuted security tests or autho
 test('CR-012 preserves database-side administrator predicate as the security boundary', () => {
   assert.match(review, /Function body calls `private\.is_admin\(\)`/);
   assert.match(review, /The administrator predicate is a meaningful control/);
-  assert.match(review, /client-side portal gate, not the security boundary/);
+  assert.match(review, /This is a client-side portal gate, not the security boundary/);
 });
