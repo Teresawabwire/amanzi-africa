@@ -14,6 +14,10 @@ test('does not invent a standard CFADS bridge or adjustments',()=>{
 test('preserves period, currency, source and verification status',()=>{
  const r=createCfadsReconciliation(base);
  assert.equal(r.periodStart,'2025-07-01');
+ assert.equal(r.definitionReference,'SYN-CFADS-DEF-01');
+ assert.equal(r.definitionOwner,'Synthetic lender definition');
+ assert.equal(r.startingCashFlowBasis,'reported_operating_cash_flow_after_tax');
+ assert.equal(r.methodologyVersion,'1.2.0');
  assert.equal(r.currency,'KES');
  assert.equal(r.adjustments[0].sourceReference,'SYN-CF-01');
  assert.equal(r.adjustments[0].verificationStatus,'management_declared');
