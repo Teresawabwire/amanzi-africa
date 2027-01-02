@@ -126,3 +126,14 @@ A zero-cost local regression harness has now been added:
 - S10 (portal list and payment-schedule read/display behaviour) is not covered by this local RPC harness.
 
 **Scope limitation:** this is isolated local PostgreSQL regression evidence, not execution of S01–S10 against an isolated Supabase staging project. It does not prove the deployed project's grants, schema, JWT claims, RLS, browser portal workflow or current production state. The test fixture must be reconciled if the production function or dependencies change. CR-012 remains open pending the full required evidence and independent acceptance.
+
+
+## 10. Current Supabase security advisor recheck — 2 January 2027
+
+A read-only Supabase security check completed successfully and returned three warning findings:
+
+1. `anon_security_definer_function_executable`: `public.admin_create_invoice(uuid)` is callable by `anon` through the inherited PUBLIC EXECUTE grant.
+2. `authenticated_security_definer_function_executable`: the same SECURITY DEFINER function is callable by `authenticated`; the current browser portal caller depends on this grant. Its internal `private.is_admin()` predicate rejects non-admin callers, but the advisor still flags the exposed privileged RPC.
+3. `auth_leaked_password_protection`: leaked-password protection is disabled in Supabase Auth.
+
+No production setting was changed. The local harness supports the proposed grant-only regression (revoke PUBLIC/anon, retain authenticated) but does not apply that grant to the live project. The authenticated exposure remains until the browser RPC caller is replaced by a trusted backend and that replacement is separately tested. Enabling leaked-password protection is a distinct production Auth configuration change and remains unperformed pending explicit Founder approval.
