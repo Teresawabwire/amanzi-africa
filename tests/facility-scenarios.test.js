@@ -132,7 +132,7 @@ test('cash-flow ceiling uses explicit CFADS, target DSCR and seasonal principal 
  assert.ok(r.maximumPrincipalUnderSuppliedAssumptions>0);
  assert.equal(r.bindingPeriodIndex,1);
  assert.ok(r.schedule.every(x=>x.dscr>=1.3-1e-9));
- assert.ok(r.schedule[1].cashSurplus<0.000001);
+ assert.ok(Math.abs(r.schedule[1].dscr-1.3)<1e-9);
 });
 
 test('cash-flow ceiling rejects unreferenced target DSCR and invalid repayment weights',()=>{
