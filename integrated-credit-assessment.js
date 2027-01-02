@@ -141,6 +141,14 @@
         limitations:'Illustrative ratio based on synthetic CFADS and debt-service inputs.'
       })
     ];
+    const seasonalRepaymentScenario = facilityModule.calculateSeasonalRepaymentScenario({
+      principal:1200000,annualInterestRatePercent:14,dayCountBasis:'actual_365',
+      periods:[
+        {periodStart:'2025-07-01',periodEnd:'2025-07-31',cashAvailableForDebtService:220000,proposedPayment:100000,existingDebtService:30000},
+        {periodStart:'2025-08-01',periodEnd:'2025-08-31',cashAvailableForDebtService:150000,proposedPayment:80000,existingDebtService:30000},
+        {periodStart:'2025-09-01',periodEnd:'2025-09-30',cashAvailableForDebtService:350000,proposedPayment:150000,existingDebtService:30000}
+      ]
+    });
     const risk = riskModule.createRiskRecord({
       id:'SYN-RISK-01',category:'market_customer_concentration',
       description:'Illustrative dependence on a limited number of buyers may delay collections.',
@@ -193,6 +201,7 @@
       cfadsReconciliation,
       workingCapital,
       facilityScenarios:facility,
+      seasonalRepaymentScenario,
       riskRegister:[risk],
       mitigationRegister:[mitigation],
       monitoringRegister:[monitoringEvent],
@@ -208,7 +217,7 @@
       assumptionsAndLimitations:[
         'All names, records and values are synthetic and do not describe a real borrower.',
         'Illustrative figures are not verified and no credit decision is generated.',
-        'The facility scenario uses equal monthly amortisation and supplied hypothetical rates and stress assumptions.',
+        'The equal-monthly facility scenario uses supplied hypothetical rates and stress assumptions; a separate seasonal schedule uses user-supplied irregular repayments and actual/365 interest accrual.',
         'Stress scenarios are illustrative only and are not calibrated policy thresholds.',
         'Risk likelihood and impact descriptors are uncalibrated; no aggregate risk score is calculated.',
         'Proposed covenants and pre-drawdown conditions are not lender-approved.'
@@ -228,7 +237,7 @@
       {number:4,title:'Trends and reconciliations',status:'requires_period_comparatives_and_review',content:{balanceSheetReconciliationDifference:analysis.balanceSheet.balanceSheetReconciliationDifference,cashReconciliationDifference:analysis.cashFlow.cashReconciliationDifference,incomeStatementReconciliation,workingCapital}},
       {number:5,title:'Short- and long-term credit analysis',status:'not_concluded',content:{note:'Requires verified maturity profile, debt schedule, asset quality, operating cycle and repayment source evidence.'}},
       {number:6,title:'Cash flow and repayment analysis',status:'illustrative_inputs_only',content:{cashFlow:analysis.cashFlow,cfadsReconciliation,debtService:analysis.debtService,dscr:analysis.ratios.debtServiceCoverage}},
-      {number:7,title:'Facility sizing and repayment scenarios',status:'illustrative_not_recommended',content:facility},
+      {number:7,title:'Facility sizing and repayment scenarios',status:'illustrative_not_recommended',content:{equalMonthlyScenario:facility,seasonalRepaymentScenario}},
       {number:8,title:'Risk register and classification',status:'human_review_pending',content:[risk]},
       {number:9,title:'Mitigation and residual exposure',status:'proposed_not_verified',content:risk.proposedMitigations},
       {number:10,title:'Proposed covenants',status:'not_approved',content:[covenant]},
