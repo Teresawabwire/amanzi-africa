@@ -126,3 +126,17 @@ test('renders all sixteen synthetic report sections and escapes untrusted conten
  assert.match(html,/&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
  assert.doesNotMatch(html,/<script>alert\(1\)<\/script>/);
 });
+
+test('integrates income-statement line-item and reported-subtotal reconciliation',()=>{
+ const report=createSyntheticAssessment();
+ assert.equal(report.incomeStatementReconciliation.reconciliationStatus,'matched_exactly');
+ assert.equal(report.incomeStatementReconciliation.calculated.operatingProfit,report.financialAnalysis.incomeStatement.ebit);
+ assert.equal(report.incomeStatementReconciliation.calculated.profitBeforeTax,report.financialAnalysis.incomeStatement.profitBeforeTax);
+ assert.equal(report.sections[1].content.incomeStatementReconciliation.reconciliationStatus,'matched_exactly');
+ assert.equal(report.sections[3].content.incomeStatementReconciliation.reconciliationStatus,'matched_exactly');
+ assert.equal(validateReport(report).valid,true);
+});
+test('integrated report validator requires income-statement subtotal reconciliation',()=>{
+ const report=createSyntheticAssessment();
+ assert.throws(()=>validateReport({...report,incomeStatementReconciliation:undefined}),/Income-statement subtotal reconciliation record is required/);
+});
