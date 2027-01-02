@@ -194,3 +194,7 @@ Control-state transitions have additional audit requirements:
 - Monitoring risk links must be unique; review timestamps require reviewer identity.
 
 Regression tests cover cross-register identifier collisions, orphaned mitigations, cross-case monitoring, mismatched covenant/condition registers, missing register arrays, unaudited waivers and alert closure. These controls validate synthetic record integrity only; they do not establish the truth of source evidence, the independence of a reviewer, lender authority, operational effectiveness or production readiness.
+
+## Pre-drawdown verifier authority — 2 January 2027
+
+A condition can be marked `verified` only when it carries an evidence reference, reviewer identity, timestamp and an explicit `verifiedByRole` of `credit_risk_reviewer` or `independent_verifier`. A condition can be marked `waived_by_authorised_lender` only when the evidence reference, reviewer identity, timestamp, audit note and `verifiedByRole: authorised_lender_representative` are present. This is a software role assertion, not identity authentication or access-control enforcement; a trusted authenticated workflow and role-to-user authorisation check remain required before any operational use.
