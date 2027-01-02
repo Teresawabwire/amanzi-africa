@@ -24,7 +24,7 @@
   }
   function ratio(numerator, denominator) { return denominator === 0 ? null : numerator / denominator; }
   function isoDate(value, field) {
-    if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) throw new TypeError(field + ' must be an ISO date (YYYY-MM-DD).');
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new TypeError(field + ' must be an ISO date (YYYY-MM-DD).');
     const [year, month, day] = value.split('-').map(Number);
     const date = new Date(0); date.setUTCHours(0,0,0,0); date.setUTCFullYear(year,month-1,day);
     if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month-1 || date.getUTCDate() !== day) throw new TypeError(field + ' must be a valid calendar date.');
