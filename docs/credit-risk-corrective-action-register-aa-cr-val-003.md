@@ -258,3 +258,13 @@ A review of the current branch confirms that `facility-scenarios.js` contains bo
 - The run is synthetic development evidence. It does not close CR-02 to CR-12, verify real client source documents, establish reviewer identity, validate facility-sizing assumptions, or grant production clearance.
 - Hasibu official first-page and continuation backgrounds remain local-only and are not committed. The Hasibu renderer remains unchanged with respect to approved page-background integration; CR-010/Hasibu print acceptance remains open. Do not treat local image derivation as application integration or PDF QA.
 - PR #31 remains draft, open and unmerged. No production deployment or Supabase change was made.
+
+
+## CR-12 no-cost local regression and security recheck — 2 January 2027
+
+- Added an ephemeral PostgreSQL 16 GitHub Actions service and SQL fixture; no Supabase project connection, production credential, production DDL or grant change is involved.
+- The SQL fixture mirrors the read-only captured `public.admin_create_invoice(uuid)` and `private.is_admin()` definitions and uses synthetic roles, rows and IDs only.
+- Push run `53320805606` on commit `53a3d96dd507e998afcd69b03912db8bcfd37b45` completed successfully. The local regression reports **S01–S09 PASS; S10 not covered**. This validates the reproduced local grant boundary and invoice idempotency only; it is not staging evidence and does not close CR-12.
+- Current read-only Supabase security check returned warnings for anonymous and authenticated execution of the SECURITY DEFINER invoice RPC, plus disabled leaked-password protection. The internal admin predicate rejects non-admins, but the exposed RPC remains an advisor finding. Keep authenticated EXECUTE while the browser portal calls the RPC; do not revoke it until a trusted backend replacement is implemented and separately tested.
+- Leaked-password protection is a separate Auth configuration change. It remains disabled and unmodified pending explicit Founder approval.
+- S10 portal list/payment-schedule read behaviour, exact deployed grant remediation, staging evidence, trusted backend migration and independent acceptance remain open.
