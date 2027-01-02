@@ -40,14 +40,14 @@ Credit & Risk approved the corrective-action framework with conditions on 2 Janu
 - **Files:** `financial-engine.js`, `ccc-diagnostic.js`, `tests/financial-engine.test.js`, `tests/independent-calculation-verification.test.js`, `docs/master-financial-computation-register.md`, `docs/independent-calculation-verification-register.md`.
 - **Change:** five-day values are now explicitly named throughput equivalents, not cash releases or preservation; method output identifies annual-flow and average-balance basis and discloses that period alignment is not validated by the calculation function. Customer-facing CCC diagnostic wording now states that the values are arithmetic run-rate illustrations, not forecasts or realised cash releases, and that the purchases throughput does not establish supplier credit.
 - **Tests:** regression assertions cover corrected output names, absence of legacy cash-release fields, average/annual basis disclosure and the explicit period-validation limitation. V26–V28 reference the renamed throughput equivalents.
-- **Expected/actual:** pending exact-head CI execution; no pass result is claimed in this register yet.
+- **Expected/actual:** integrated synthetic test run 53270857137 (push) and 53270858221 (pull request) passed on code commit `a6028a0be1d61679cad11b2581591d0f7047e41b`; 181 tests passed, 0 failed. Subsequent commits in this batch update documentation only.
 - **Outstanding:** source-level period/currency verification and additional edge cases across different periods and balance bases; deployment owner/date assignment; independent Credit & Risk review and disposition.
 
 ## CR-02 additional period-control evidence — 2 January 2027
 
 - The calculation engine now requires valid ISO start/end dates for a 360–366-day reporting period and derives the inclusive day count used consistently by DIO, DSO, DPO and five-day throughput equivalents. The CCC manual-entry page collects and displays the exact period and day count.
 - The customer-facing diagnostic now takes all three five-day throughput equivalents from the calculation engine; it no longer recomputes them using a hard-coded 365-day denominator for leap-year periods.
-- Added regression tests for engine-derived throughput values, removal of hard-coded 365-day UI calculations, and reporting-period display. The calculation-engine and UI changes passed in subsequent integrated CI; the latest code-head run is being rechecked after CFADS reviewer-role tests were added.
+- Added regression tests for engine-derived throughput values, removal of hard-coded 365-day UI calculations, and reporting-period display. The calculation-engine and UI changes, including the CFADS reviewer-role tests, passed in integrated CI run 53270857137; 181 tests passed, 0 failed on code commit `a6028a0be1d61679cad11b2581591d0f7047e41b`.
 - Source document periods/currency and whether balances truly represent averages still require evidence-level reconciliation.
 
 ## CR-03 implementation evidence — 2 January 2027
@@ -116,7 +116,7 @@ Credit & Risk approved the corrective-action framework with conditions on 2 Janu
 
 - **Implementation commits:** `72c13b7c5ee5bc49e679f22ed546deaafa94c73d`, `dc11debcd84b11b80c713286872bc4c6ffa8b61d`.
 - **Change:** CFADS adjustments marked independently verified now require a reviewer identity, timestamp and explicit reviewer role of `credit_risk_reviewer` or `independent_verifier`; unsupported or missing roles are rejected and reviewer role is preserved.
-- **Tests:** added accepted role-path and missing/unsupported role rejection cases. The 2 January 2027 integrated test run recorded 180 passed and 1 failed; the single failure was this new missing-role test's expected error wording and is being corrected. No full-suite pass is claimed for that run.
+- **Tests:** added accepted role-path and missing/unsupported role rejection cases. Integrated CI runs 53270857137 (push) and 53270858221 (pull request) passed on code commit `a6028a0be1d61679cad11b2581591d0f7047e41b`: 181 tests passed, 0 failed.
 - **Limitations:** role metadata is not authentication or role-to-user authorisation. Broader reconciliation of tax, working-capital movements, maintenance capex, non-recurring items and existing debt obligations remains outstanding. CR-04 remains partially implemented and open.
 
 ## Evidence record required for each finding
@@ -151,4 +151,4 @@ Deployment internal QA does not replace independent recalculation and review.
 
 All work under this register remains limited to controlled development, synthetic data and non-production testing. This register does not authorise PR merge, production deployment, production Supabase changes, genuine client document ingestion, OCR/AI processing of genuine client records, autonomous credit decisions, production lending recommendations, automated covenant approval/waiver or automated pre-drawdown acceptance.
 
-**Current overall status:** Corrective-action framework approved with conditions. CR-02 to CR-12 remain open pending implementation, reproducible evidence and independent Credit & Risk acceptance.
+**Current overall status:** Corrective-action framework approved with conditions. CR-02, CR-04 and other items have partial implementation evidence; all findings remain open pending complete corrective evidence and independent Credit & Risk acceptance.
