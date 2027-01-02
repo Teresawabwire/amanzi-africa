@@ -222,3 +222,8 @@ All work under this register remains limited to controlled development, syntheti
 ## CR-12 preview deployment quota gate — 2 January 2027
 
 A manual preview deployment request for the current PR head was rejected by Vercel with HTTP 402 because the Hobby team's free API deployment allowance had exceeded 100 deployments for the day. No upgrade, paid action or production deployment was attempted. Exact-current-head preview verification is deferred until the free quota resets; static CI and source checks continue independently. This does not alter the production security restrictions.
+
+
+## CR-06 scope reconciliation — 2 January 2027
+
+A review of the current branch confirms that `facility-scenarios.js` contains both `calculateIndicativeCashFlowCeiling` and `calculateSeasonalRepaymentScenario`. The earlier register wording that no separate cash-flow ceiling helper existed was incomplete. The ceiling helper returns `facilitySizingPerformed: true`, but its output is explicitly an indicative mathematical ceiling under user-supplied assumptions, with no financing recommendation and no automatic decision. Its target DSCR is user-supplied and uncalibrated. The helper and seasonal repayment path have not received independent methodology validation or Credit & Risk acceptance. CR-06 therefore remains open; neither helper is cleared for client-facing facility sizing or production lending recommendations.
