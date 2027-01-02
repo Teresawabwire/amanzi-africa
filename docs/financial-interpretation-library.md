@@ -52,3 +52,8 @@ The module is an application-level development component. It does not persist re
 Credit & Risk must review the metric definitions and prompts, source classifications, comparison logic, edge cases and the adequacy of analyst review controls. Further metrics and sector-specific interpretation may be added only through controlled, versioned methodology changes.
 
 **Release restriction:** Not approved for live client assessments or production credit decisions. Use synthetic test data only until separate written validation and production-use clearance are issued.
+
+
+## Independent verification reviewer provenance — 2 January 2027
+
+A financial observation marked `independently_verified` now requires a source reference, reviewer identity, reviewer timestamp, a reviewer role of `credit_risk_reviewer` or `independent_verifier`, and a recorded human review state. Reviewer role is retained in the source record. These are data-level assertions and do not authenticate the source, reviewer identity or authority assignment.
