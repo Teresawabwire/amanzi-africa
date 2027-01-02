@@ -13,12 +13,12 @@ test('CR-012 confirms the existing authenticated browser RPC caller remains in p
   assert.match(portal, /client\.rpc\(["']admin_create_invoice["']/);
   assert.match(portal, /p_payment_schedule_id:\s*button\.dataset\.createInvoice/);
   assert.match(plan, /Do not revoke `authenticated` until that caller has been moved to a trusted backend/);
-  assert.match(plan, /Do not revoke `authenticated` while the browser RPC caller remains/);
+  assert.match(plan, /Do not revoke `authenticated` while the current browser RPC caller remains/);
 });
 
 test('CR-012 staging test plan does not claim unexecuted security tests or authorise production changes', () => {
   assert.match(plan, /Proposed test plan only — not executed/);
-  assert.match(plan, /No production change authority/);
+  assert.match(plan, /Production change authority:\*\* None/);
   assert.match(plan, /S01–S10/);
   assert.match(plan, /not executed/);
   assert.match(plan, /Do not incur new Supabase compute/);
@@ -28,5 +28,5 @@ test('CR-012 staging test plan does not claim unexecuted security tests or autho
 test('CR-012 preserves database-side administrator predicate as the security boundary', () => {
   assert.match(review, /Function body calls `private\.is_admin\(\)`/);
   assert.match(review, /The administrator predicate is a meaningful control/);
-  assert.match(review, /The client-side portal gate is not the security boundary/);
+  assert.match(review, /client-side portal gate, not the security boundary/);
 });
