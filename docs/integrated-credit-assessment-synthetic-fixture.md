@@ -36,3 +36,8 @@ This fixture demonstrates how the shared financial engine, financial analysis, s
 - Risk ratings remain uncalibrated; the fixture does not calculate an aggregate risk score.
 - Covenant and pre-drawdown statuses remain proposed and unverified respectively.
 - Production use remains blocked pending independent calculation verification, the 16-case test pack, full methodology registers, Credit & Risk validation and separate written production-use clearance.
+
+
+## Synthetic HTML report renderer — 2 January 2027
+
+The integrated assessment module now exposes `renderSyntheticReportHtml(report)`. It validates the synthetic-only report guardrails, renders all 16 ordered sections, includes the internal-only/no-credit-decision disclaimer, and HTML-escapes section titles and JSON content. The output is a browser-printable HTML representation, not a PDF acceptance artefact. It remains synthetic-only and must not be used for client or lender decisions.
