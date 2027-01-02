@@ -38,6 +38,12 @@
     const periodStart = validIsoDate(input.periodStart, 'Period start');
     const periodEnd = validIsoDate(input.periodEnd, 'Period end');
     if (periodStart > periodEnd) throw new TypeError('A valid, ordered reporting period is required.');
+    const definitionReference = requiredText(input.definitionReference, 'CFADS definition reference');
+    const definitionOwner = requiredText(input.definitionOwner, 'CFADS definition owner');
+    const startingCashFlowBasis = input.startingCashFlowBasis;
+    if (!['reported_operating_cash_flow_after_tax','reported_operating_cash_flow_before_tax','other_lender_defined'].includes(startingCashFlowBasis)) {
+      throw new TypeError('Starting cash-flow basis must be explicitly identified.');
+    }
     const opening = finiteAmount(input.startingOperatingCashFlow, 'Starting operating cash flow', true);
     if (!Array.isArray(input.adjustments) || input.adjustments.length === 0) throw new TypeError('Provide explicit CFADS reconciliation adjustments; no standard bridge is assumed.');
     const ids = new Set(), equivalentAdjustments = new Set();
@@ -49,7 +55,14 @@
       const direction = item.direction;
       if (!['add','subtract'].includes(direction)) throw new TypeError('Adjustment direction must be add or subtract.');
       const amount = finiteAmount(item.amount, 'Adjustment ' + id + ' amount', false);
-      const category = requiredText(item.category, 'Adjustment ' + id + ' category');
+      const category = requiredText(item.category, 'Adjustment ' + id + ' category').toLowerCase();
+      if (category === 'existing_debt_service') throw new TypeError('Existing debt service must remain outside CFADS and be assessed in the debt-service denominator.');
+      if (category === 'tax_paid' && startingCashFlowBasis === 'reported_operating_cash_flow_after_tax') {
+        throw new TypeError('Tax paid is already reflected in the after-tax operating cash-flow basis and must not be deducted again.');
+      }
+      if (category === 'tax_paid' && startingCashFlowBasis === 'reported_operating_cash_flow_before_tax' && direction !== 'subtract') {
+        throw new TypeError('Tax paid must be recorded as a subtracting adjustment when starting from pre-tax operating cash flow.');
+      }
       const sourceReference = requiredText(item.sourceReference, 'Adjustment ' + id + ' source reference');
       const adjustmentCurrency = requiredText(item.currency, 'Adjustment ' + id + ' currency');
       if (!/^[A-Z]{3}$/.test(adjustmentCurrency) || adjustmentCurrency !== currency) throw new TypeError('Adjustment ' + id + ' currency must match the CFADS reconciliation currency.');
@@ -86,15 +99,19 @@
         verificationStatus, reviewer, reviewerRole, reviewedAt
       });
     });
+    if (startingCashFlowBasis === 'reported_operating_cash_flow_before_tax' && !adjustments.some(item => item.category === 'tax_paid')) {
+      throw new TypeError('A pre-tax operating cash-flow basis requires an explicit tax-paid adjustment, including an explicit zero where applicable.');
+    }
     const totalAdjustments = finiteDerived(adjustments.reduce((sum, item) => sum + item.signedAmount, 0), 'Total CFADS adjustments');
     const cashAvailableForDebtService = finiteDerived(opening + totalAdjustments, 'Cash available for debt service');
     return Object.freeze({
-      methodologyVersion: VERSION, currency, periodStart, periodEnd,
+      methodologyVersion: VERSION, currency, periodStart, periodEnd, definitionReference, definitionOwner, startingCashFlowBasis,
       startingOperatingCashFlow: opening, adjustments: Object.freeze(adjustments),
       totalAdjustments, cashAvailableForDebtService,
       reconciliationStatus: 'calculated_subject_to_source_verification',
       limitations: Object.freeze([
-        'The bridge is specific to the supplied lender or analyst CFADS definition; no universal CFADS formula is imposed.',
+        'The bridge is tied to the explicitly identified CFADS definition, its owner and the starting cash-flow basis; no universal CFADS formula is imposed.',
+        'A pre-tax operating cash-flow basis requires an explicit tax-paid adjustment. Tax paid cannot be deducted again from an after-tax operating cash-flow basis. Existing debt service is excluded from CFADS and belongs in the debt-service denominator.',
         'Every adjustment must match the bridge currency and reporting period, have a unique ID and be checked for economically equivalent double counting.',
         'Independently verified adjustments require a named reviewer, authorised reviewer role and timestamp; these metadata fields do not themselves authenticate the reviewer or underlying evidence.',
         'Tax, working-capital movements, capital expenditure, non-recurring items and other adjustments are not inferred or silently added.',
