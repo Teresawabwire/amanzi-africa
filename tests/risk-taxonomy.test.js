@@ -72,8 +72,16 @@ test('rejects malformed risk objects, nested records and non-numeric levels',()=
 test('risk control evidence references must resolve and reviewed risks require a timestamped reviewer',()=>{
  const base=risk();
  assert.throws(()=>createRiskRecord({...base,controls:[{description:'Control',owner:'Owner',effectiveness:'effective',evidenceReference:'UNKNOWN'}]}),/must match a supplied risk evidence reference/);
- assert.throws(()=>createRiskRecord({...base,humanReviewStatus:'reviewed'}),/requires reviewer identifier and timestamp/);
- assert.throws(()=>createRiskRecord({...base,humanReviewStatus:'reviewed',reviewerId:'reviewer-1',reviewedAt:'2026-02-31T10:00:00Z'}),/valid calendar date/);
- const reviewed=createRiskRecord({...base,humanReviewStatus:'reviewed',reviewerId:'reviewer-1',reviewedAt:'2026-12-29T10:00:00Z'});
+ assert.throws(()=>createRiskRecord({...base,humanReviewStatus:'reviewed'}),/requires authorised reviewer identity, role and timestamp/);
+ assert.throws(()=>createRiskRecord({...base,humanReviewStatus:'reviewed',reviewerId:'reviewer-1',reviewerRole:'credit_risk_reviewer',reviewedAt:'2026-02-31T10:00:00Z'}),/valid calendar date/);
+ const reviewed=createRiskRecord({...base,humanReviewStatus:'reviewed',reviewerId:'reviewer-1',reviewerRole:'credit_risk_reviewer',reviewedAt:'2026-12-29T10:00:00Z'});
  assert.equal(reviewed.humanReviewStatus,'reviewed');
+});
+
+test('independently verified risk evidence requires reviewer identity, role and timestamp',()=>{
+ const item={reference:'SYN-EVIDENCE-02',description:'Synthetic verified bank evidence',verificationStatus:'independently_verified'};
+ assert.throws(()=>createRiskRecord(risk({evidence:[item]})),/requires an authorised reviewer/);
+ const verified=createRiskRecord(risk({evidence:[{...item,reviewerId:'reviewer-01',reviewerRole:'independent_verifier',reviewedAt:'2026-12-29T10:00:00Z'}]}));
+ assert.equal(verified.evidence[0].reviewerRole,'independent_verifier');
+ assert.throws(()=>createRiskRecord(risk({evidence:[{...item,reviewerId:'reviewer-01',reviewerRole:'sales_user',reviewedAt:'2026-12-29T10:00:00Z'}]})),/requires an authorised reviewer/);
 });
