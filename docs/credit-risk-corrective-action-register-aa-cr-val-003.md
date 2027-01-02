@@ -168,3 +168,11 @@ All work under this register remains limited to controlled development, syntheti
 - **Change:** added source-level tests confirming the authenticated browser RPC caller remains present, the existing database-side `private.is_admin()` check is documented as the server-side authorisation control, and the no-cost staging plan continues to prohibit production changes and does not claim S01–S10 were executed.
 - **Tests:** GitHub Actions runs 53271394168 (push) and 53271398020 (pull request) succeeded; 186 tests passed, 0 failed on commit `570e5ac248ab12746850da9f85a54c0cbfadf9e7`.
 - **Limitations:** these are static repository tests only. No anonymous, non-admin or admin RPC call was made; no staging project exists; S01–S10 remain not executed; no SQL/grant/Auth/function/production configuration was changed. CR-012 remains open.
+
+
+## CR-03 additional implementation evidence — 2 January 2027
+
+- **Implementation commits:** `115f4ff1d25a407046d65462952340f25d8f16c5`, `78c8870782ba157cbf8465dde1e975d2a383b292`, `12c7140ecb2396994e2786efdea16ef979e8957b`, `6918fdfb4f9ee4df6c7a50d198c3f2292a7ad912`, `4dd1eefcf32537c5000d9345d51b49d5337c5dbd`.
+- **Change:** added an explicit income-statement reconciliation helper requiring other operating income/expenses, non-operating income/expenses, signed exceptional items and explicit exceptional-item classification, D&A inclusion basis, and reported operating-profit/profit-before-tax subtotals. It calculates EBIT, EBITDA, profit before tax and net profit; reports exact variances; and flags any non-zero subtotal variance for human review. The integrated synthetic assessment includes the reconciliation in sections 2 and 4 and validates that the record is present.
+- **Tests:** added positive/negative exceptional classification, D&A basis, missing-input rejection, exact subtotal reconciliation and variance-review cases; added integrated report assertions.
+- **Limitations:** this is a controlled calculation and reconciliation helper. It does not authenticate source statements, determine accounting-policy compliance or close CR-03. Independent Credit & Risk review remains required.
