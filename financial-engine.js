@@ -19,7 +19,7 @@
     return value;
   }
   function calculateWorkingCapitalCycle(input) {
-    if (!input || typeof input !== 'object') throw new TypeError('Financial inputs are required.');
+    if (!input || typeof input !== 'object' || Array.isArray(input)) throw new TypeError('Financial inputs are required.');
     const cogs = finiteNonNegative(input.cogs, 'Cost of sales');
     const sales = finiteNonNegative(input.sales, 'Credit sales');
     const purchases = finiteNonNegative(input.purchases, 'Credit purchases');
@@ -39,28 +39,42 @@
     finiteResult(payableDays, 'Payable days');
     finiteResult(cashConversionCycle, 'Cash conversion cycle');
     finiteResult(netOperatingWorkingCapital, 'Net operating working capital');
-    const fiveDayInventoryRelease = cogs / DAYS_PER_YEAR * 5;
-    const fiveDayReceivablesRelease = sales / DAYS_PER_YEAR * 5;
-    const fiveDayPayablesPreservation = purchases / DAYS_PER_YEAR * 5;
-    finiteResult(fiveDayInventoryRelease, 'Five-day inventory release');
-    finiteResult(fiveDayReceivablesRelease, 'Five-day receivables release');
-    finiteResult(fiveDayPayablesPreservation, 'Five-day payables preservation');
+    // These are five-day run-rate throughput equivalents, not realised cash releases.
+    // Actual cash impact depends on operational changes, timing, collectability,
+    // inventory conversion, supplier agreements and whether the change is sustained.
+    const fiveDayInventoryThroughputEquivalent = cogs / DAYS_PER_YEAR * 5;
+    const fiveDayReceivablesThroughputEquivalent = sales / DAYS_PER_YEAR * 5;
+    const fiveDayPayablesThroughputEquivalent = purchases / DAYS_PER_YEAR * 5;
+    finiteResult(fiveDayInventoryThroughputEquivalent, 'Five-day inventory throughput equivalent');
+    finiteResult(fiveDayReceivablesThroughputEquivalent, 'Five-day receivables throughput equivalent');
+    finiteResult(fiveDayPayablesThroughputEquivalent, 'Five-day payables throughput equivalent');
     return Object.freeze({
       inventoryDays, receivableDays, payableDays, cashConversionCycle,
       netOperatingWorkingCapital,
-      fiveDayInventoryRelease,
-      fiveDayReceivablesRelease,
-      fiveDayPayablesPreservation,
+      fiveDayInventoryThroughputEquivalent,
+      fiveDayReceivablesThroughputEquivalent,
+      fiveDayPayablesThroughputEquivalent,
       methodology: Object.freeze({
-        version: '1.0.0',
+        version: '1.0.1',
         daysPerYear: DAYS_PER_YEAR,
+        balanceBasis: 'average balances',
+        flowBasis: 'annual flows',
         formulas: Object.freeze({
           inventoryDays: 'averageInventory / annualCostOfSales * 365',
           receivableDays: 'averageTradeReceivables / annualCreditSales * 365',
           payableDays: 'averageTradePayables / annualCreditPurchases * 365',
           cashConversionCycle: 'inventoryDays + receivableDays - payableDays',
-          netOperatingWorkingCapital: 'averageInventory + averageTradeReceivables - averageTradePayables'
-        })
+          netOperatingWorkingCapital: 'averageInventory + averageTradeReceivables - averageTradePayables',
+          fiveDayInventoryThroughputEquivalent: 'annualCostOfSales / 365 * 5',
+          fiveDayReceivablesThroughputEquivalent: 'annualCreditSales / 365 * 5',
+          fiveDayPayablesThroughputEquivalent: 'annualCreditPurchases / 365 * 5'
+        }),
+        limitations: Object.freeze([
+          'Annual flow inputs and average balance inputs must cover the same reporting period and currency; this function does not verify that alignment.',
+          'A five-day throughput equivalent is an arithmetic run-rate illustration, not a forecast, cash release, realised saving or financing amount.',
+          'Inventory throughput does not establish saleability or cash conversion; receivables throughput does not establish collectability; payables throughput does not establish agreed supplier credit.',
+          'Use average balances for these turnover-day formulas. A closing balance substituted for an average balance changes the measure and must be clearly identified outside this calculation.'
+        ])
       })
     });
   }
