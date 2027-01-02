@@ -184,3 +184,11 @@ All work under this register remains limited to controlled development, syntheti
 - **Change:** financial analysis methodology v0.5.0 now separately exposes closing-balance return on assets/equity and average-balance return on assets/equity. Average returns are only calculated when opening total assets/equity are explicitly supplied; otherwise the metrics remain unavailable and the engine does not substitute closing balances.
 - **Tests:** added synthetic opening-balance calculations, explicit formula assertions, missing-opening-balance unavailability checks and negative-opening-asset rejection. Integrated CI runs 53272227249 (push) and 53272228896 (pull request) passed on code commit `c46fb2f32ae092a54aa51639c9b4bcf3e3434842`: 194 tests passed, 0 failed.
 - **Limitations:** average opening balances are optional and have not been added to the integrated synthetic traceability register. Source-level verification and independent Credit & Risk acceptance remain outstanding. CR-05 remains partially implemented and open.
+
+
+## CR-04 CFADS basis and double-count controls — 2 January 2027
+
+- **Implementation commits:** `e494fa6672b6c3bfa3d8717953013e92d2126b24`, `0892fd1fd4542ef64f5cc01f158cd49b5af8b668`, `8a95d9331810375c462109a004615929b66fbab3`, `13f0b0232d01239753b220e1fa22772c1c3bce61`, `c6cf2cf228a198223ca2160435ff1bb51f24838c`.
+- **Change:** CFADS methodology v1.2.0 requires an explicit definition reference, definition owner and starting cash-flow basis. Tax-paid adjustments are rejected when the starting basis is already after tax; a pre-tax basis requires an explicit subtracting tax-paid adjustment, including an explicit zero where applicable. Existing debt service is rejected as a CFADS adjustment and remains in the debt-service denominator.
+- **Tests:** added explicit definition/basis requirements, tax double-count rejection, pre-tax tax adjustment requirement/direction, and existing-debt-service exclusion.
+- **Limitations:** other adjustment categories and amounts still require lender-definition-specific completeness checks and source verification. The new fields are data-level controls, not proof that the definition is authoritative. CR-04 remains partially implemented and open.
