@@ -100,3 +100,29 @@ Founder direction is that all remaining solutions must be delivered at no additi
 - Revisit live permission-change testing only if a genuinely no-cost isolated environment becomes available and its identity and rollback controls are independently confirmed. Any production change remains separately prohibited.
 
 This is a cost-control decision, not a security acceptance or closure of CR-012. The residual production permission risk remains open and must be disclosed until an isolated test and authorised remediation are completed.
+
+
+## 9. Read-only function metadata and local synthetic harness — 2 January 2027
+
+A metadata-only SQL read was run against the connected project to inspect the exact RPC and its internal administrator predicate. No business rows were queried and no database object, grant, function, Auth setting, Storage setting or RLS policy was changed.
+
+Observed metadata for `public.admin_create_invoice(uuid)`:
+- Owner: `postgres`; `SECURITY DEFINER = true`.
+- Function setting: `search_path=public, private`.
+- ACL: `{=X/postgres,postgres=X/postgres,authenticated=X/postgres}`.
+- Effective EXECUTE: `PUBLIC = true`, `anon = true` (inherited from PUBLIC), `authenticated = true` (explicit grant plus PUBLIC).
+- The function body checks `coalesce(private.is_admin(), false)` before accessing the payment schedule. Its table, sequence and helper references are schema-qualified. It returns the existing invoice when a payment-schedule invoice already exists.
+
+Observed metadata for `private.is_admin()`:
+- Owner: `postgres`; `SECURITY DEFINER = true`; `search_path = ''`.
+- It checks `public.profiles.id = auth.uid()` and `role = 'admin'`.
+
+The exposed invoice function's non-empty `search_path` is recorded as a separate hardening consideration. It is not changed by CR-012's grant-only regression test. Supabase's current security guidance recommends an empty search path for SECURITY DEFINER functions with schema-qualified object references; any change to the live function definition requires separate review and authorised non-production validation.
+
+A zero-cost local regression harness has now been added:
+- `tests/cr-012-local-permission-regression.sql` creates only synthetic schemas, roles, tables, rows and a copied test function in an ephemeral PostgreSQL service.
+- `.github/workflows/cr-012-local-permission-regression.yml` runs that harness in GitHub Actions; it does not connect to Supabase and uses no production credentials.
+- The harness exercises S01–S09: baseline anonymous and non-admin denial by the internal predicate; admin create and idempotent retry; revocation of PUBLIC/anon; anonymous permission denial; retained authenticated non-admin denial; authenticated admin success and retry; invalid schedule rejection; and final single-invoice count.
+- S10 (portal list and payment-schedule read/display behaviour) is not covered by this local RPC harness.
+
+**Scope limitation:** this is isolated local PostgreSQL regression evidence, not execution of S01–S10 against an isolated Supabase staging project. It does not prove the deployed project's grants, schema, JWT claims, RLS, browser portal workflow or current production state. The test fixture must be reconciled if the production function or dependencies change. CR-012 remains open pending the full required evidence and independent acceptance.
