@@ -37,3 +37,8 @@ Both values are synthetic. The bridge remains subject to independent source veri
 ## Adjustment-level controls — 2 January 2027
 
 Version 1.1.0 requires every adjustment to state its currency and reporting-period start/end, which must exactly match the CFADS bridge. Economically equivalent duplicate adjustments are rejected where category, amount, direction, source reference, currency and period match, even if their identifiers differ. An adjustment marked independently verified must include reviewer identity and a timezone-qualified ISO 8601 review timestamp. These controls validate metadata consistency and reduce obvious duplicate/double-counting risk; they do not authenticate source documents or establish reviewer competence. The bridge remains case-specific, and independent Credit & Risk review is still required.
+
+
+## Independent reviewer role control — 2 January 2027
+
+When an adjustment is marked `independently_verified`, the record must include reviewer identity, reviewer role and timestamp. Permitted role values are `credit_risk_reviewer` and `independent_verifier`. Missing or other role values are rejected. These are data-level assertions only; they do not authenticate the reviewer, verify role assignment or establish source-document authenticity. Those controls remain a separate security and operational requirement.
