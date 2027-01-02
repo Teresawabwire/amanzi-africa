@@ -15,6 +15,11 @@ CREATE TABLE public.profiles (
   id uuid PRIMARY KEY,
   role text NOT NULL DEFAULT 'client'
 );
+CREATE TABLE public.clients (
+  id uuid PRIMARY KEY,
+  user_id uuid,
+  client_status text
+);
 CREATE TABLE public.engagements (
   id uuid PRIMARY KEY,
   client_id uuid NOT NULL,
@@ -148,6 +153,34 @@ $function$;
 
 GRANT EXECUTE ON FUNCTION public.admin_create_invoice(uuid) TO authenticated;
 
+-- Local RLS fixture for S10: mirrors the admin/client SELECT shape observed
+-- in pg_policies. Only synthetic data is used.
+ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.payment_schedule ENABLE ROW LEVEL SECURITY;
+GRANT SELECT ON public.invoices, public.payment_schedule, public.clients, public.engagements TO authenticated;
+CREATE POLICY "Admins and linked clients can view invoices"
+ON public.invoices FOR SELECT TO authenticated
+USING (
+  coalesce(private.is_admin(), false)
+  OR EXISTS (
+    SELECT 1 FROM public.clients c
+    WHERE c.id = invoices.client_id AND c.user_id = auth.uid()
+  )
+);
+CREATE POLICY "Clients view own payment records"
+ON public.payment_schedule FOR SELECT TO authenticated
+USING (
+  (SELECT private.is_admin())
+  OR EXISTS (
+    SELECT 1
+    FROM public.engagements e
+    JOIN public.clients c ON c.id = e.client_id
+    WHERE e.id = payment_schedule.engagement_id
+      AND c.user_id = (SELECT auth.uid())
+      AND c.client_status IS DISTINCT FROM 'inactive'
+  )
+);
+
 -- S01: anonymous can reach the baseline function via PUBLIC EXECUTE, but the
 -- database-side administrator predicate denies the operation.
 SET ROLE anon;
@@ -268,6 +301,34 @@ BEGIN
   END IF;
 END $$;
 
+-- S10: the synthetic admin portal role can read invoices and payment schedules;
+-- an authenticated non-admin without a linked client record sees neither row.
+SET ROLE authenticated;
+SET request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+DO $
+DECLARE invoice_rows integer; schedule_rows integer;
+BEGIN
+  SELECT count(*) INTO invoice_rows FROM public.invoices;
+  SELECT count(*) INTO schedule_rows FROM public.payment_schedule;
+  IF invoice_rows <> 1 OR schedule_rows <> 1 THEN
+    RAISE EXCEPTION 'S10 failed: admin portal read visibility is not preserved';
+  END IF;
+END $;
+RESET ROLE;
+
+SET ROLE authenticated;
+SET request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+DO $
+DECLARE invoice_rows integer; schedule_rows integer;
+BEGIN
+  SELECT count(*) INTO invoice_rows FROM public.invoices;
+  SELECT count(*) INTO schedule_rows FROM public.payment_schedule;
+  IF invoice_rows <> 0 OR schedule_rows <> 0 THEN
+    RAISE EXCEPTION 'S10 failed: unlinked non-admin unexpectedly sees protected rows';
+  END IF;
+END $;
+RESET ROLE;
+
 -- S09: invalid schedule remains a safe, scoped error and creates no extra row.
 DO $$
 DECLARE denied boolean := false;
@@ -287,4 +348,4 @@ BEGIN
   END IF;
 END $$;
 
-\echo 'CR-012 local synthetic permission regression: S01-S09 PASS; S10 not covered.'
+\echo 'CR-012 local synthetic permission regression: S01-S10 PASS (local synthetic fixture only).'
