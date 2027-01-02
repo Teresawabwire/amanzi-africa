@@ -310,6 +310,10 @@
         !['linked_pending_independent_verification','traceable_subject_to_human_review'].includes(report.calculationTraceability.status)) {
       throw new Error('Synthetic report source traceability is incomplete or conflicted.');
     }
+    if (!report.incomeStatementReconciliation ||
+        !['matched_exactly','variance_requires_human_review'].includes(report.incomeStatementReconciliation.reconciliationStatus)) {
+      throw new Error('Income-statement subtotal reconciliation record is required.');
+    }
     if (!Array.isArray(report.sections) || report.sections.length !== 16 ||
         report.sections.some((section, index) => !section || section.number !== index + 1) ||
         report.sections[15].status !== 'required_before_operational_use') {
