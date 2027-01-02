@@ -198,3 +198,8 @@ Regression tests cover cross-register identifier collisions, orphaned mitigation
 ## Pre-drawdown verifier authority — 2 January 2027
 
 A condition can be marked `verified` only when it carries an evidence reference, reviewer identity, timestamp and an explicit `verifiedByRole` of `credit_risk_reviewer` or `independent_verifier`. A condition can be marked `waived_by_authorised_lender` only when the evidence reference, reviewer identity, timestamp, audit note and `verifiedByRole: authorised_lender_representative` are present. This is a software role assertion, not identity authentication or access-control enforcement; a trusted authenticated workflow and role-to-user authorisation check remain required before any operational use.
+
+
+## Human-authorised control lifecycle transitions — 2 January 2027
+
+The control library now exposes an explicit transition validator for covenant, mitigation and monitoring-alert states. Each transition requires previous and next state, actor identity, actor role, evidence reference, reason and timestamp. Covenant approval, activation, waiver and closure require an authorised lender representative. Verified mitigation closure requires a Credit & Risk reviewer or independent verifier. Monitoring review/escalation/resolution requires an authorised reviewer; closure without action requires lender authority. Invalid state jumps are rejected. The function creates an audit-ready proposed transition record and sets `automatedDecision: false`; it does not itself apply the transition, approve a covenant, waive a condition or alter a production record. Trusted user-role authentication, persisted event history and lender workflow integration remain outstanding.
