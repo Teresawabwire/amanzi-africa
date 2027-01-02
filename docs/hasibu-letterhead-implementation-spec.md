@@ -169,3 +169,15 @@ A further lossless indexed-colour optimization was then tested. The selected 16-
 - `amanzi-letterhead-continuation-p16.png` — 13,383 bytes; SHA-256 `c1c09c407a3eb3d09f3e628600613b580ee15900d932a2393e144c51d258a874`.
 
 The p16 files were visually inspected at full-page scale. The first-page derivative intentionally contains no logo; the unchanged official logo master remains a separate top-right overlay asset. The continuation derivative has no preprinted page numeral; its header, gold footer rule, contact details and tagline remain visible. These indexed files are the current preferred low-bandwidth candidates, replacing the RGB candidates above for future integration. They remain local-only and are not committed. The renderer remains unchanged; page-aware integration, application-generated one-page/three-page PDF inspection, and browser print QA remain open. The source PDF and logo-master hashes are unchanged.
+
+
+## 13. Re-derived page artwork and visual inspection — 2 January 2027
+
+The original Library source PDF was re-materialised and re-rendered locally at 200 DPI. Its SHA-256 remains `b1c57927c03673c0d29631136968c433ef0918a5745d5200b25fea666868282e`. Both derivatives are 1654 × 2339 pixels (A4 at approximately 200 DPI):
+
+- First page: `8a8e0372736f1589f88de7be662d17345bccde379e97b09b2e56d2306aeba98a`.
+- Continuation: `d0b2498c9a35dda37d252205c63527266553b392212abc1904cc7bc58924f5ee`.
+
+The continuation derivative removes only the preprinted numeral from the lower-right page-number area. The footer rule, postal address, contact email and gold tagline remain visible. Both derivatives were visually inspected against the source pages. The official logo remains a separate, unchanged asset and is not embedded in either background image.
+
+The two derivatives are currently present in the local working container under `/tmp/amanzi-letterhead/`. They have **not** been committed to the repository, and the renderer has not yet been changed to use them. The local existence of these assets is not deployment or print acceptance evidence.
