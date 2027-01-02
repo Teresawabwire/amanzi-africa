@@ -217,3 +217,8 @@ All work under this register remains limited to controlled development, syntheti
 - **Change:** the first-page synthetic report header now references the exact official logo master asset; the header is not repeated on continuation pages.
 - **Tests:** renderer test asserts the exact logo asset path and existing 16-section/HTML-escaping guardrails. CI runs 53273565667/53273569355 passed with 205 tests. A byte-integrity test now checks the official logo master SHA-256 against the approved source. CI runs 53273751232 (push) and 53273754528 (pull request) passed on commit `534586a8e8d08bd8fca1cd09ccd858a026eef058`: 206 tests passed, 0 failed.
 - **Limitations:** this does not integrate the official page-one/continuation letterhead backgrounds and does not constitute actual PDF pagination or visual acceptance. CR-11 remains open.
+
+
+## CR-12 preview deployment quota gate — 2 January 2027
+
+A manual preview deployment request for the current PR head was rejected by Vercel with HTTP 402 because the Hobby team's free API deployment allowance had exceeded 100 deployments for the day. No upgrade, paid action or production deployment was attempted. Exact-current-head preview verification is deferred until the free quota resets; static CI and source checks continue independently. This does not alter the production security restrictions.
