@@ -36,7 +36,7 @@
       debtService:{cashAvailableForDebtService:cfadsReconciliation.cashAvailableForDebtService,scheduledPrincipal:250000,scheduledInterest:90000,interestBearingDebt:1700000}
     };
     const analysis = analysisModule.calculateFinancialAnalysis(financialStatements);
-    const workingCapital = engine.calculateWorkingCapitalCycle({cogs:7800000,sales:12000000,purchases:7200000,inventory:2100000,receivables:1600000,payables:1450000});
+    const workingCapital = engine.calculateWorkingCapitalCycle({periodStart:'2025-07-01',periodEnd:'2026-06-30',cogs:7800000,sales:12000000,purchases:7200000,inventory:2100000,receivables:1600000,payables:1450000});
     const annualPeriod = {periodStart:'2025-07-01',periodEnd:'2026-06-30'};
     const closingPeriod = {periodStart:'2026-06-30',periodEnd:'2026-06-30'};
     const statementInputs = [
