@@ -1,7 +1,7 @@
 # Amanzi financial computation methodology — development baseline
 
 **Status:** Development baseline; Credit & Risk methodology validation outstanding.  
-**Financial analysis module:** 0.5.0  
+**Financial analysis module:** 0.6.0  
 **Working-capital engine:** 1.0.0
 
 ## Working-capital calculations
@@ -126,7 +126,7 @@ Regression coverage includes the full 23-input map and a deliberate source-value
 
 The financial analysis input now requires `operatingExpensesIncludeDepreciationAmortisation` to be explicitly set to `true` or `false`. When true, D&A is assumed to be included in operating expenses and is added back once to EBIT to calculate EBITDA. When false, D&A is deducted separately in deriving EBIT and then added back once in EBITDA. Missing or non-Boolean basis declarations are rejected. This prevents an ambiguous operating-expense classification from silently producing EBITDA.
 
-The core financial-analysis calculation retains an explicit limitation on non-operating and exceptional items; the separate `reconcileIncomeStatementItems` helper in version 0.4.0 now requires those line items and an explicit classification, compares calculated EBIT/PBT with reported subtotals, and flags non-zero variances for human review. This does not authenticate source statements or close CR-03.
+The `calculateFinancialAnalysis` function can now accept an explicit `incomeStatement.reconciliation` object. It invokes `reconcileIncomeStatementItems` to calculate other operating income/expenses, non-operating income/expenses and signed exceptional items, require an explicit operating/non-operating classification, and compare calculated operating profit and profit before tax with the supplied reported subtotals. The reconciliation result is attached to the financial analysis record. A non-zero variance is flagged for human review; it does not overwrite the core financial-analysis subtotals, and omission of the object leaves the separate items outside those core subtotals. This remains arithmetic-only and does not authenticate source statements, validate accounting policy or close CR-03.
 
 
 ## Reporting context and interest-bearing debt — 2 January 2027
@@ -149,3 +149,10 @@ The financial analysis module exposes `reconcileIncomeStatementItems` as a separ
 ## Average-balance return metrics — 2 January 2027
 
 Version 0.5.0 separately labels return on closing assets/equity and return on average assets/equity. Average-balance metrics are calculated only when opening balances are explicitly supplied; otherwise they remain unavailable and the engine does not assume opening balances equal closing balances. These are descriptive measures, not calibrated credit thresholds.
+
+
+## Integrated income-statement reconciliation — 2 January 2027
+
+Financial analysis version 0.6.0 now supports an optional, explicit `incomeStatement.reconciliation` object. When supplied, the object is passed to the strict reconciliation helper and the returned calculation, reported subtotals, variances, exceptional-item classification and review status are attached to the financial-analysis record. Missing line items or an unclassified exceptional item are rejected. A non-zero variance is flagged for human review and does not silently replace the core financial-analysis figures. When no reconciliation object is supplied, the result clearly records `null`; the user must not infer that omitted items were zero or reconciled.
+
+Synthetic tests cover an exact match, a reported-subtotal variance and the omitted-reconciliation case. This is a controlled arithmetic and traceability improvement only. Source evidence authentication, accounting-policy review and independent Credit & Risk acceptance remain outstanding.
