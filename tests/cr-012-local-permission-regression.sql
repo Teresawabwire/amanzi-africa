@@ -305,7 +305,7 @@ END $cr$;
 -- an authenticated non-admin without a linked client record sees neither row.
 SET ROLE authenticated;
 SET request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
-DO $cr$$
+DO $cr$
 DECLARE invoice_rows integer; schedule_rows integer;
 BEGIN
   SELECT count(*) INTO invoice_rows FROM public.invoices;
@@ -313,12 +313,12 @@ BEGIN
   IF invoice_rows <> 1 OR schedule_rows <> 1 THEN
     RAISE EXCEPTION 'S10 failed: admin portal read visibility is not preserved';
   END IF;
-END $$;
+END $cr$;
 RESET ROLE;
 
 SET ROLE authenticated;
 SET request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
-DO $cr$$
+DO $cr$
 DECLARE invoice_rows integer; schedule_rows integer;
 BEGIN
   SELECT count(*) INTO invoice_rows FROM public.invoices;
@@ -326,7 +326,7 @@ BEGIN
   IF invoice_rows <> 0 OR schedule_rows <> 0 THEN
     RAISE EXCEPTION 'S10 failed: unlinked non-admin unexpectedly sees protected rows';
   END IF;
-END $$;
+END $cr$;
 RESET ROLE;
 
 -- S09: invalid schedule remains a safe, scoped error and creates no extra row.
