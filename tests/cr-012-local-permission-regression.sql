@@ -2,11 +2,11 @@
 -- Runs only in an ephemeral GitHub Actions PostgreSQL service. Never connects to Supabase.
 \set ON_ERROR_STOP on
 
-DO $
+DO $cr$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN CREATE ROLE anon NOLOGIN; END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN CREATE ROLE authenticated NOLOGIN; END IF;
-END $;
+END $cr$;
 
 CREATE SCHEMA auth;
 CREATE SCHEMA private;
@@ -185,7 +185,7 @@ USING (
 -- database-side administrator predicate denies the operation.
 SET ROLE anon;
 SET request.jwt.claim.sub = '';
-DO $
+DO $cr$
 DECLARE denied boolean := false;
 BEGIN
   BEGIN
@@ -193,13 +193,13 @@ BEGIN
   EXCEPTION WHEN SQLSTATE 'P0001' THEN denied := true;
   END;
   IF NOT denied THEN RAISE EXCEPTION 'S01 failed: anonymous call was not denied by the admin predicate'; END IF;
-END $;
+END $cr$;
 RESET ROLE;
 
 -- S02: authenticated non-admin is also denied by the internal predicate.
 SET ROLE authenticated;
 SET request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
-DO $
+DO $cr$
 DECLARE denied boolean := false;
 BEGIN
   BEGIN
@@ -207,33 +207,33 @@ BEGIN
   EXCEPTION WHEN SQLSTATE 'P0001' THEN denied := true;
   END;
   IF NOT denied THEN RAISE EXCEPTION 'S02 failed: non-admin call was not denied'; END IF;
-END $;
+END $cr$;
 RESET ROLE;
 
 -- S03: authenticated admin creates one synthetic invoice.
 SET ROLE authenticated;
 SET request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
-DO $
+DO $cr$
 DECLARE result jsonb;
 BEGIN
   result := public.admin_create_invoice('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa');
   IF result->>'success' <> 'true' OR result->>'existing' <> 'false' THEN
     RAISE EXCEPTION 'S03 failed: first admin call did not create the invoice';
   END IF;
-END $;
+END $cr$;
 
 -- S04: repeated admin call returns the existing invoice, without duplication.
-DO $
+DO $cr$
 DECLARE result jsonb;
 BEGIN
   result := public.admin_create_invoice('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa');
   IF result->>'success' <> 'true' OR result->>'existing' <> 'true' THEN
     RAISE EXCEPTION 'S04 failed: repeated admin call did not return existing invoice';
   END IF;
-END $;
+END $cr$;
 RESET ROLE;
 
-DO $
+DO $cr$
 BEGIN
   IF (SELECT count(*) FROM public.invoices) <> 1 THEN
     RAISE EXCEPTION 'Baseline idempotency failed: expected exactly one invoice';
@@ -244,12 +244,12 @@ BEGIN
   IF NOT has_function_privilege('authenticated', 'public.admin_create_invoice(uuid)', 'EXECUTE') THEN
     RAISE EXCEPTION 'Authenticated execution was not present at baseline';
   END IF;
-END $;
+END $cr$;
 
 -- S05: test-only ACL change: revoke PUBLIC and anon, retain authenticated.
 REVOKE EXECUTE ON FUNCTION public.admin_create_invoice(uuid) FROM PUBLIC, anon;
 
-DO $
+DO $cr$
 BEGIN
   IF has_function_privilege('anon', 'public.admin_create_invoice(uuid)', 'EXECUTE') THEN
     RAISE EXCEPTION 'S05 failed: anon still has EXECUTE after revoke';
@@ -257,12 +257,12 @@ BEGIN
   IF NOT has_function_privilege('authenticated', 'public.admin_create_invoice(uuid)', 'EXECUTE') THEN
     RAISE EXCEPTION 'S05 failed: authenticated EXECUTE was not retained';
   END IF;
-END $;
+END $cr$;
 
 -- S05: anonymous invocation is now rejected at the privilege boundary.
 SET ROLE anon;
 SET request.jwt.claim.sub = '';
-DO $
+DO $cr$
 DECLARE denied boolean := false;
 BEGIN
   BEGIN
@@ -270,13 +270,13 @@ BEGIN
   EXCEPTION WHEN SQLSTATE '42501' THEN denied := true;
   END;
   IF NOT denied THEN RAISE EXCEPTION 'S05 failed: anonymous RPC was not permission-denied'; END IF;
-END $;
+END $cr$;
 RESET ROLE;
 
 -- S06: authenticated non-admin still reaches the function and is denied inside.
 SET ROLE authenticated;
 SET request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
-DO $
+DO $cr$
 DECLARE denied boolean := false;
 BEGIN
   BEGIN
@@ -284,11 +284,11 @@ BEGIN
   EXCEPTION WHEN SQLSTATE 'P0001' THEN denied := true;
   END;
   IF NOT denied THEN RAISE EXCEPTION 'S06 failed: authenticated non-admin was not denied'; END IF;
-END $;
+END $cr$;
 
 -- S07/S08: authenticated admin still succeeds and repeat remains idempotent.
 SET request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
-DO $
+DO $cr$
 DECLARE result jsonb;
 BEGIN
   result := public.admin_create_invoice('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa');
@@ -299,13 +299,13 @@ BEGIN
   IF result->>'existing' <> 'true' THEN
     RAISE EXCEPTION 'S08 failed: retry did not remain idempotent';
   END IF;
-END $;
+END $cr$;
 
 -- S10: the synthetic admin portal role can read invoices and payment schedules;
 -- an authenticated non-admin without a linked client record sees neither row.
 SET ROLE authenticated;
 SET request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
-DO $$
+DO $cr$$
 DECLARE invoice_rows integer; schedule_rows integer;
 BEGIN
   SELECT count(*) INTO invoice_rows FROM public.invoices;
@@ -318,7 +318,7 @@ RESET ROLE;
 
 SET ROLE authenticated;
 SET request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
-DO $$
+DO $cr$$
 DECLARE invoice_rows integer; schedule_rows integer;
 BEGIN
   SELECT count(*) INTO invoice_rows FROM public.invoices;
@@ -330,7 +330,7 @@ END $$;
 RESET ROLE;
 
 -- S09: invalid schedule remains a safe, scoped error and creates no extra row.
-DO $
+DO $cr$
 DECLARE denied boolean := false;
 BEGIN
   BEGIN
@@ -338,14 +338,14 @@ BEGIN
   EXCEPTION WHEN SQLSTATE 'P0001' THEN denied := true;
   END;
   IF NOT denied THEN RAISE EXCEPTION 'S09 failed: invalid schedule was not rejected'; END IF;
-END $;
+END $cr$;
 RESET ROLE;
 
-DO $
+DO $cr$
 BEGIN
   IF (SELECT count(*) FROM public.invoices) <> 1 THEN
     RAISE EXCEPTION 'Final invoice count mismatch; duplicate or unintended invoice detected';
   END IF;
-END $;
+END $cr$;
 
 \echo 'CR-012 local synthetic permission regression: S01-S10 PASS (local synthetic fixture only).'
