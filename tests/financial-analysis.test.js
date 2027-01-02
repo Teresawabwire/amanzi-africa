@@ -4,10 +4,11 @@ const assert = require('node:assert/strict');
 const { calculateFinancialAnalysis } = require('../financial-analysis');
 
 const sample = {
+  reportingContext: { currency: 'KES', periodStart: '2025-07-01', periodEnd: '2026-06-30', balanceSheetAsOf: '2026-06-30', accountingBasis: 'accrual' },
   incomeStatement: { revenue: 10000000, costOfSales: 6000000, operatingExpenses: 2000000, depreciationAmortisation: 300000, operatingExpensesIncludeDepreciationAmortisation: true, interestExpense: 200000, taxExpense: 450000 },
   balanceSheet: { cash: 500000, tradeReceivables: 1500000, inventory: 2000000, otherCurrentAssets: 100000, nonCurrentAssets: 3900000, currentLiabilities: 1800000, nonCurrentLiabilities: 2500000, equity: 3700000 },
   cashFlow: { netCashFromOperatingActivities: 1200000, capitalExpenditure: 400000, netCashFromInvestingActivities: -400000, netCashFromFinancingActivities: 100000, openingCash: 900000, closingCash: 1800000 },
-  debtService: { cashAvailableForDebtService: 1500000, scheduledPrincipal: 600000, scheduledInterest: 200000 }
+  debtService: { cashAvailableForDebtService: 1500000, scheduledPrincipal: 600000, scheduledInterest: 200000, interestBearingDebt: 2500000 }
 };
 
 test('calculates statement subtotals and core ratios', () => {
@@ -126,4 +127,18 @@ test('adds D&A back once when operating expenses already include it', () => {
   const r = calculateFinancialAnalysis(input);
   assert.equal(r.incomeStatement.ebit, 2000000);
   assert.equal(r.incomeStatement.ebitda, 2300000);
+});
+
+test('requires aligned reporting context and explicit accounting basis', () => {
+  assert.throws(() => calculateFinancialAnalysis({ ...sample, reportingContext: undefined }), /Reporting currency/);
+  assert.throws(() => calculateFinancialAnalysis({ ...sample, reportingContext: { ...sample.reportingContext, balanceSheetAsOf: '2026-05-31' } }), /balance sheet date must equal/);
+  assert.throws(() => calculateFinancialAnalysis({ ...sample, reportingContext: { ...sample.reportingContext, currency: 'KESX' } }), /three-letter/);
+  assert.throws(() => calculateFinancialAnalysis({ ...sample, reportingContext: { ...sample.reportingContext, accountingBasis: 'unknown' } }), /Accounting basis/);
+});
+
+test('separately reports interest-bearing debt ratios rather than substituting total liabilities', () => {
+  const r = calculateFinancialAnalysis(sample);
+  assert.equal(r.debtService.interestBearingDebt, 2500000);
+  assert.equal(r.ratios.interestBearingDebtToEquity, 2500000 / 3700000);
+  assert.equal(r.ratios.interestBearingDebtToEBITDA, 2500000 / 2300000);
 });
