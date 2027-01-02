@@ -215,5 +215,5 @@ All work under this register remains limited to controlled development, syntheti
 
 - **Implementation commits:** `1f2a3e4d46d1ff38cbd553cce0ec28326182d9a3`, `a3c618256caf68d985b9a41764bd98b4d5ead2e1`.
 - **Change:** the first-page synthetic report header now references the exact official logo master asset; the header is not repeated on continuation pages.
-- **Tests:** renderer test asserts the exact logo asset path and existing 16-section/HTML-escaping guardrails. CI runs 53273565667 (push) and 53273569355 (pull request) passed on commit `21771251ed796366b456bf9467ef3021759587b9`: 205 tests passed, 0 failed.
+- **Tests:** renderer test asserts the exact logo asset path and existing 16-section/HTML-escaping guardrails. CI runs 53273565667/53273569355 passed with 205 tests. A byte-integrity test now checks the official logo master SHA-256 against the approved source. CI runs 53273751232 (push) and 53273754528 (pull request) passed on commit `534586a8e8d08bd8fca1cd09ccd858a026eef058`: 206 tests passed, 0 failed.
 - **Limitations:** this does not integrate the official page-one/continuation letterhead backgrounds and does not constitute actual PDF pagination or visual acceptance. CR-11 remains open.
