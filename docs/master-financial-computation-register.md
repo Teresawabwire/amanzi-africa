@@ -8,20 +8,20 @@
 
 ## A. Working-capital computation engine
 
-**Module:** `financial-engine.js` — methodology version 1.0.1  
+**Module:** `financial-engine.js` — methodology version 1.0.2  
 **Day-count:** 365 days.  
 **Period:** Annual flow inputs and average balance inputs must represent a consistent period.
 
 | ID | Computation | Formula | Required inputs | Key controls / limitations | Test |
 |---|---|---|---|---|---|
-| WC-01 | Days inventory outstanding (DIO) | Average inventory ÷ annual cost of sales × 365 | Average inventory; annual cost of sales | Cost of sales must be greater than zero; use average inventory where available; confirm cost of sales is appropriate | V01 |
-| WC-02 | Days sales outstanding (DSO) | Average trade receivables ÷ annual credit sales × 365 | Average trade receivables; annual credit sales | Credit sales preferred; total revenue proxy must be disclosed and justified; denominator must be greater than zero | V02 |
-| WC-03 | Days payable outstanding (DPO) | Average trade payables ÷ annual credit purchases × 365 | Average trade payables; annual credit purchases | Credit purchases preferred; cost of sales proxy must be disclosed and justified; denominator must be greater than zero | V03 |
+| WC-01 | Days inventory outstanding (DIO) | Average inventory ÷ period cost of sales × actual period days | Average inventory; annual cost of sales | Cost of sales must be greater than zero; use average inventory where available; confirm cost of sales is appropriate | V01 |
+| WC-02 | Days sales outstanding (DSO) | Average trade receivables ÷ period credit sales × actual period days | Average trade receivables; annual credit sales | Credit sales preferred; total revenue proxy must be disclosed and justified; denominator must be greater than zero | V02 |
+| WC-03 | Days payable outstanding (DPO) | Average trade payables ÷ period credit purchases × actual period days | Average trade payables; annual credit purchases | Credit purchases preferred; cost of sales proxy must be disclosed and justified; denominator must be greater than zero | V03 |
 | WC-04 | Cash conversion cycle (CCC) | DIO + DSO − DPO | DIO; DSO; DPO | Do not force CCC on business models where inventory, receivables or payables are not meaningful; assess seasonality | V04 |
 | WC-05 | Net operating working capital (NOWC) | Average inventory + average trade receivables − average trade payables | Three average balances | Scope must be consistent; distinguish operating balances from other current assets/liabilities | V05 |
-| WC-06 | Five-day inventory throughput equivalent | Annual cost of sales ÷ 365 × 5 | Annual cost of sales | Run-rate arithmetic only; not a cash release, forecast or realised saving. Actual cash conversion depends on operational change and timing. | V26 |
-| WC-07 | Five-day receivables throughput equivalent | Annual credit sales ÷ 365 × 5 | Annual credit sales | Run-rate arithmetic only; does not establish collectability or cash received. | V27 |
-| WC-08 | Five-day purchases throughput equivalent | Annual credit purchases ÷ 365 × 5 | Annual credit purchases | Does not establish additional supplier credit or permission to pay outside agreed terms. | V28 |
+| WC-06 | Five-day inventory throughput equivalent | Period cost of sales ÷ actual period days × 5 | Annual cost of sales | Run-rate arithmetic only; not a cash release, forecast or realised saving. Actual cash conversion depends on operational change and timing. | V26 |
+| WC-07 | Five-day receivables throughput equivalent | Period credit sales ÷ actual period days × 5 | Annual credit sales | Run-rate arithmetic only; does not establish collectability or cash received. | V27 |
+| WC-08 | Five-day purchases throughput equivalent | Period credit purchases ÷ actual period days × 5 | Annual credit purchases | Does not establish additional supplier credit or permission to pay outside agreed terms. | V28 |
 
 ## B. Financial statement computations
 
