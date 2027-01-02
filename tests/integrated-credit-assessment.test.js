@@ -170,3 +170,11 @@ test('official logo master asset remains byte-identical to the approved source',
  const sha=crypto.createHash('sha256').update(logo).digest('hex');
  assert.equal(sha,'0be999ab035185b0f9c442c5dfda1d5080bbbd33fa299abd38b8e997a1b6b86f');
 });
+
+
+test('synthetic report print stylesheet adds browser page numbering and heading pagination safeguards',()=>{
+ const html=renderSyntheticReportHtml(createSyntheticAssessment());
+ assert.match(html,/@bottom-right\\{content:"Page " counter\\(page\\) " of " counter\\(pages\\)/);
+ assert.match(html,/page-break-after:avoid/);
+ assert.match(html,/orphans:3;widows:3/);
+});
