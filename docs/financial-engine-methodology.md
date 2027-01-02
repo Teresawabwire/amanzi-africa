@@ -112,9 +112,9 @@ The validator explicitly does not authenticate documents, establish accounting-p
 
 ## Full financial-statement input traceability — 29 December 2026
 
-The synthetic integrated assessment now maps all 23 material raw inputs consumed by its financial analysis: six income-statement inputs, eight balance-sheet inputs, six cash-flow inputs and three debt-service inputs. Each link carries a source-record ID, expected input amount, reporting currency and relevant statement period. The validator now flags a source-record amount that differs from the value passed to the calculation, in addition to missing links/references and period or currency mismatches.
+The synthetic integrated assessment now maps all 24 material raw inputs consumed by its financial analysis: six income-statement inputs, eight balance-sheet inputs, six cash-flow inputs and three debt-service inputs. Each link carries a source-record ID, expected input amount, reporting currency and relevant statement period. The validator now flags a source-record amount that differs from the value passed to the calculation, in addition to missing links/references and period or currency mismatches.
 
-The synthetic case has 23 financial source records. The records remain management-declared or analyst-estimated; the 25 review flags include the 23 calculation links plus the separately traced CFADS opening cash flow and adjustment. The result therefore remains linked pending independent verification.
+The synthetic case has 24 financial source records. The records remain management-declared or analyst-estimated; the 26 review flags include the 24 calculation links plus the separately traced CFADS opening cash flow and adjustment. The result therefore remains linked pending independent verification.
 
 Regression coverage includes the full 23-input map and a deliberate source-value conflict. This is a synthetic fixture, not evidence that real borrower statements have been reconciled or authenticated.
 - Tested code head: `c6f917a592b1993ef5a0e00bd4866977f60532ac`.
