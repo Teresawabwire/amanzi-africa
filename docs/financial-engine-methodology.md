@@ -1,7 +1,7 @@
 # Amanzi financial computation methodology — development baseline
 
 **Status:** Development baseline; Credit & Risk methodology validation outstanding.  
-**Financial analysis module:** 0.4.0  
+**Financial analysis module:** 0.5.0  
 **Working-capital engine:** 1.0.0
 
 ## Working-capital calculations
@@ -131,7 +131,7 @@ The core financial-analysis calculation retains an explicit limitation on non-op
 
 ## Reporting context and interest-bearing debt — 2 January 2027
 
-Financial analysis version 0.4.0 requires a reporting context containing three-letter currency, reporting-period start/end, balance-sheet as-of date and an explicit accounting basis (`accrual`, `cash` or `mixed`). The reporting period must be ordered and the balance-sheet date must equal the period end. This is metadata validation, not independent source reconciliation.
+Financial analysis version 0.5.0 requires a reporting context containing three-letter currency, reporting-period start/end, balance-sheet as-of date and an explicit accounting basis (`accrual`, `cash` or `mixed`). The reporting period must be ordered and the balance-sheet date must equal the period end. This is metadata validation, not independent source reconciliation.
 
 The debt-service input separately requires interest-bearing debt. Two descriptive ratios are now returned: interest-bearing debt/equity and interest-bearing debt/EBITDA. Total liabilities remain a distinct balance-sheet measure and are not substituted for borrowings. The synthetic integrated assessment traces the additional interest-bearing-debt input to a source record. The ratios have no embedded thresholds and are not credit decisions.
 
@@ -144,3 +144,8 @@ Working-capital methodology version 1.0.2 requires ISO reporting-period start an
 ## Explicit income-statement line-item reconciliation — 2 January 2027
 
 The financial analysis module exposes `reconcileIncomeStatementItems` as a separate, explicit reconciliation path. It requires other operating income and expenses, non-operating income and expenses, signed exceptional items, an explicit operating/non-operating classification for exceptional items, the D&A inclusion basis, and reported operating-profit and profit-before-tax subtotals. It calculates EBIT, EBITDA, profit before tax and net profit, then compares calculated subtotals to the supplied reported figures. Any non-zero difference is flagged `variance_requires_human_review`; no tolerance, auto-adjustment or automatic acceptance is applied. The synthetic integrated assessment includes this reconciliation in its report. Source statement evidence and accounting-policy compliance still require independent review.
+
+
+## Average-balance return metrics — 2 January 2027
+
+Version 0.5.0 separately labels return on closing assets/equity and return on average assets/equity. Average-balance metrics are calculated only when opening balances are explicitly supplied; otherwise they remain unavailable and the engine does not assume opening balances equal closing balances. These are descriptive measures, not calibrated credit thresholds.
