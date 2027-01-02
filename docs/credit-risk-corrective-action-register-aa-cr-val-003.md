@@ -4,7 +4,7 @@
 **Related determination:** AA-CR-VAL-002  
 **Methodology:** AA-CR-MC-001 v1.0  
 **Implementation:** PR #31  
-**Register status:** CR-02 period controls, CR-03 D&A-basis and optional integrated income-statement reconciliation controls, CR-04 CFADS adjustment controls and CR-05 reporting/debt metrics partially implemented. CR-06 repayment-only guardrail added. Latest integrated CI and independent review remain outstanding.  
+**Register status:** CR-02 period controls, CR-03 D&A-basis and optional integrated income-statement reconciliation controls, CR-04 CFADS adjustment controls and CR-05 reporting/debt metrics partially implemented. CR-06 repayment-only guardrail added. Latest integrated CI passed on code commit `e50789cfb7c319bf9507baa1e93962404bcee93b` (210 tests, 0 failures); independent Credit & Risk review remains outstanding.  
 **Scope:** Controlled development and synthetic QA only.
 
 ## Governance
@@ -236,4 +236,4 @@ A review of the current branch confirms that `facility-scenarios.js` contains bo
 - **Change:** financial-analysis version 0.6.0 now accepts an optional explicit `incomeStatement.reconciliation` object and attaches the separate arithmetic reconciliation result to the financial analysis record. The helper requires all other operating, non-operating and exceptional line items, an explicit exceptional-item classification and reported operating-profit/PBT subtotals. A variance is flagged for human review; it does not silently overwrite the core financial-analysis values. Omission is represented as `null`, not assumed zero.
 - **Tests:** new integrated tests cover exact match, non-zero reported-subtotal variance requiring human review, exceptional-item classification and omitted reconciliation. Existing standalone helper tests remain in place.
 - **Limitations:** this is an optional arithmetic cross-check. It does not authenticate source statements, verify accounting-policy comparability, or ensure every assessment supplies the reconciliation object. Source-level reconciliation and independent Credit & Risk review remain outstanding; CR-03 remains open.
-- **CI:** final integrated CI result on the current code head is pending; no test pass is claimed until GitHub Actions completes.
+- **CI:** GitHub Actions push run `53276775041` and pull-request run `53276779707` both completed successfully on code commit `e50789cfb7c319bf9507baa1e93962404bcee93b`; **210 tests passed, 0 failed**. This is synthetic development evidence only, not independent Credit & Risk acceptance.
