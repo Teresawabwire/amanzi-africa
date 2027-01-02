@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { calculateWorkingCapitalCycle } = require('../financial-engine');
 
-const sample = { cogs: 24000000, sales: 36000000, purchases: 20000000, inventory: 3500000, receivables: 4000000, payables: 2000000 };
+const sample = { periodStart: '2025-07-01', periodEnd: '2026-06-30', cogs: 24000000, sales: 36000000, purchases: 20000000, inventory: 3500000, receivables: 4000000, payables: 2000000 };
 
 test('calculates CCC components using average balances and aligned annual flow inputs', () => {
   const r = calculateWorkingCapitalCycle(sample);
@@ -12,7 +12,7 @@ test('calculates CCC components using average balances and aligned annual flow i
   assert.equal(r.payableDays, 2000000 / 20000000 * 365);
   assert.equal(r.cashConversionCycle, r.inventoryDays + r.receivableDays - r.payableDays);
   assert.equal(r.netOperatingWorkingCapital, 5500000);
-  assert.equal(r.methodology.version, '1.0.1');
+  assert.equal(r.methodology.version, '1.0.2');
   assert.equal(r.methodology.balanceBasis, 'average balances');
   assert.equal(r.methodology.flowBasis, 'annual flows');
   assert.match(r.methodology.limitations[0], /does not verify that alignment/);
@@ -61,4 +61,14 @@ test('rejects finite inputs whose derived metrics overflow the supported numeric
     () => calculateWorkingCapitalCycle({ ...sample, cogs: 1e-308, inventory: 1e308 }),
     /outside the supported numeric range/
   );
+});
+
+test('requires a valid annual reporting period and uses its actual day count', () => {
+  const leapPeriod = calculateWorkingCapitalCycle({ ...sample, periodStart: '2023-07-01', periodEnd: '2024-06-30' });
+  assert.equal(leapPeriod.periodDays, 366);
+  assert.equal(leapPeriod.inventoryDays, 3500000 / 24000000 * 366);
+  assert.equal(leapPeriod.fiveDayInventoryThroughputEquivalent, 24000000 / 366 * 5);
+  assert.throws(() => calculateWorkingCapitalCycle({ ...sample, periodStart: '2025-01-01', periodEnd: '2025-03-31' }), /360 to 366 days/);
+  assert.throws(() => calculateWorkingCapitalCycle({ ...sample, periodStart: '2025-02-30' }), /valid calendar date/);
+  assert.throws(() => calculateWorkingCapitalCycle({ ...sample, periodEnd: undefined }), /ISO date/);
 });
