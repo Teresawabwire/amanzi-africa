@@ -104,6 +104,102 @@
     assertFiniteDerivedValues(output,'Seasonal repayment scenario output');
     return output;
   }
+
+  function calculateIndicativeCashFlowCeiling(input) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) throw new TypeError('Cash-flow ceiling inputs are required.');
+    const annualRate = number(input.annualInterestRatePercent, 'Annual interest rate');
+    const targetDscr = number(input.minimumDscr, 'User-supplied target DSCR');
+    if (targetDscr <= 0) throw new RangeError('User-supplied target DSCR must be greater than zero.');
+    const targetDscrReference = requiredText(input.targetDscrReference, 'Target DSCR source reference');
+    const targetDscrOwner = requiredText(input.targetDscrOwner, 'Target DSCR owner');
+    const cfadsDefinitionReference = requiredText(input.cfadsDefinitionReference, 'CFADS definition reference');
+    const cfadsDefinitionOwner = requiredText(input.cfadsDefinitionOwner, 'CFADS definition owner');
+    const dayCountBasis = input.dayCountBasis;
+    if (!['actual_365','actual_360'].includes(dayCountBasis)) throw new TypeError('An explicit actual/365 or actual/360 day-count basis is required.');
+    if (!Array.isArray(input.periods) || input.periods.length === 0 || input.periods.length > 24) {
+      throw new TypeError('Provide between 1 and 24 cash-flow periods.');
+    }
+    const denominator = dayCountBasis === 'actual_365' ? 365 : 360;
+    let previousEnd = null, openingBalancePerUnit = 1, weightTotal = 0;
+    const perUnitSchedule = input.periods.map((period,index) => {
+      if (!period || typeof period !== 'object' || Array.isArray(period)) throw new TypeError('Cash-flow period ' + (index+1) + ' must be an object.');
+      const periodStart = validPeriodDate(period.periodStart, 'Cash-flow period ' + (index+1) + ' start');
+      const periodEnd = validPeriodDate(period.periodEnd, 'Cash-flow period ' + (index+1) + ' end');
+      if (periodStart > periodEnd) throw new TypeError('Cash-flow period ' + (index+1) + ' must be ordered.');
+      if (previousEnd !== null) {
+        const next = new Date(previousEnd + 'T00:00:00Z');
+        next.setUTCDate(next.getUTCDate()+1);
+        if (next.toISOString().slice(0,10) !== periodStart) throw new TypeError('Cash-flow periods must be contiguous without gaps or overlap.');
+      }
+      previousEnd = periodEnd;
+      const start = new Date(periodStart+'T00:00:00Z'), end = new Date(periodEnd+'T00:00:00Z');
+      const periodDays = Math.round((end-start)/86400000)+1;
+      const cfads = number(period.cashAvailableForDebtService,'Period ' +(index+1)+' CFADS',true);
+      const existingDebtService = number(period.existingDebtService,'Period ' +(index+1)+' existing debt service');
+      const principalWeight = number(period.principalRepaymentWeight,'Period ' +(index+1)+' principal repayment weight');
+      if (principalWeight > 1) throw new RangeError('Principal repayment weight cannot exceed 1.');
+      weightTotal += principalWeight;
+      const interestPerUnit = openingBalancePerUnit * (annualRate/100) * (periodDays/denominator);
+      const paymentPerUnit = interestPerUnit + principalWeight;
+      const availablePaymentCapacity = cfads/targetDscr-existingDebtService;
+      const closingBalancePerUnit = openingBalancePerUnit-principalWeight;
+      if (closingBalancePerUnit < -0.000000001) throw new RangeError('Principal repayment weights exceed the outstanding principal.');
+      const result = Object.freeze({
+        periodStart,periodEnd,periodDays,cfads,existingDebtService,principalRepaymentWeight:principalWeight,
+        openingBalancePerUnit,interestPerUnit,paymentPerUnit,availablePaymentCapacity,
+        closingBalancePerUnit:Math.max(0,closingBalancePerUnit)
+      });
+      openingBalancePerUnit = Math.max(0,closingBalancePerUnit);
+      return result;
+    });
+    if (Math.abs(weightTotal-1) > 0.000000001) throw new TypeError('Principal repayment weights must sum to exactly 1 across the supplied periods.');
+    let maximumPrincipal = Infinity, bindingPeriodIndex = -1;
+    for (let i=0;i<perUnitSchedule.length;i++) {
+      const period=perUnitSchedule[i];
+      if (period.availablePaymentCapacity < 0) {
+        maximumPrincipal=0;bindingPeriodIndex=i;break;
+      }
+      const ceiling=period.paymentPerUnit===0?Infinity:period.availablePaymentCapacity/period.paymentPerUnit;
+      if (ceiling<maximumPrincipal) { maximumPrincipal=ceiling;bindingPeriodIndex=i; }
+    }
+    if (!Number.isFinite(maximumPrincipal)) throw new RangeError('No finite cash-flow ceiling could be calculated from the supplied schedule.');
+    const schedule = perUnitSchedule.map((period,index) => {
+      const principalRepayment = maximumPrincipal*period.principalRepaymentWeight;
+      const interestPayment = maximumPrincipal*period.interestPerUnit;
+      const proposedPayment = principalRepayment+interestPayment;
+      const totalDebtService = proposedPayment+period.existingDebtService;
+      const dscr = totalDebtService===0?null:period.cfads/totalDebtService;
+      return Object.freeze({
+        periodStart:period.periodStart,periodEnd:period.periodEnd,periodDays:period.periodDays,
+        cashAvailableForDebtService:period.cfads,existingDebtService:period.existingDebtService,
+        openingPrincipal:maximumPrincipal*period.openingBalancePerUnit,
+        principalRepayment,interestPayment,proposedPayment,totalDebtService,dscr,
+        cashSurplus:period.cfads-totalDebtService,
+        closingPrincipal:maximumPrincipal*period.closingBalancePerUnit,
+        paymentCapacityAtTargetDscr:period.availablePaymentCapacity
+      });
+    });
+    const result = Object.freeze({
+      methodologyVersion:VERSION,
+      resultScope:'indicative_cash_flow_ceiling_not_financing_recommendation',
+      facilitySizingPerformed:true,
+      automatedDecision:false,
+      recommendation:null,
+      maximumPrincipalUnderSuppliedAssumptions:maximumPrincipal,
+      annualInterestRatePercent:annualRate,minimumDscr:targetDscr,
+      targetDscrReference,targetDscrOwner,cfadsDefinitionReference,cfadsDefinitionOwner,
+      dayCountBasis,bindingPeriodIndex,
+      schedule:Object.freeze(schedule),
+      limitations:Object.freeze([
+        'The output is a mathematical ceiling under user-supplied CFADS, existing debt service, target DSCR, interest rate and principal repayment weights; it is not a financing recommendation or approved facility amount.',
+        'The target DSCR is user-supplied and is not calibrated, endorsed or inferred by Amanzi.',
+        'The schedule assumes interest is paid each period and principal is repaid according to the supplied weights; no fees, insurance, taxes, grace periods, balloon structures or lender-specific interest conventions are included.',
+        'Source evidence, seasonality, working-capital peaks, liquidity buffers, covenants, collateral and lender policy require independent review.'
+      ])
+    });
+    assertFiniteDerivedValues(result,'Indicative cash-flow ceiling output');
+    return result;
+  }
   function calculateFacilityScenarios(input) {
     if (!input || typeof input !== 'object') throw new TypeError('Facility scenario inputs are required.');
     const principal = number(input.principal, 'Proposed facility principal');
@@ -163,5 +259,5 @@
     assertFiniteDerivedValues(result, 'Facility scenario output');
     return result;
   }
-  return Object.freeze({ calculateFacilityScenarios, calculateSeasonalRepaymentScenario, methodologyVersion: VERSION });
+  return Object.freeze({ calculateFacilityScenarios, calculateSeasonalRepaymentScenario, calculateIndicativeCashFlowCeiling, methodologyVersion: VERSION });
 });
