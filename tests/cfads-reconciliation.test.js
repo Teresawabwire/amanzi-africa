@@ -77,7 +77,14 @@ test('rejects economically equivalent duplicate adjustments even when IDs differ
 test('independently verified adjustments require reviewer identity and timestamp',()=>{
  const item={...base.adjustments[0],verificationStatus:'independently_verified'};
  assert.throws(()=>createCfadsReconciliation({...base,adjustments:[item]}),/independent reviewer/);
- const verified=createCfadsReconciliation({...base,adjustments:[{...item,reviewer:'Synthetic Reviewer',reviewedAt:'2026-12-30T10:00:00Z'}]});
+ const verified=createCfadsReconciliation({...base,adjustments:[{...item,reviewer:'Synthetic Reviewer',reviewerRole:'credit_risk_reviewer',reviewedAt:'2026-12-30T10:00:00Z'}]});
  assert.equal(verified.adjustments[0].reviewer,'Synthetic Reviewer');
+ assert.equal(verified.adjustments[0].reviewerRole,'credit_risk_reviewer');
  assert.equal(verified.adjustments[0].reviewedAt,'2026-12-30T10:00:00Z');
+});
+
+test('independently verified CFADS adjustments reject missing or unauthorised reviewer roles',()=>{
+ const item={...base.adjustments[0],verificationStatus:'independently_verified',reviewer:'Reviewer',reviewedAt:'2026-12-30T10:00:00Z'};
+ assert.throws(()=>createCfadsReconciliation({...base,adjustments:[item]}),/authorised independent reviewer role/);
+ assert.throws(()=>createCfadsReconciliation({...base,adjustments:[{...item,reviewerRole:'sales_user'}]}),/authorised independent reviewer role/);
 });
