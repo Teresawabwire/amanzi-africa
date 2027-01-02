@@ -4,7 +4,7 @@
   if (root) root.AmanziFinancialAnalysis = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSION = '0.1.0';
+  const VERSION = '0.2.0';
   function amount(value, field, allowNegative) {
     if (value === undefined || value === null || (typeof value === 'string' && value.trim() === '') || typeof value === 'boolean') {
       throw new TypeError(field + ' is required; missing values are not assumed to be zero.');
@@ -17,35 +17,25 @@
     return n;
   }
   function assertFiniteDerivedValues(value, path) {
-    if (typeof value === 'number' && !Number.isFinite(value)) {
-      throw new RangeError(path + ' is outside the supported numeric range.');
-    }
+    if (typeof value === 'number' && !Number.isFinite(value)) throw new RangeError(path + ' is outside the supported numeric range.');
     if (value && typeof value === 'object') {
-      for (const [key, child] of Object.entries(value)) {
-        assertFiniteDerivedValues(child, path ? path + '.' + key : key);
-      }
+      for (const [key, child] of Object.entries(value)) assertFiniteDerivedValues(child, path ? path + '.' + key : key);
     }
   }
-  function ratio(numerator, denominator) {
-    return denominator === 0 ? null : numerator / denominator;
-  }
-  function percent(value) {
-    return value === null ? null : value * 100;
-  }
+  function ratio(numerator, denominator) { return denominator === 0 ? null : numerator / denominator; }
+  function percent(value) { return value === null ? null : value * 100; }
   function calculateFinancialAnalysis(input) {
-    if (!input || typeof input !== 'object') throw new TypeError('Financial statement inputs are required.');
-    const i = input.incomeStatement || {};
-    const b = input.balanceSheet || {};
-    const c = input.cashFlow || {};
-    const d = input.debtService || {};
-
+    if (!input || typeof input !== 'object' || Array.isArray(input)) throw new TypeError('Financial statement inputs are required.');
+    const i = input.incomeStatement || {}, b = input.balanceSheet || {}, c = input.cashFlow || {}, d = input.debtService || {};
     const revenue = amount(i.revenue, 'Revenue');
     const costOfSales = amount(i.costOfSales, 'Cost of sales');
     const operatingExpenses = amount(i.operatingExpenses, 'Operating expenses');
     const depreciationAmortisation = amount(i.depreciationAmortisation, 'Depreciation and amortisation');
+    if (typeof i.operatingExpensesIncludeDepreciationAmortisation !== 'boolean') {
+      throw new TypeError('Operating expenses basis must explicitly state whether it includes depreciation and amortisation.');
+    }
     const interestExpense = amount(i.interestExpense, 'Interest expense');
     const taxExpense = amount(i.taxExpense, 'Tax expense', true);
-
     const cash = amount(b.cash, 'Cash and cash equivalents');
     const receivables = amount(b.tradeReceivables, 'Trade receivables');
     const inventory = amount(b.inventory, 'Inventory');
@@ -54,24 +44,23 @@
     const currentLiabilities = amount(b.currentLiabilities, 'Current liabilities');
     const nonCurrentLiabilities = amount(b.nonCurrentLiabilities, 'Non-current liabilities');
     const equity = amount(b.equity, 'Equity', true);
-
     const operatingCashFlow = amount(c.netCashFromOperatingActivities, 'Net cash from operating activities', true);
     const capitalExpenditure = amount(c.capitalExpenditure, 'Capital expenditure');
     const investingCashFlow = amount(c.netCashFromInvestingActivities, 'Net cash from investing activities', true);
     const financingCashFlow = amount(c.netCashFromFinancingActivities, 'Net cash from financing activities', true);
     const openingCash = amount(c.openingCash, 'Opening cash');
     const closingCash = amount(c.closingCash, 'Closing cash');
-
     const cfads = amount(d.cashAvailableForDebtService, 'Cash available for debt service', true);
     const principal = amount(d.scheduledPrincipal, 'Scheduled principal');
     const scheduledInterest = amount(d.scheduledInterest, 'Scheduled interest');
 
     const grossProfit = revenue - costOfSales;
-    const ebit = grossProfit - operatingExpenses;
+    // If operating expenses already include D&A, EBIT is gross profit less that
+    // total. Otherwise D&A is deducted separately before the EBITDA add-back.
+    const ebit = grossProfit - operatingExpenses - (i.operatingExpensesIncludeDepreciationAmortisation ? 0 : depreciationAmortisation);
     const ebitda = ebit + depreciationAmortisation;
     const profitBeforeTax = ebit - interestExpense;
     const netProfit = profitBeforeTax - taxExpense;
-
     const currentAssets = cash + receivables + inventory + otherCurrentAssets;
     const totalAssets = currentAssets + nonCurrentAssets;
     const totalLiabilities = currentLiabilities + nonCurrentLiabilities;
@@ -81,7 +70,6 @@
     const totalDebtService = principal + scheduledInterest;
     const netCashMovement = operatingCashFlow + investingCashFlow + financingCashFlow;
     const cashReconciliationDifference = (closingCash - openingCash) - netCashMovement;
-
     const ratios = {
       grossProfitMargin: percent(ratio(grossProfit, revenue)),
       operatingProfitMargin: percent(ratio(ebit, revenue)),
@@ -96,11 +84,10 @@
       returnOnEquity: percent(ratio(netProfit, equity)),
       debtServiceCoverage: ratio(cfads, totalDebtService)
     };
-
     const explanations = {
       grossProfitMargin: 'Gross profit as a percentage of revenue; indicates the amount remaining after direct cost of sales.',
-      operatingProfitMargin: 'Operating profit as a percentage of revenue before interest and tax.',
-      EBITDA_margin: 'EBITDA as a percentage of revenue; excludes interest, tax, depreciation and amortisation.',
+      operatingProfitMargin: 'Operating profit as a percentage of revenue before interest and tax, using the explicitly declared D&A inclusion basis.',
+      EBITDA_margin: 'EBITDA as a percentage of revenue; calculated as EBIT plus depreciation and amortisation exactly once.',
       netProfitMargin: 'Net profit after the supplied interest and tax expenses as a percentage of revenue.',
       currentRatio: 'Current assets divided by current liabilities; assess asset quality and timing, not just the headline ratio.',
       quickRatio: 'Cash plus trade receivables divided by current liabilities; excludes inventory and other current assets.',
@@ -114,17 +101,20 @@
     const availability = Object.fromEntries(Object.entries(ratios).map(([key, value]) => [
       key, value === null ? 'Unavailable: denominator is zero; obtain the missing denominator or assess qualitatively.' : 'Calculated; interpretation requires period, sector, accounting policy and verified source data.'
     ]));
-
     const result = Object.freeze({
       methodologyVersion: VERSION,
-      incomeStatement: Object.freeze({ revenue, costOfSales, grossProfit, operatingExpenses, ebit, depreciationAmortisation, ebitda, interestExpense, profitBeforeTax, taxExpense, netProfit }),
+      incomeStatement: Object.freeze({
+        revenue, costOfSales, grossProfit, operatingExpenses,
+        operatingExpensesIncludeDepreciationAmortisation: i.operatingExpensesIncludeDepreciationAmortisation,
+        depreciationAmortisation, ebit, ebitda, interestExpense, profitBeforeTax, taxExpense, netProfit
+      }),
       balanceSheet: Object.freeze({ currentAssets, quickAssets, nonCurrentAssets, totalAssets, currentLiabilities, nonCurrentLiabilities, totalLiabilities, equity, netWorkingCapital, balanceSheetReconciliationDifference }),
       cashFlow: Object.freeze({ operatingCashFlow, capitalExpenditure, freeCashFlow: operatingCashFlow - capitalExpenditure, investingCashFlow, financingCashFlow, netCashMovement, openingCash, closingCash, cashReconciliationDifference }),
       debtService: Object.freeze({ cashAvailableForDebtService: cfads, scheduledPrincipal: principal, scheduledInterest, totalDebtService }),
-      ratios: Object.freeze(ratios),
-      explanations: Object.freeze(explanations),
-      availability: Object.freeze(availability),
+      ratios: Object.freeze(ratios), explanations: Object.freeze(explanations), availability: Object.freeze(availability),
       limitations: Object.freeze([
+        'Operating expenses must explicitly identify whether depreciation and amortisation are already included; the engine will not infer this basis.',
+        'Other operating income/expenses, non-operating items and exceptional items are not separately modelled in this version and must be reconciled and disclosed before interpretation.',
         'All figures must relate to the same reporting period and consistent currency and accounting basis.',
         'Ratios are descriptive calculations, not credit decisions or universal pass/fail thresholds.',
         'Return on assets and return on equity use closing balances; average balances are preferable for period returns.',
