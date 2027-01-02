@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { calculateFacilityScenarios } = require('../facility-scenarios');
+const { calculateFacilityScenarios, calculateSeasonalRepaymentScenario } = require('../facility-scenarios');
 
 const base = {
   principal: 1200000,
@@ -77,4 +77,39 @@ test('rejects finite facility inputs whose calculated repayments overflow', () =
     () => calculateFacilityScenarios({ ...base, principal: 1.79e308, stressScenarios: [] }),
     /outside the supported numeric range/
   );
+});
+
+test('seasonal repayment scenario uses user-supplied irregular payments and actual period days',()=>{
+ const r=calculateSeasonalRepaymentScenario({
+  principal:1000000,annualInterestRatePercent:12,dayCountBasis:'actual_365',
+  periods:[
+   {periodStart:'2026-01-01',periodEnd:'2026-01-31',cashAvailableForDebtService:160000,proposedPayment:110000,existingDebtService:20000},
+   {periodStart:'2026-02-01',periodEnd:'2026-02-28',cashAvailableForDebtService:250000,proposedPayment:200000,existingDebtService:20000},
+   {periodStart:'2026-03-01',periodEnd:'2026-03-31',cashAvailableForDebtService:180000,proposedPayment:150000,existingDebtService:20000}
+  ]
+ });
+ assert.equal(r.facilitySizingPerformed,false);
+ assert.equal(r.resultScope,'seasonal_repayment_scenario_only_not_facility_sizing');
+ assert.equal(r.schedule[0].periodDays,31);
+ assert.equal(r.schedule[1].periodDays,28);
+ assert.equal(r.schedule[0].proposedPayment,110000);
+ assert.equal(r.schedule[1].proposedPayment,200000);
+ assert.ok(r.schedule[1].openingBalance<r.schedule[0].openingBalance);
+ assert.equal(r.schedule[0].totalDebtService,130000);
+ assert.ok(r.outstandingPrincipalAtEnd>0);
+});
+
+test('seasonal repayment scenario rejects gaps, negative amortisation and overpayment',()=>{
+ const base={principal:100000,annualInterestRatePercent:12,dayCountBasis:'actual_365',periods:[
+  {periodStart:'2026-01-01',periodEnd:'2026-01-31',cashAvailableForDebtService:20000,proposedPayment:10000,existingDebtService:0}
+ ]};
+ assert.throws(()=>calculateSeasonalRepaymentScenario({...base,periods:[...base.periods,{periodStart:'2026-02-02',periodEnd:'2026-02-28',cashAvailableForDebtService:20000,proposedPayment:10000,existingDebtService:0}]}),/contiguous/);
+ assert.throws(()=>calculateSeasonalRepaymentScenario({...base,periods:[{...base.periods[0],proposedPayment:100}]}),/negative amortisation/);
+ assert.throws(()=>calculateSeasonalRepaymentScenario({...base,periods:[{...base.periods[0],proposedPayment:101000}]}),/exceeds the outstanding balance/);
+});
+
+test('seasonal repayment scenario requires explicit day-count basis and period data',()=>{
+ const base={principal:100000,annualInterestRatePercent:12,periods:[{periodStart:'2026-01-01',periodEnd:'2026-01-31',cashAvailableForDebtService:20000,proposedPayment:10000,existingDebtService:0}]};
+ assert.throws(()=>calculateSeasonalRepaymentScenario(base),/explicit actual\/365 or actual\/360/);
+ assert.throws(()=>calculateSeasonalRepaymentScenario({...base,dayCountBasis:'actual_365',periods:[]}),/explicit repayment periods/);
 });
