@@ -209,3 +209,11 @@ All work under this register remains limited to controlled development, syntheti
 - **Tests:** added binding-period, DSCR coverage, missing provenance, invalid repayment-weight and insufficient-CFADS cases; integrated report asserts no financing recommendation. CI runs 53273283136 (push) and 53273292393 (pull request) passed with 205 tests, 0 failed. CI runs 53273173431 (push) and 53273178511 (pull request) passed on commit `588613aadac6cdc1c7c4d5bfd48e19cb64d05668`: 205 tests passed, 0 failed.
 - **Methodology documentation:** `docs/facility-scenarios-methodology.md` records the formulas, inputs, day-count conventions and interpretation limits.
 - **Limitations:** this is a prototype, not a validated facility-sizing methodology. The target DSCR is not calibrated or endorsed; repayment weights, cash flows, fees, seasonality, liquidity buffers and lender policy require independent review. No production sizing or lending recommendation is enabled. CR-06 remains open pending methodology validation and independent Credit & Risk acceptance.
+
+
+## CR-11 official logo placement — 2 January 2027
+
+- **Implementation commits:** `1f2a3e4d46d1ff38cbd553cce0ec28326182d9a3`, `a3c618256caf68d985b9a41764bd98b4d5ead2e1`.
+- **Change:** the first-page synthetic report header now references the exact official logo master asset; the header is not repeated on continuation pages.
+- **Tests:** renderer test asserts the exact logo asset path and existing 16-section/HTML-escaping guardrails.
+- **Limitations:** this does not integrate the official page-one/continuation letterhead backgrounds and does not constitute actual PDF pagination or visual acceptance. CR-11 remains open.
