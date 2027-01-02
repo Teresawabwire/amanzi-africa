@@ -95,14 +95,14 @@ test('V24 return on assets using closing total assets',()=>{
 test('V25 return on equity using closing equity',()=>{
  close(calculateFinancialAnalysis(fsInput).ratios.returnOnEquity,36.486486486486484,'return on equity');
 });
-test('V26 five-day inventory release illustration',()=>{
- close(calculateWorkingCapitalCycle(wcInput).fiveDayInventoryRelease,328767.1232876712,'five-day inventory release');
+test('V26 five-day inventory throughput equivalent is not a cash-release estimate',()=>{
+ close(calculateWorkingCapitalCycle(wcInput).fiveDayInventoryThroughputEquivalent,328767.1232876712,'five-day inventory throughput equivalent');
 });
-test('V27 five-day receivables release illustration',()=>{
- close(calculateWorkingCapitalCycle(wcInput).fiveDayReceivablesRelease,493150.68493150687,'five-day receivables release');
+test('V27 five-day receivables throughput equivalent is not a cash-release estimate',()=>{
+ close(calculateWorkingCapitalCycle(wcInput).fiveDayReceivablesThroughputEquivalent,493150.68493150687,'five-day receivables throughput equivalent');
 });
-test('V28 five-day payables preservation illustration',()=>{
- close(calculateWorkingCapitalCycle(wcInput).fiveDayPayablesPreservation,273972.602739726,'five-day payables preservation');
+test('V28 five-day purchases throughput equivalent does not establish supplier credit',()=>{
+ close(calculateWorkingCapitalCycle(wcInput).fiveDayPayablesThroughputEquivalent,273972.602739726,'five-day purchases throughput equivalent');
 });
 
 
