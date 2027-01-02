@@ -95,17 +95,17 @@ test('validator requires complete case and report registers',()=>{
 
 test('integrated sample exposes source traceability and CFADS source evidence',()=>{
  const report=createSyntheticAssessment();
- assert.equal(report.calculationTraceability.requiredCalculationFields,23);
+ assert.equal(report.calculationTraceability.requiredCalculationFields,24);
  assert.equal(report.calculationTraceability.blockingIssueCount,0);
- assert.equal(report.calculationTraceability.reviewIssueCount,25);
+ assert.equal(report.calculationTraceability.reviewIssueCount,26);
  assert.equal(report.calculationTraceability.status,'linked_pending_independent_verification');
  assert.equal(validateReport(report).valid,true);
 });
-test('integrated sample maps every income statement, balance sheet, cash flow and debt service input',()=>{
+test('integrated sample maps every 24 income statement, balance sheet, cash flow and debt service input',()=>{
  const report=createSyntheticAssessment();
- assert.equal(report.case.financialRecords.length,23);
+ assert.equal(report.case.financialRecords.length,24);
  assert.equal(report.calculationTraceability.requiredCalculationFields,23);
- assert.equal(report.calculationTraceability.linkedCalculationFields,23);
+ assert.equal(report.calculationTraceability.linkedCalculationFields,24);
  assert.equal(report.calculationTraceability.blockingIssueCount,0);
  assert.equal(report.calculationTraceability.reviewIssueCount,25);
  assert.equal(report.calculationTraceability.status,'linked_pending_independent_verification');
