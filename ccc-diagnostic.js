@@ -43,10 +43,10 @@
       message+=' The largest balance component is '+ranked[0][2].toLowerCase()+'.';
       $('ccc-insight-text').textContent=message;
       const actions=[];
-      const dsoRelease=v.sales/365*5, dioRelease=v.cogs/365*5, dpoRelease=v.purchases/365*5;
-      actions.push('Review debtor ageing, buyer terms, invoice accuracy, delivery evidence, disputes and collection follow-up. A five-day release estimate of '+fmt(dsoRelease)+' is illustrative, not a performance target.');
-      actions.push('Review stock movement, production lead times, purchasing frequency, spoilage or obsolescence and demand planning. A five-day release estimate of '+fmt(dioRelease)+' is illustrative, not a performance target.');
-      actions.push('Discuss supplier payment terms in writing and keep payments within agreed terms. Do not extend payable days by paying late; the five-day preservation estimate of '+fmt(dpoRelease)+' is illustrative only.');
+      const receivablesThroughput=v.sales/365*5, inventoryThroughput=v.cogs/365*5, payablesThroughput=v.purchases/365*5;
+      actions.push('Review debtor ageing, buyer terms, invoice accuracy, delivery evidence, disputes and collection follow-up. Five-day receivables throughput equivalent: '+fmt(receivablesThroughput)+'. This is a run-rate illustration, not a forecast or cash release.');
+      actions.push('Review stock movement, production lead times, purchasing frequency, spoilage or obsolescence and demand planning. Five-day inventory throughput equivalent: '+fmt(inventoryThroughput)+'. This is not a forecast or realised cash release.');
+      actions.push('Discuss supplier payment terms in writing and keep payments within agreed terms. Do not extend payable days by paying late. Five-day purchases throughput equivalent: '+fmt(payablesThroughput)+'. This does not establish additional supplier credit.');
       $('ccc-actions-list').innerHTML=actions.map(x=>'<li>'+x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</li>').join('');
       $('ccc-funding-read').textContent=fmt(net);
       $('ccc-cycle-verdict').textContent=ccc<0?'A negative cycle — supplier terms currently help fund operations.':ccc===0?'A near-zero cycle — review seasonal working-capital peaks.':'Cash is tied up for '+ccc.toFixed(1)+' days between operating outflow and collection.';
