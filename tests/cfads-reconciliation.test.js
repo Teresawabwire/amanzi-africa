@@ -1,7 +1,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {createCfadsReconciliation}=require('../cfads-reconciliation.js');
-const base={currency:'KES',periodStart:'2025-07-01',periodEnd:'2026-06-30',startingOperatingCashFlow:950000,adjustments:[{id:'ADJ-01',category:'capital_expenditure',description:'Cash capital expenditure',amount:250000,direction:'subtract',rationale:'Deduct cash investment outflow for the stated CFADS definition',sourceReference:'SYN-CF-01',verificationStatus:'management_declared'}]};
+const base={currency:'KES',periodStart:'2025-07-01',periodEnd:'2026-06-30',startingOperatingCashFlow:950000,adjustments:[{id:'ADJ-01',category:'capital_expenditure',description:'Cash capital expenditure',amount:250000,direction:'subtract',rationale:'Deduct cash investment outflow for the stated CFADS definition',sourceReference:'SYN-CF-01',currency:'KES',periodStart:'2025-07-01',periodEnd:'2026-06-30',verificationStatus:'management_declared'}]};
 test('reconciles operating cash flow to CFADS using explicit supplied adjustments',()=>{
  const r=createCfadsReconciliation(base);
  assert.equal(r.cashAvailableForDebtService,700000);
@@ -62,4 +62,22 @@ test('rejects object and array coercion in CFADS inputs and adjustments',()=>{
 test('falsey CFADS verification states are not silently defaulted',()=>{
  assert.throws(()=>createCfadsReconciliation({...base,adjustments:[{...base.adjustments[0],verificationStatus:false}]}),/unsupported verification status/);
  assert.equal(createCfadsReconciliation({...base,adjustments:[{...base.adjustments[0],verificationStatus:undefined}]}).adjustments[0].verificationStatus,'unverified');
+});
+
+test('rejects CFADS adjustment currency or period mismatch',()=>{
+ assert.throws(()=>createCfadsReconciliation({...base,adjustments:[{...base.adjustments[0],currency:'USD'}]}),/currency must match/);
+ assert.throws(()=>createCfadsReconciliation({...base,adjustments:[{...base.adjustments[0],periodStart:'2025-08-01'}]}),/period must exactly match/);
+});
+
+test('rejects economically equivalent duplicate adjustments even when IDs differ',()=>{
+ const second={...base.adjustments[0],id:'ADJ-02'};
+ assert.throws(()=>createCfadsReconciliation({...base,adjustments:[base.adjustments[0],second]}),/Equivalent CFADS adjustment/);
+});
+
+test('independently verified adjustments require reviewer identity and timestamp',()=>{
+ const item={...base.adjustments[0],verificationStatus:'independently_verified'};
+ assert.throws(()=>createCfadsReconciliation({...base,adjustments:[item]}),/independent reviewer/);
+ const verified=createCfadsReconciliation({...base,adjustments:[{...item,reviewer:'Synthetic Reviewer',reviewedAt:'2026-12-30T10:00:00Z'}]});
+ assert.equal(verified.adjustments[0].reviewer,'Synthetic Reviewer');
+ assert.equal(verified.adjustments[0].reviewedAt,'2026-12-30T10:00:00Z');
 });
