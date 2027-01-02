@@ -32,3 +32,8 @@ Explicit adjustment: subtract cash capital expenditure of KES 250,000
 Calculated CFADS: KES 700,000
 
 Both values are synthetic. The bridge remains subject to independent source verification and Credit & Risk review.
+
+
+## Adjustment-level controls — 2 January 2027
+
+Version 1.1.0 requires every adjustment to state its currency and reporting-period start/end, which must exactly match the CFADS bridge. Economically equivalent duplicate adjustments are rejected where category, amount, direction, source reference, currency and period match, even if their identifiers differ. An adjustment marked independently verified must include reviewer identity and a timezone-qualified ISO 8601 review timestamp. These controls validate metadata consistency and reduce obvious duplicate/double-counting risk; they do not authenticate source documents or establish reviewer competence. The bridge remains case-specific, and independent Credit & Risk review is still required.
