@@ -9,7 +9,7 @@
 ## A. Working-capital computation engine
 
 **Module:** `financial-engine.js` — methodology version 1.0.2  
-**Day-count:** 365 days.  
+**Day-count:** actual inclusive reporting-period day count (360–366 days), derived from declared period start/end dates.  
 **Period:** Annual flow inputs and average balance inputs must represent a consistent period.
 
 | ID | Computation | Formula | Required inputs | Key controls / limitations | Test |
@@ -25,13 +25,13 @@
 
 ## B. Financial statement computations
 
-**Module:** `financial-analysis.js` — methodology version 0.3.0  
-**Required statement inputs:** income statement, balance sheet, cash flow statement and debt-service inputs. The module rejects missing required values rather than assuming zero. Reporting currency, flow period, balance-sheet as-of date and accounting basis must be declared and internally aligned. Operating expenses must explicitly declare whether they include depreciation and amortisation; D&A is added back exactly once in EBITDA. Interest-bearing debt is separately required and is not substituted with total liabilities.
+**Module:** `financial-analysis.js` — methodology version 0.5.0  
+**Required statement inputs:** income statement, balance sheet, cash flow statement and debt-service inputs. The module rejects missing required values rather than assuming zero. Reporting currency, flow period, balance-sheet as-of date and accounting basis must be declared and internally aligned. Operating expenses must explicitly declare whether they include depreciation and amortisation; D&A is added back exactly once in EBITDA. A separate reconciliation helper requires other operating/non-operating and exceptional items, explicit classification and reported EBIT/PBT subtotals. Interest-bearing debt is separately required and is not substituted with total liabilities.
 
 | ID | Computation | Formula | Key controls / limitations | Test coverage |
 |---|---|---|---|---|
 | FS-01 | Gross profit | Revenue − cost of sales | Confirm revenue and cost-of-sales classifications and matching period | V06 |
-| FS-02 | EBIT | Gross profit − operating expenses, less D&A separately only when the declared operating-expense basis excludes D&A | Explicit Boolean inclusion basis required; other operating/non-operating/exceptional items still require separate reconciliation | V17 plus D&A-basis regression tests |
+| FS-02 | EBIT | Gross profit − operating expenses, less D&A separately only when the declared operating-expense basis excludes D&A | Explicit Boolean inclusion basis required; other operating/non-operating/exceptional items are separately reconciled by `reconcileIncomeStatementItems`; any subtotal variance requires human review | V17 plus D&A-basis regression tests |
 | FS-03 | EBITDA | EBIT + depreciation and amortisation | D&A added back exactly once; EBITDA is not operating cash flow or CFADS | V07 plus D&A-basis regression tests |
 | FS-04 | Profit before tax | EBIT − interest expense | Depends on supplied interest and EBIT classifications | V18 |
 | FS-05 | Net profit | Profit before tax − tax expense | Tax expense may be signed; accounting/tax basis requires review | V08 |
@@ -45,6 +45,7 @@
 | FS-13 | Net cash movement | Operating cash flow + investing cash flow + financing cash flow | Review classification and non-cash movements | V12 |
 | FS-14 | Cash reconciliation difference | Closing cash − opening cash − net cash movement | Differences require investigation, including FX and non-cash movements | V12 |
 | FS-15 | Free cash flow | Operating cash flow − capital expenditure | Definition is the module's simple FCF measure; further adjustments require explicit methodology | V13 |
+| FS-16 | Income-statement subtotal reconciliation | Explicit line items calculate EBIT, EBITDA, profit before tax and net profit; compare calculated EBIT/PBT with reported subtotals | Requires other operating/non-operating income and expenses, signed exceptional items, explicit exceptional classification, D&A inclusion basis and reported subtotals; any non-zero variance is flagged for human review | CR-03 tests |
 
 ## C. Financial ratios
 
@@ -68,15 +69,15 @@ Ratios are descriptive calculations only. A zero denominator returns unavailable
 
 ## D. CFADS reconciliation
 
-**Module:** `cfads-reconciliation.js` — methodology version 1.1.0
+**Module:** `cfads-reconciliation.js` — methodology version 1.2.0
 
 | ID | Computation | Formula | Required controls |
 |---|---|---|---|
-| CF-01 | Signed adjustment | Add = +amount; subtract = −amount | Unique ID, category, description, rationale, source reference, matching currency and exact matching period required; independent verification requires reviewer and timestamp |
+| CF-01 | Signed adjustment | Add = +amount; subtract = −amount | Unique ID, category, description, rationale, source reference, matching currency and exact matching period required; independent verification requires reviewer, authorised reviewer role and timestamp |
 | CF-02 | Total adjustments | Sum of signed adjustments | Duplicate IDs and equivalent adjustments with matching category, amount, direction, source, currency and period are rejected; review for other forms of economic double counting |
 | CF-03 | CFADS | Starting operating cash flow + total signed adjustments | No default bridge or inferred tax, capex, working-capital or non-recurring adjustments; source verification is not automatic | V29
 
-The CFADS definition is case-specific and must be reconciled to the applicable lender/analyst definition. A calculated bridge is not a credit decision or affordability conclusion.
+The CFADS definition is case-specific and must be reconciled to the applicable lender/analyst definition. A calculated bridge is not a credit decision or affordability conclusion. Version 1.2.0 requires explicit basis metadata and guards against tax/debt-service double counting.
 
 ## E. Facility repayment and stress scenarios
 
