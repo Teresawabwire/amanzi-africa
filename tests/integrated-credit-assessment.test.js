@@ -140,3 +140,11 @@ test('integrated report validator requires income-statement subtotal reconciliat
  const report=createSyntheticAssessment();
  assert.throws(()=>validateReport({...report,incomeStatementReconciliation:undefined}),/Income-statement subtotal reconciliation record is required/);
 });
+
+test('integrated report includes a seasonal irregular repayment scenario without facility sizing',()=>{
+ const report=createSyntheticAssessment();
+ assert.equal(report.seasonalRepaymentScenario.facilitySizingPerformed,false);
+ assert.equal(report.seasonalRepaymentScenario.schedule.length,3);
+ assert.equal(report.sections[6].content.seasonalRepaymentScenario.resultScope,'seasonal_repayment_scenario_only_not_facility_sizing');
+ assert.equal(report.sections[6].content.seasonalRepaymentScenario.schedule[1].proposedPayment,80000);
+});
