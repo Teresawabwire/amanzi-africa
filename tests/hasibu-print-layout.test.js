@@ -36,3 +36,18 @@ test('Hasibu Lite displays signed net operating working capital without clamping
 });
 
 
+
+test('Hasibu Lite passes the declared reporting period into the calculation engine', () => {
+  assert.match(source, /calculateWorkingCapitalCycle\(\{\.\.\.v,periodStart:f\.elements\.periodStart\.value,periodEnd:f\.elements\.periodEnd\.value\}\)/);
+  assert.match(source, /Reporting period: \$\{esc\(metrics\.periodStart\)\} to \$\{esc\(metrics\.periodEnd\)\}/);
+  assert.match(source, /\$\{metrics\.periodDays\} days/);
+});
+
+test('Hasibu Lite reports five-day throughput equivalents without implying cash release', () => {
+  assert.match(source, /metrics\.fiveDayReceivablesThroughputEquivalent/);
+  assert.match(source, /metrics\.fiveDayInventoryThroughputEquivalent/);
+  assert.match(source, /metrics\.fiveDayPayablesThroughputEquivalent/);
+  assert.match(source, /Illustrative five-day throughput equivalents/);
+  assert.doesNotMatch(source, /v\.(?:sales|cogs|purchases)\/365\*5/);
+  assert.doesNotMatch(source, /could release about/);
+});
