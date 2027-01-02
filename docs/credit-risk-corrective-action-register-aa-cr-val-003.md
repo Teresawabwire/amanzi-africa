@@ -4,7 +4,7 @@
 **Related determination:** AA-CR-VAL-002  
 **Methodology:** AA-CR-MC-001 v1.0  
 **Implementation:** PR #31  
-**Register status (2 January 2027):** CR-02 to CR-06 have implementation evidence recorded and remain partially implemented pending source-level reconciliation and independent validation. CR-07 interim descriptive classification is implemented without calibration. CR-08/CR-09 metadata and reviewer-role controls, CR-10 proposed transition validation, and CR-11 synthetic HTML rendering are implemented in part; trusted identity, persistence, print QA and independent acceptance remain open. CR-12 exact-head preview and staging permission tests remain blocked. Integrated CI passed on code commit `27f982b5687a0923cbfc7a53b64a3e7748418079` in GitHub Actions run `53295674667` (211 tests, 0 failures). The current PR head `601b5fbc178f59f8dabacb037b31a7e7c265cb66` adds documentation-only reconciliation after that run; this is development evidence only.  
+**Register status (2 January 2027):** CR-02 to CR-06 have implementation evidence recorded and remain partially implemented pending source-level reconciliation and independent validation. CR-07 interim descriptive classification is implemented without calibration. CR-08/CR-09 metadata and reviewer-role controls, CR-10 proposed transition validation, and CR-11 synthetic HTML rendering are implemented in part; trusted identity, persistence, print QA and independent acceptance remain open. CR-12 exact-head preview and staging permission tests remain blocked. Integrated CI passed on exact current PR head `8b440d7c017f5e29a0faccd9f324e58d2c3793ed` in GitHub Actions push run `53320486155` and pull-request run `53320493270` (211 tests, 0 failures); this is development evidence only.  
 **Scope:** Controlled development and synthetic QA only.
 
 ## Governance
@@ -248,3 +248,13 @@ A review of the current branch confirms that `facility-scenarios.js` contains bo
 - CR-05's reporting context checks declared currency, statement dates and accounting basis, but does not itself establish that source documents share a currency, accounting basis or comparable periods. This remains an evidence-level reconciliation requirement.
 - CR-06 includes an indicative cash-flow ceiling prototype and seasonal repayment scenario, but neither has independent methodology validation or production-use clearance. User-supplied target DSCR and repayment weights remain uncalibrated inputs; no client-facing facility sizing or recommendation is authorised.
 - No historical test count, implementation note or earlier status entry should be read as Credit & Risk closure. All CR-02 to CR-12 findings remain subject to their listed outstanding acceptance evidence and independent Credit & Risk disposition.
+
+
+## Current-head CI reconciliation — 2 January 2027
+
+- Exact PR #31 head: `8b440d7c017f5e29a0faccd9f324e58d2c3793ed`.
+- GitHub Actions push run `53320486155`: SUCCESS; pull-request run `53320493270`: SUCCESS.
+- Both runs executed the full Node synthetic suite: 211 tests passed, 0 failed.
+- The run is synthetic development evidence. It does not close CR-02 to CR-12, verify real client source documents, establish reviewer identity, validate facility-sizing assumptions, or grant production clearance.
+- Hasibu official first-page and continuation backgrounds remain local-only and are not committed. The Hasibu renderer remains unchanged with respect to approved page-background integration; CR-010/Hasibu print acceptance remains open. Do not treat local image derivation as application integration or PDF QA.
+- PR #31 remains draft, open and unmerged. No production deployment or Supabase change was made.
