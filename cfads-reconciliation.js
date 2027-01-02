@@ -4,7 +4,7 @@
   if (root) root.AmanziCfadsReconciliation = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSION = '1.1.0';
+  const VERSION = '1.2.0';
   function requiredText(value, field) {
     if (typeof value !== 'string' || !value.trim()) throw new TypeError(field + ' is required.');
     return value.trim();
