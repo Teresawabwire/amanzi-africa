@@ -67,7 +67,7 @@ test('allows signed equity and cash flow values but preserves limitations', () =
 
 test('exposes formula interpretation notes and methodology version', () => {
   const r = calculateFinancialAnalysis(sample);
-  assert.equal(r.methodologyVersion, '0.5.0');
+  assert.equal(r.methodologyVersion, '0.6.0');
   assert.match(r.explanations.quickRatio, /excludes inventory/);
   assert.match(r.explanations.debtServiceCoverage, /principal plus interest/);
 });
