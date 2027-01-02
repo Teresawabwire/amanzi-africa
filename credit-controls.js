@@ -87,12 +87,13 @@
       status: oneOf(input.status === undefined ? 'unverified' : input.status, CONDITION_STATES, 'Condition status'),
       evidenceReference: optional(input.evidenceReference),
       verifiedBy: optional(input.verifiedBy),
+      verifiedByRole: optional(input.verifiedByRole),
       verifiedAt: input.verifiedAt == null ? null : timestamp(input.verifiedAt, 'Condition verification timestamp'),
       waiverAuthority: 'authorised_lender_only',
       auditNote: optional(input.auditNote)
     });
-    if (result.status === 'verified' && (!result.evidenceReference || !result.verifiedBy || !result.verifiedAt)) throw new TypeError('A verified pre-drawdown condition requires evidence, reviewer and timestamp.');
-    if (result.status === 'waived_by_authorised_lender' && (!result.evidenceReference || !result.verifiedBy || !result.verifiedAt || !result.auditNote)) throw new TypeError('A lender-waived pre-drawdown condition requires authority evidence, authorised reviewer, timestamp and audit note.');
+    if (result.status === 'verified' && (!result.evidenceReference || !result.verifiedBy || !result.verifiedAt || !['credit_risk_reviewer','independent_verifier'].includes(result.verifiedByRole))) throw new TypeError('A verified pre-drawdown condition requires evidence, an authorised reviewer role, reviewer identity and timestamp.');
+    if (result.status === 'waived_by_authorised_lender' && (!result.evidenceReference || !result.verifiedBy || result.verifiedByRole !== 'authorised_lender_representative' || !result.verifiedAt || !result.auditNote)) throw new TypeError('A lender-waived pre-drawdown condition requires authority evidence, an authorised lender representative, timestamp and audit note.');
     if (result.verifiedAt) timestamp(result.verifiedAt, 'Condition verification timestamp');
     return result;
   }
