@@ -149,6 +149,17 @@
         {periodStart:'2025-09-01',periodEnd:'2025-09-30',cashAvailableForDebtService:350000,proposedPayment:150000,existingDebtService:30000}
       ]
     });
+    const indicativeCashFlowCeiling = facilityModule.calculateIndicativeCashFlowCeiling({
+      annualInterestRatePercent:12,minimumDscr:1.3,
+      targetDscrReference:'SYN-POLICY-DSCR-01',targetDscrOwner:'Synthetic lender policy',
+      cfadsDefinitionReference:'SYN-CFADS-DEF-01',cfadsDefinitionOwner:'Synthetic lender definition',
+      dayCountBasis:'actual_365',
+      periods:[
+        {periodStart:'2026-01-01',periodEnd:'2026-01-31',cashAvailableForDebtService:200000,existingDebtService:30000,principalRepaymentWeight:0.2},
+        {periodStart:'2026-02-01',periodEnd:'2026-02-28',cashAvailableForDebtService:180000,existingDebtService:30000,principalRepaymentWeight:0.3},
+        {periodStart:'2026-03-01',periodEnd:'2026-03-31',cashAvailableForDebtService:400000,existingDebtService:30000,principalRepaymentWeight:0.5}
+      ]
+    });
     const risk = riskModule.createRiskRecord({
       id:'SYN-RISK-01',category:'market_customer_concentration',
       description:'Illustrative dependence on a limited number of buyers may delay collections.',
@@ -202,6 +213,7 @@
       workingCapital,
       facilityScenarios:facility,
       seasonalRepaymentScenario,
+      indicativeCashFlowCeiling,
       riskRegister:[risk],
       mitigationRegister:[mitigation],
       monitoringRegister:[monitoringEvent],
@@ -217,7 +229,7 @@
       assumptionsAndLimitations:[
         'All names, records and values are synthetic and do not describe a real borrower.',
         'Illustrative figures are not verified and no credit decision is generated.',
-        'The equal-monthly facility scenario uses supplied hypothetical rates and stress assumptions; a separate seasonal schedule uses user-supplied irregular repayments and actual/365 interest accrual.',
+        'The equal-monthly facility scenario uses supplied hypothetical rates and stress assumptions; a separate seasonal schedule uses user-supplied irregular repayments and actual/365 interest accrual. The synthetic cash-flow ceiling uses a synthetic user-supplied target DSCR and repayment weights; it is not a financing recommendation or approved facility amount.',
         'Stress scenarios are illustrative only and are not calibrated policy thresholds.',
         'Risk likelihood and impact descriptors are uncalibrated; no aggregate risk score is calculated.',
         'Proposed covenants and pre-drawdown conditions are not lender-approved.'
@@ -237,7 +249,7 @@
       {number:4,title:'Trends and reconciliations',status:'requires_period_comparatives_and_review',content:{balanceSheetReconciliationDifference:analysis.balanceSheet.balanceSheetReconciliationDifference,cashReconciliationDifference:analysis.cashFlow.cashReconciliationDifference,incomeStatementReconciliation,workingCapital}},
       {number:5,title:'Short- and long-term credit analysis',status:'not_concluded',content:{note:'Requires verified maturity profile, debt schedule, asset quality, operating cycle and repayment source evidence.'}},
       {number:6,title:'Cash flow and repayment analysis',status:'illustrative_inputs_only',content:{cashFlow:analysis.cashFlow,cfadsReconciliation,debtService:analysis.debtService,dscr:analysis.ratios.debtServiceCoverage}},
-      {number:7,title:'Facility sizing and repayment scenarios',status:'illustrative_not_recommended',content:{equalMonthlyScenario:facility,seasonalRepaymentScenario}},
+      {number:7,title:'Facility sizing and repayment scenarios',status:'illustrative_not_recommended',content:{equalMonthlyScenario:facility,seasonalRepaymentScenario,indicativeCashFlowCeiling}},
       {number:8,title:'Risk register and classification',status:'human_review_pending',content:[risk]},
       {number:9,title:'Mitigation and residual exposure',status:'proposed_not_verified',content:risk.proposedMitigations},
       {number:10,title:'Proposed covenants',status:'not_approved',content:[covenant]},
