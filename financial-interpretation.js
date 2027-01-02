@@ -174,10 +174,14 @@
     const verificationStatus = oneOf(input.verificationStatus, VERIFICATION_STATES, 'Verification status');
     const reviewStatus = oneOf(input.reviewStatus === undefined ? 'not_reviewed' : input.reviewStatus, REVIEW_STATES, 'Review status');
     const reviewerId = optionalText(input.reviewerId, 'Reviewer identifier');
+    const reviewerRole = optionalText(input.reviewerRole, 'Reviewer role');
     const reviewedAt = input.reviewedAt === undefined || input.reviewedAt === null || input.reviewedAt === '' ? null : validTimestamp(input.reviewedAt, 'Review timestamp');
     const sourceReference = optionalText(input.sourceReference);
-    if (verificationStatus === 'independently_verified' && !sourceReference) {
-      throw new TypeError('Independently verified information requires a source reference.');
+    if (verificationStatus === 'independently_verified') {
+      if (!sourceReference) throw new TypeError('Independently verified information requires a source reference.');
+      if (!reviewerId || !reviewedAt) throw new TypeError('Independently verified information requires reviewer identity and timestamp.');
+      if (!['credit_risk_reviewer','independent_verifier'].includes(reviewerRole)) throw new TypeError('Independently verified information requires an authorised reviewer role.');
+      if (reviewStatus === 'not_reviewed') throw new TypeError('Independently verified information must have a recorded human review status.');
     }
     if (reviewStatus !== 'not_reviewed' && (!reviewerId || !reviewedAt)) {
       throw new TypeError('A reviewed observation requires reviewer identifier and timestamp.');
@@ -216,6 +220,7 @@
         verificationStatus,
         reviewStatus,
         reviewerId,
+        reviewerRole,
         reviewedAt,
         accountingBasis: optionalText(input.accountingBasis, 'Accounting basis'),
         limitations: optionalText(input.limitations, 'Limitations')
