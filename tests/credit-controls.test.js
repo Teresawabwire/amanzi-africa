@@ -60,8 +60,9 @@ test('verified pre-drawdown conditions require evidence, reviewer and valid time
  const base={id:'P-VER',facilityReference:'F',description:'Verify contract',rationale:'Repayment source',evidenceRequired:'Executed contract',verificationProcedure:'Independent confirmation',verificationOwner:'Credit reviewer',status:'verified'};
  assert.throws(()=>createPreDrawdownCondition(base),/requires evidence, reviewer and timestamp/);
  assert.throws(()=>createPreDrawdownCondition({...base,evidenceReference:'DOC-1',verifiedBy:'reviewer',verifiedAt:'2026-02-31T10:00:00Z'}),/valid calendar date/);
- const ok=createPreDrawdownCondition({...base,evidenceReference:'DOC-1',verifiedBy:'reviewer',verifiedAt:'2026-12-29T10:00:00Z'});
+ const ok=createPreDrawdownCondition({...base,evidenceReference:'DOC-1',verifiedBy:'reviewer',verifiedByRole:'credit_risk_reviewer',verifiedAt:'2026-12-29T10:00:00Z'});
  assert.equal(ok.status,'verified');
+ assert.equal(ok.verifiedByRole,'credit_risk_reviewer');
 });
 
 test('verified mitigation closure requires evidence, reviewer and valid timestamp',()=>{
@@ -81,8 +82,9 @@ test('monitoring risk links are unique and reviewer timestamps require reviewer 
 test('lender waiver of a pre-drawdown condition requires a complete audit trail',()=>{
  const base={id:'P-WAIVE',facilityReference:'F',description:'Verify contract',rationale:'Repayment evidence',evidenceRequired:'Executed contract',verificationProcedure:'Confirm with counterparty',verificationOwner:'Credit reviewer',status:'waived_by_authorised_lender'};
  assert.throws(()=>createPreDrawdownCondition(base),/requires authority evidence, authorised reviewer, timestamp and audit note/);
- const waived=createPreDrawdownCondition({...base,evidenceReference:'LENDER-WAIVER-01',verifiedBy:'authorised-lender-reviewer',verifiedAt:'2026-12-29T12:00:00Z',auditNote:'Waiver recorded under lender authority.'});
+ const waived=createPreDrawdownCondition({...base,evidenceReference:'LENDER-WAIVER-01',verifiedBy:'authorised-lender-reviewer',verifiedByRole:'authorised_lender_representative',verifiedAt:'2026-12-29T12:00:00Z',auditNote:'Waiver recorded under lender authority.'});
  assert.equal(waived.status,'waived_by_authorised_lender');
+ assert.equal(waived.verifiedByRole,'authorised_lender_representative');
 });
 
 test('resolved and closed monitoring alerts require reviewer, timestamp and resolution note',()=>{
@@ -91,4 +93,13 @@ test('resolved and closed monitoring alerts require reviewer, timestamp and reso
  assert.throws(()=>createMonitoringEvent({...base,reviewedBy:'reviewer',reviewedAt:'2026-12-29T12:00:00Z'}),/requires reviewer, timestamp and resolution note/);
  const resolved=createMonitoringEvent({...base,reviewedBy:'reviewer',reviewedAt:'2026-12-29T12:00:00Z',resolutionNote:'Evidence reviewed; variance resolved.'});
  assert.equal(resolved.alertState,'resolved');
+});
+
+test('pre-drawdown verification and waiver reject unauthorised reviewer roles',()=>{
+ const base={id:'P-AUTH',facilityReference:'F',description:'Verify contract',rationale:'Repayment source',evidenceRequired:'Executed contract',verificationProcedure:'Independent confirmation',verificationOwner:'Credit reviewer',status:'verified',evidenceReference:'DOC-1',verifiedBy:'reviewer',verifiedAt:'2026-12-29T10:00:00Z'};
+ assert.throws(()=>createPreDrawdownCondition(base),/authorised reviewer role/);
+ assert.throws(()=>createPreDrawdownCondition({...base,verifiedByRole:'sales_user'}),/authorised reviewer role/);
+ const waiver={...base,status:'waived_by_authorised_lender',verifiedByRole:'credit_risk_reviewer',auditNote:'Waiver recorded.'};
+ assert.throws(()=>createPreDrawdownCondition(waiver),/authorised lender representative/);
+ assert.equal(createPreDrawdownCondition({...waiver,verifiedByRole:'authorised_lender_representative'}).status,'waived_by_authorised_lender');
 });
