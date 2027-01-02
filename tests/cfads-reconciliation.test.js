@@ -45,7 +45,7 @@ test('rejects finite CFADS inputs whose adjustment total overflows',()=>{
   startingOperatingCashFlow:0,
   adjustments:[
    {...base.adjustments[0],id:'ADJ-A',amount:1.79e308,direction:'add'},
-   {...base.adjustments[0],id:'ADJ-B',amount:1.79e308,direction:'add'}
+   {...base.adjustments[0],id:'ADJ-B',sourceReference:'SYN-CF-02',amount:1.79e308,direction:'add'}
   ]
  }),/outside the supported numeric range/);
 });
