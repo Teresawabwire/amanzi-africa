@@ -127,3 +127,10 @@ Regression coverage includes the full 23-input map and a deliberate source-value
 The financial analysis input now requires `operatingExpensesIncludeDepreciationAmortisation` to be explicitly set to `true` or `false`. When true, D&A is assumed to be included in operating expenses and is added back once to EBIT to calculate EBITDA. When false, D&A is deducted separately in deriving EBIT and then added back once in EBITDA. Missing or non-Boolean basis declarations are rejected. This prevents an ambiguous operating-expense classification from silently producing EBITDA.
 
 Other operating income/expenses, non-operating items and exceptional items are not separately modelled in version 0.2.0. They remain an explicit reconciliation and disclosure requirement; they must not be silently netted into operating expenses or ignored in a decision-grade analysis. This is a partial CR-03 correction, not finding closure.
+
+
+## Reporting context and interest-bearing debt — 2 January 2027
+
+Financial analysis version 0.2.0 requires a reporting context containing three-letter currency, reporting-period start/end, balance-sheet as-of date and an explicit accounting basis (`accrual`, `cash` or `mixed`). The reporting period must be ordered and the balance-sheet date must equal the period end. This is metadata validation, not independent source reconciliation.
+
+The debt-service input separately requires interest-bearing debt. Two descriptive ratios are now returned: interest-bearing debt/equity and interest-bearing debt/EBITDA. Total liabilities remain a distinct balance-sheet measure and are not substituted for borrowings. The synthetic integrated assessment traces the additional interest-bearing-debt input to a source record. The ratios have no embedded thresholds and are not credit decisions.
