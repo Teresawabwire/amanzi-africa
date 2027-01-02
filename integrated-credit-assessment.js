@@ -29,10 +29,11 @@
 
     const cfadsReconciliation = cfadsModule.createCfadsReconciliation({currency:'KES',periodStart:'2025-07-01',periodEnd:'2026-06-30',startingOperatingCashFlow:950000,adjustments:[{id:'SYN-CFADS-ADJ-01',category:'capital_expenditure',description:'Cash capital expenditure',amount:250000,direction:'subtract',rationale:'Deduct the supplied synthetic cash capital expenditure for this illustrative CFADS definition.',sourceReference:'SYN-DOC-CAPEX-01',currency:'KES',periodStart:'2025-07-01',periodEnd:'2026-06-30',verificationStatus:'management_declared'}]});
     const financialStatements = {
+      reportingContext:{currency:'KES',periodStart:'2025-07-01',periodEnd:'2026-06-30',balanceSheetAsOf:'2026-06-30',accountingBasis:'accrual'},
       incomeStatement:{revenue:12000000,costOfSales:7800000,operatingExpenses:2600000,depreciationAmortisation:300000,operatingExpensesIncludeDepreciationAmortisation:true,interestExpense:240000,taxExpense:180000},
       balanceSheet:{cash:450000,tradeReceivables:1600000,inventory:2100000,otherCurrentAssets:250000,nonCurrentAssets:3400000,currentLiabilities:2300000,nonCurrentLiabilities:1700000,equity:4050000},
       cashFlow:{netCashFromOperatingActivities:950000,capitalExpenditure:250000,netCashFromInvestingActivities:-250000,netCashFromFinancingActivities:-300000,openingCash:500000,closingCash:900000},
-      debtService:{cashAvailableForDebtService:cfadsReconciliation.cashAvailableForDebtService,scheduledPrincipal:250000,scheduledInterest:90000}
+      debtService:{cashAvailableForDebtService:cfadsReconciliation.cashAvailableForDebtService,scheduledPrincipal:250000,scheduledInterest:90000,interestBearingDebt:1700000}
     };
     const analysis = analysisModule.calculateFinancialAnalysis(financialStatements);
     const workingCapital = engine.calculateWorkingCapitalCycle({cogs:7800000,sales:12000000,purchases:7200000,inventory:2100000,receivables:1600000,payables:1450000});
