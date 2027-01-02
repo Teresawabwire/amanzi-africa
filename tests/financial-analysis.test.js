@@ -191,6 +191,28 @@ test('income-statement reconciliation rejects missing line items and unclassifie
   assert.throws(()=>reconcileIncomeStatementItems({...input,operatingExpensesIncludeDepreciationAmortisation:undefined}),/explicitly state/);
 });
 
+test('integrates explicit other and exceptional income-statement reconciliation into the financial analysis record', () => {
+  const input = structuredClone(sample);
+  input.incomeStatement.reconciliation = {
+    revenue:10000000,costOfSales:6000000,operatingExpenses:2000000,
+    depreciationAmortisation:300000,operatingExpensesIncludeDepreciationAmortisation:true,
+    otherOperatingIncome:100000,otherOperatingExpenses:50000,
+    nonOperatingIncome:50000,nonOperatingExpenses:20000,
+    exceptionalItems:-25000,exceptionalItemsClassification:'operating',
+    interestExpense:200000,taxExpense:450000,
+    reportedOperatingProfit:2025000,reportedProfitBeforeTax:1855000
+  };
+  const result = calculateFinancialAnalysis(input);
+  assert.equal(result.incomeStatement.reconciliation.reconciliationStatus, 'matched_exactly');
+  assert.equal(result.incomeStatement.reconciliation.calculated.operatingProfit, 2025000);
+  assert.equal(result.incomeStatement.reconciliation.calculated.profitBeforeTax, 1855000);
+  assert.equal(result.incomeStatement.reconciliation.exceptionalItemsClassification, 'operating');
+  const mismatch = structuredClone(input);
+  mismatch.incomeStatement.reconciliation.reportedProfitBeforeTax = 1800000;
+  assert.equal(calculateFinancialAnalysis(mismatch).incomeStatement.reconciliation.reconciliationStatus, 'variance_requires_human_review');
+  assert.equal(calculateFinancialAnalysis(sample).incomeStatement.reconciliation, null);
+});
+
 test('labels closing-balance and average-balance return metrics separately', () => {
   const input = structuredClone(sample);
   input.balanceSheet.openingTotalAssets = 7000000;
