@@ -4,7 +4,7 @@
 **Related determination:** AA-CR-VAL-002  
 **Methodology:** AA-CR-MC-001 v1.0  
 **Implementation:** PR #31  
-**Register status:** Baseline established; implementation evidence and Deployment owner/date assignments pending.  
+**Register status:** CR-02 terminology and synthetic-test corrections committed; full period-alignment controls and independent acceptance remain outstanding.  
 **Scope:** Controlled development and synthetic QA only.
 
 ## Governance
@@ -22,7 +22,7 @@ Credit & Risk approved the corrective-action framework with conditions on 2 Janu
 
 | Finding | Required corrective action and acceptance evidence | Accountable owner | Target date | Baseline status |
 |---|---|---|---|---|
-| CR-02 | Enforce consistent reporting periods, flow periods and average/closing balance treatment. Correct five-day inventory and receivables release calculations/terminology so illustrative throughput is not represented as actual cash released. Provide independent synthetic tests across different periods and balance bases. | Deployment to assign | Deployment to propose | Approved to proceed; implementation/evidence not yet recorded here |
+| CR-02 | Enforce consistent reporting periods, flow periods and average/closing balance treatment. Correct five-day inventory and receivables release terminology so run-rate throughput is not represented as actual cash released. Add methodology disclosure for average balance and annual flow bases, explicit non-validation of period alignment, and synthetic regression tests. Further period-alignment controls and independent synthetic tests across periods/balance bases remain outstanding. | Deployment to assign | Deployment to propose | Partially implemented on 2 Jan 2027; see CR-02 evidence note below |
 | CR-03 | Define income-statement items and sign conventions; prevent D&A double counting; address operating/non-operating income and expenses and exceptional items; reconcile calculated subtotals to reported statement figures with synthetic examples. | Deployment to assign | Deployment to propose | Approved to proceed; implementation/evidence not yet recorded here |
 | CR-04 | Control CFADS adjustment categories, period/currency matching and duplicate/equivalent adjustments; require reviewer sign-off. Reconcile tax, working-capital movements, maintenance capex, non-recurring items and existing debt obligations. | Deployment to assign | Deployment to propose | Approved to proceed; implementation/evidence not yet recorded here |
 | CR-05 | Enforce period, currency and accounting-basis consistency. Distinguish interest-bearing debt from total liabilities; separately identify debt/equity and debt/EBITDA; label closing- and average-balance return calculations. | Deployment to assign | Deployment to propose | Approved to proceed; implementation/evidence not yet recorded here |
@@ -34,7 +34,7 @@ Credit & Risk approved the corrective-action framework with conditions on 2 Janu
 | CR-11 | Produce a rendered synthetic Integrated Credit Assessment Report covering all 16 sections. Trace source records through extracted information, calculations, interpretations, risks, mitigants, covenants, pre-drawdown requirements and human-review conclusions. Explicitly identify assumptions and unresolved information. | Deployment to assign | Deployment to propose | Approved to proceed; implementation/evidence not yet recorded here |
 | CR-12 | Reconcile review pack to exact reviewed PR head. Identify successful CI run and preview deployment commit; ensure source, tests, documentation and rendered preview all refer to the same version. | Deployment to assign | Deployment to propose | Approved to proceed; implementation/evidence not yet recorded here |
 
-## Evidence record required for each finding
+## CR-02 implementation evidence — 2 January 2027\n\n- **Commit:** `0afd0ee20909a3e3ccd77488c684d742de4e4cd1` (branch `feature/shared-financial-engine-foundation`).\n- **Files:** `financial-engine.js`, `ccc-diagnostic.js`, `tests/financial-engine.test.js`, `tests/independent-calculation-verification.test.js`, `docs/master-financial-computation-register.md`, `docs/independent-calculation-verification-register.md`.\n- **Change:** five-day values are now explicitly named throughput equivalents, not cash releases or preservation; method output identifies annual-flow and average-balance basis and discloses that period alignment is not validated by the calculation function. Customer-facing CCC diagnostic wording now states that the values are arithmetic run-rate illustrations, not forecasts or realised cash releases, and that the purchases throughput does not establish supplier credit.\n- **Tests:** regression assertions cover corrected output names, absence of legacy cash-release fields, average/annual basis disclosure and the explicit period-validation limitation. V26–V28 reference the renamed throughput equivalents.\n- **Expected/actual:** pending exact-head CI execution; no pass result is claimed in this register yet.\n- **Outstanding:** period metadata/alignment enforcement and tests for different periods and balance bases; deployment owner/date assignment; independent Credit & Risk review and disposition.\n\n## Evidence record required for each finding
 
 Deployment must complete the following fields for every row before requesting closure:
 
