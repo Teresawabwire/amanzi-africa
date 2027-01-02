@@ -110,7 +110,7 @@ test('V29 CFADS bridge: starting operating cash flow less explicit capital expen
  const r=createCfadsReconciliation({
   currency:'KES',periodStart:'2025-07-01',periodEnd:'2026-06-30',
   startingOperatingCashFlow:950000,
-  adjustments:[{id:'ADJ-01',category:'capital_expenditure',description:'Cash capital expenditure',amount:250000,direction:'subtract',rationale:'Synthetic test adjustment',sourceReference:'SYN-CF-01',verificationStatus:'management_declared'}]
+  adjustments:[{id:'ADJ-01',category:'capital_expenditure',description:'Cash capital expenditure',amount:250000,direction:'subtract',rationale:'Synthetic test adjustment',sourceReference:'SYN-CF-01',currency:'KES',periodStart:'2025-07-01',periodEnd:'2026-06-30',verificationStatus:'management_declared'}]
  });
  assert.equal(r.cashAvailableForDebtService,700000);
 });
