@@ -37,3 +37,8 @@ The case groups financial records, risk observations, proposed covenants and pre
 ## Next validation
 
 Credit & Risk should review field definitions, source taxonomy, evidence sufficiency, review states and risk-to-evidence linkage. Development must add independent calculation verification and report integration before final methodology validation. Production use remains blocked pending separate written Credit & Risk validation and production-use clearance.
+
+
+## Independent verification provenance — 2 January 2027
+
+A financial input marked `independently_verified` now requires a source reference, reviewer identity, reviewer timestamp, a reviewer role of `credit_risk_reviewer` or `independent_verifier`, and a recorded human review status. The schema stores reviewer role with the review record. This is a data-level control; it does not authenticate the source document, reviewer identity or permissions. Trusted access-control enforcement and evidence inspection remain required.
