@@ -12,7 +12,7 @@
 - Cash Conversion Cycle = inventory days + receivable days − payable days.
 - Net operating working capital = average inventory + average trade receivables − average trade payables.
 
-The annual sales and purchases inputs must be credit-based for receivable and payable days. All inputs must cover a consistent 12-month period. Cost of sales, credit sales and credit purchases must be greater than zero. Zero average balances are allowed.
+The credit sales and credit purchases inputs must be credit-based for receivable and payable days. The caller must provide a valid period start/end spanning 360–366 inclusive days; the engine derives the day count and uses it consistently for all three turnover-day calculations and five-day throughput equivalents. Source-period alignment and currency are not independently authenticated by the function. Cost of sales, credit sales and credit purchases must be greater than zero. Zero average balances are allowed.
 
 ## Financial statement analysis inputs
 
@@ -134,3 +134,8 @@ Other operating income/expenses, non-operating items and exceptional items are n
 Financial analysis version 0.2.0 requires a reporting context containing three-letter currency, reporting-period start/end, balance-sheet as-of date and an explicit accounting basis (`accrual`, `cash` or `mixed`). The reporting period must be ordered and the balance-sheet date must equal the period end. This is metadata validation, not independent source reconciliation.
 
 The debt-service input separately requires interest-bearing debt. Two descriptive ratios are now returned: interest-bearing debt/equity and interest-bearing debt/EBITDA. Total liabilities remain a distinct balance-sheet measure and are not substituted for borrowings. The synthetic integrated assessment traces the additional interest-bearing-debt input to a source record. The ratios have no embedded thresholds and are not credit decisions.
+
+
+## Explicit CCC reporting period — 2 January 2027
+
+Working-capital methodology version 1.0.2 requires ISO reporting-period start and end dates. The period must be valid, ordered and 360–366 days inclusive. DIO, DSO and DPO use the actual inclusive day count for that period rather than silently applying 365 to every period. Five-day throughput equivalents use the same day count. Synthetic fixtures and the public manual-entry CCC diagnostic now capture the period dates. Average balance basis remains explicit in the UI. The function checks dates and arithmetic; it cannot independently verify that submitted source balances and flows truly belong to that period or currency.
