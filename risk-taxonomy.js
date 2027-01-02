@@ -76,11 +76,18 @@
     if (!Array.isArray(evidenceInput) || !Array.isArray(controlsInput) || !Array.isArray(mitigationsInput)) throw new TypeError('Risk evidence, controls and proposed mitigations must be arrays.');
     const evidence = evidenceInput.map((e, i) => {
       recordObject(e, 'Evidence ' + (i + 1));
+      const verificationStatus = choice(e.verificationStatus, ['unverified','management_declared','analyst_estimated','independently_verified'], 'Evidence verification status');
+      const reviewerId = e.reviewerId == null ? null : text(e.reviewerId, 'Evidence reviewer identifier');
+      const reviewerRole = e.reviewerRole == null ? null : text(e.reviewerRole, 'Evidence reviewer role');
+      const reviewedAt = e.reviewedAt == null ? null : isoTimestamp(e.reviewedAt, 'Evidence review timestamp');
+      if (verificationStatus === 'independently_verified' && (!reviewerId || !reviewedAt || !['credit_risk_reviewer','independent_verifier'].includes(reviewerRole))) {
+        throw new TypeError('Independently verified risk evidence requires an authorised reviewer, role and timestamp.');
+      }
       return Object.freeze({
-      reference: text(e.reference, 'Evidence ' + (i + 1) + ' reference'),
-      description: text(e.description, 'Evidence ' + (i + 1) + ' description'),
-      verificationStatus: choice(e.verificationStatus, ['unverified','management_declared','analyst_estimated','independently_verified'], 'Evidence verification status')
-    });
+        reference: text(e.reference, 'Evidence ' + (i + 1) + ' reference'),
+        description: text(e.description, 'Evidence ' + (i + 1) + ' description'),
+        verificationStatus, reviewerId, reviewerRole, reviewedAt
+      });
     });
     if (!evidence.length) throw new TypeError('At least one supporting evidence item is required; missing evidence cannot imply low risk.');
     const controlRecords = controlsInput.map((c,i) => {
@@ -92,9 +99,10 @@
     const inherent = Object.freeze({ likelihood: level(inherentInput.likelihood, 'Inherent likelihood'), impact: level(inherentInput.impact, 'Inherent impact'), rating: inherentInput.rating == null ? null : text(input.inherent.rating, 'Inherent rating') });
     const residual = Object.freeze({ likelihood: level(residualInput.likelihood, 'Residual likelihood'), impact: level(residualInput.impact, 'Residual impact'), rating: residualInput.rating == null ? null : text(input.residual.rating, 'Residual rating') });
     const reviewerId = input.reviewerId == null ? null : text(input.reviewerId, 'Reviewer identifier');
+    const reviewerRole = input.reviewerRole == null ? null : text(input.reviewerRole, 'Reviewer role');
     const reviewedAt = input.reviewedAt == null ? null : isoTimestamp(input.reviewedAt, 'Review timestamp');
     const reviewStatus = choice(input.humanReviewStatus === undefined ? 'not_reviewed' : input.humanReviewStatus, REVIEW, 'Human review status');
-    if (reviewStatus !== 'not_reviewed' && (!reviewerId || !reviewedAt)) throw new TypeError('A reviewed risk requires reviewer identifier and timestamp.');
+    if (reviewStatus !== 'not_reviewed' && (!reviewerId || !reviewedAt || !['credit_risk_reviewer','independent_verifier'].includes(reviewerRole))) throw new TypeError('A reviewed risk requires authorised reviewer identity, role and timestamp.');
     return Object.freeze({
       schemaVersion: VERSION,
       id: text(input.id, 'Risk identifier'),
@@ -121,6 +129,7 @@
       origin: choice(input.origin, ORIGINS, 'Risk origin'),
       humanReviewStatus: reviewStatus,
       reviewerId,
+      reviewerRole,
       reviewedAt,
       ratingCalibrationStatus: 'not_calibrated_no_automatic_rating',
       methodologyVersion: text(input.methodologyVersion, 'Methodology version')
